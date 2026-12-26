@@ -19,7 +19,7 @@ required(!html.includes("Business records will be persisted through the connecte
 for (const table of ["customers", "invoices", "business_records"]) {
   const marker = `on public.${table} for insert to authenticated`;
   const start = sql.indexOf(marker);
-  const end = start < 0 ? -1 : sql.indexOf("\\n);", start);
+  const end = start < 0 ? -1 : sql.indexOf("\n);", start);
   const policyBlock = start < 0 || end < 0 ? "" : sql.slice(start, end);
   required(policyBlock.includes("created_by = (select auth.uid())"), `${table} inserts must bind creator identity to auth.uid().`);
 }
