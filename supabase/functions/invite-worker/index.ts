@@ -90,6 +90,17 @@ Deno.serve(async (request) => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
+    const { data: rateAllowed, error: rateLimitError } = await adminClient.rpc(
+      "aetherium_consume_rate_limit",
+      {
+        p_bucket_key: `invite:${user.id}`,
+        p_limit: 5,
+        p_window_seconds: 60,
+      },
+    );
+    if (rateLimitError) return json({ error: "Invitation rate-limit check failed" }, 503, origin);
+    if (!rateAllowed) return json({ error: "Too many invitations. Wait one minute and try again." }, 429, origin);
+
     const { error: insertError } = await adminClient.from("organization_invitations").insert({
       organization_id: organizationId,
       email,
