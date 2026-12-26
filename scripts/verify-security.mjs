@@ -17,9 +17,11 @@ required(/handleFile\(file\)\s*\{\s*if \(!file\) return;\s*if \(!requireServerCo
 required(!html.includes("Business records will be persisted through the connected Supabase workspace."), "A no-op persistence implementation must not claim server persistence.");
 
 for (const table of ["customers", "invoices", "business_records"]) {
-  const policy = new RegExp(`create policy "[^"]+"\\s+on public\\.${table} for insert[\\s\\S]*?with check \\(([\\s\\S]*?)\\);\\n`, "i");
-  const match = sql.match(policy);
-  required(match && match[1].includes("created_by = (select auth.uid())"), `${table} inserts must bind creator identity to auth.uid().`);
+  const marker = `on public.${table} for insert to authenticated`;
+  const start = sql.indexOf(marker);
+  const end = start < 0 ? -1 : sql.indexOf("\\n);", start);
+  const policyBlock = start < 0 || end < 0 ? "" : sql.slice(start, end);
+  required(policyBlock.includes("created_by = (select auth.uid())"), `${table} inserts must bind creator identity to auth.uid().`);
 }
 required(sql.includes("aetherium_guard_membership_update_before"), "Membership role-protection trigger is missing.");
 required(sql.includes("aetherium_guard_organization_owner_before"), "Organization owner-protection trigger is missing.");
