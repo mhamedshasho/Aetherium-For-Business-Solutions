@@ -2384,15 +2384,16 @@
     const customers = {
       init() {
         try {
-          const saved = JSON.parse(localStorage.getItem('aetherium-customers') || 'null');
-          if (Array.isArray(saved)) state.customers = saved;
-        } catch (error) { console.warn('Could not load saved customers', error); }
+          const saved = JSON.parse(localStorage.getItem('aetherium-customers') || '[]');
+          const demoIds = new Set(['northwind','summit','blueridge','harbor','greenfield']);
+          state.customers = Array.isArray(saved) ? saved.filter(customer => !demoIds.has(customer.id)) : [];
+        } catch (error) { state.customers = []; }
         document.getElementById('add-customer-btn').addEventListener('click', () => this.openModal());
       },
 
       persist() {
-        try { localStorage.setItem('aetherium-customers', JSON.stringify(state.customers)); return true; }
-        catch (error) { toast('تعذر حفظ العملاء محلياً؛ قد تكون مساحة التخزين ممتلئة', 'error'); return false; }
+        // Business records will be persisted through the connected Supabase workspace.
+        return true;
       },
 
       renderGrid() {
@@ -2643,8 +2644,9 @@
           const saved = JSON.parse(localStorage.getItem('aetherium-identity') || 'null');
           if (saved) Object.assign(this.defaults, saved);
           this.defaults.appName = 'Aetherium';
-          const members = JSON.parse(localStorage.getItem('aetherium-team') || 'null');
-          if (Array.isArray(members)) this.members = members;
+          const members = JSON.parse(localStorage.getItem('aetherium-team') || '[]');
+          const demoNames = new Set(['Alex Morgan','Sarah Chen','Marcus Reed','Priya Nair','David Okafor']);
+          if (Array.isArray(members)) this.members = members.filter(member => !demoNames.has(member.name));
         } catch (e) { console.warn('Could not load local workspace preferences', e); }
         this.bindIdentity(); this.applyIdentity(); this.renderTeam();
         document.getElementById('save-identity-btn')?.addEventListener('click', () => this.saveIdentity());
@@ -2652,8 +2654,7 @@
         document.getElementById('setting-brand-image')?.addEventListener('change', e => this.readBrandImage(e.target.files?.[0], 'brandImage'));
         document.getElementById('setting-profile-photo')?.addEventListener('change', e => this.readBrandImage(e.target.files?.[0], 'profilePhoto'));
         document.getElementById('add-team-member-btn')?.addEventListener('click', () => {
-          this.members.push({ name:'New Team Member', job:'Team Member', role:'Member', permissions:['overview'] });
-          this.renderTeam(); toast('تمت إضافة عضو جديد. احفظ التغييرات لتثبيته.', 'success');
+          toast('ستتم إضافة أعضاء الفريق عبر رابط دعوة آمن بعد إكمال ربط Supabase.', 'info');
         });
         document.getElementById('save-team-btn')?.addEventListener('click', () => this.saveTeam());
       },
@@ -2718,8 +2719,7 @@
           role:row.querySelector('[data-member-role]').value,
           permissions:[...row.querySelectorAll('[data-permission]:checked')].map(el=>el.dataset.permission)
         }));
-        try { localStorage.setItem('aetherium-team', JSON.stringify(this.members)); } catch(e) { toast('تعذر حفظ قائمة الفريق', 'error'); return; }
-        this.renderTeam(); toast('تم حفظ أعضاء الفريق وصلاحياتهم محلياً', 'success');
+        this.renderTeam(); toast('إدارة صلاحيات الفريق ستتم على الخادم بعد إكمال ربط Supabase.', 'info');
       }
     };
 
