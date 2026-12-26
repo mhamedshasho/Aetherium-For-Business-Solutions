@@ -145,7 +145,7 @@ begin
     (organization_id, user_id, display_name, role, status, permissions)
   values
     (new.id, new.owner_id, '', 'owner', 'active',
-     jsonb_build_object('customers', true, 'invoices', true, 'sale', true,
+     pg_catalog.jsonb_build_object('customers', true, 'invoices', true, 'sale', true,
        'finance_entry', true, 'operation', true, 'alert', true, 'report', true,
        'inventory_item', true));
   return new;
