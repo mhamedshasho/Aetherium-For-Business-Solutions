@@ -1,0 +1,92 @@
+// Supabase Edge Function: invite-worker
+// Required function secrets: SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY,
+// SUPABASE_SECRET_KEY, AETHERIUM_APP_URL.
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
+function randomToken() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
+}
+
+async function sha256(value: string) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+Deno.serve(async (request) => {
+  if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const publishableKey = Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
+  const secretKey = Deno.env.get("SUPABASE_SECRET_KEY");
+  const appUrl = Deno.env.get("AETHERIUM_APP_URL");
+  const authorization = request.headers.get("Authorization");
+
+  if (!supabaseUrl || !publishableKey || !secretKey || !appUrl || !authorization) {
+    return json({ error: "Server configuration or authentication is missing" }, 500);
+  }
+
+  try {
+    const payload = await request.json();
+    const organizationId = String(payload.organization_id || "");
+    const email = String(payload.email || "").trim().toLowerCase();
+    if (!organizationId || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return json({ error: "A valid organization and email are required" }, 400);
+    }
+
+    const userClient = createClient(supabaseUrl, publishableKey, {
+      global: { headers: { Authorization: authorization } },
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data: { user }, error: authError } = await userClient.auth.getUser();
+    if (authError || !user) return json({ error: "A valid signed-in user is required" }, 401);
+
+    const { data: member, error: memberError } = await userClient
+      .from("organization_members")
+      .select("role,status")
+      .eq("organization_id", organizationId)
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (memberError || !member || member.status !== "active" || !["owner", "admin"].includes(member.role)) {
+      return json({ error: "Only an active owner or admin can invite workers" }, 403);
+    }
+
+    const token = randomToken();
+    const tokenHash = await sha256(token);
+    const adminClient = createClient(supabaseUrl, secretKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+
+    const { error: insertError } = await adminClient.from("organization_invitations").insert({
+      organization_id: organizationId,
+      email,
+      token_hash: tokenHash,
+      invited_by: user.id,
+      status: "pending",
+      expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+    });
+
+    if (insertError) return json({ error: insertError.message }, 400);
+
+    const link = new URL(appUrl);
+    link.searchParams.set("invite", token);
+    return json({ invitation_url: link.toString(), expires_in_days: 7, initial_role: "visitor" }, 201);
+  } catch (error) {
+    return json({ error: error instanceof Error ? error.message : "Unexpected error" }, 500);
+  }
+});
