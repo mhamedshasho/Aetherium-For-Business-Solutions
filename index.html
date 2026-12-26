@@ -2829,6 +2829,23 @@
       return false;
     }
 
+    function showBackendUnavailableBanner() {
+      if (document.getElementById('aetherium-backend-warning')) return;
+      const banner = document.createElement('div');
+      banner.id = 'aetherium-backend-warning';
+      banner.setAttribute('role', 'alert');
+      banner.setAttribute('aria-live', 'assertive');
+      banner.textContent = 'وضع المعاينة — الخادم وتسجيل الدخول غير متصلين. لا تستخدم بيانات حقيقية؛ عمليات الحفظ والتعديل محظورة حتى إكمال الربط الآمن.';
+      Object.assign(banner.style, {
+        position: 'fixed', top: '0', left: '0', right: '0', zIndex: '100000',
+        padding: '11px 16px', textAlign: 'center', direction: 'rtl',
+        background: '#7f1d1d', color: '#fff', fontSize: '13px',
+        fontWeight: '700', lineHeight: '1.6', boxShadow: '0 3px 14px rgba(0,0,0,.22)'
+      });
+      document.body.appendChild(banner);
+      document.body.style.paddingTop = '54px';
+    }
+
     function formatMoney(v) {
       const sign = v < 0 ? '−' : '';
       const abs = Math.abs(v);
@@ -2907,6 +2924,7 @@
        ██ 12. INIT  ██
        ===================================================================== */
     document.addEventListener('DOMContentLoaded', () => {
+      showBackendUnavailableBanner();
       if (window.lucide) lucide.createIcons();
 
       themeSwitch.init();
