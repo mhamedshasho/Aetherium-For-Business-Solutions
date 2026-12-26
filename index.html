@@ -14,7 +14,7 @@
   <meta property="og:locale" content="ar_AR" />
   <meta name="color-scheme" content="dark light" />
 
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FACC15'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Arial' font-weight='800' font-size='18' fill='%230A0A0A'%3EB%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FACC15'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Arial' font-weight='800' font-size='18' fill='%230A0A0A'%3EA%3C/text%3E%3C/svg%3E" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -2064,9 +2064,32 @@
         'مباشر · تم التحديث قبل دقيقتين':['Live · Updated 2 minutes ago','Canlı · 2 dakika önce güncellendi','En direct · Mis à jour il y a 2 minutes','En directo · Actualizado hace 2 minutos','Live · Vor 2 Minuten aktualisiert'],
         'عنوان':['Title','Başlık','Titre','Título','Titel'],
         'وصف':['Description','Açıklama','Description','Descripción','Beschreibung'],
-        'إغلاق':['Close','Kapat','Fermer','Cerrar','Schließen']
+        'إغلاق':['Close','Kapat','Fermer','Cerrar','Schließen'],
+        'رقم الفاتورة':['Invoice Number','Fatura Numarası','Numéro de facture','Número de factura','Rechnungsnummer'],
+        'اسم العميل':['Customer Name','Müşteri Adı','Nom du client','Nombre del cliente','Kundenname'],
+        'البريد الإلكتروني':['Email Address','E-posta Adresi','Adresse e-mail','Correo electrónico','E-Mail-Adresse'],
+        'العنوان':['Address','Adres','Adresse','Dirección','Adresse'],
+        'الهاتف':['Phone','Telefon','Téléphone','Teléfono','Telefon'],
+        'حفظ العميل':['Save Customer','Müşteriyi Kaydet','Enregistrer le client','Guardar cliente','Kunden speichern'],
+        'إلغاء':['Cancel','İptal','Annuler','Cancelar','Abbrechen'],
+        'حذف العميل':['Delete Customer','Müşteriyi Sil','Supprimer le client','Eliminar cliente','Kunden löschen'],
+        'حذف':['Delete','Sil','Supprimer','Eliminar','Löschen'],
+        'إضافة عميل جديد':['Add New Customer','Yeni Müşteri Ekle','Ajouter un nouveau client','Añadir nuevo cliente','Neuen Kunden hinzufügen'],
+        'وصف البند':['Item description','Kalem açıklaması','Description de l’article','Descripción del artículo','Artikelbeschreibung'],
+        'مثال: شركة الأمل':['Example: Al Amal Company','Örnek: Al Amal Şirketi','Exemple : Société Al Amal','Ejemplo: Empresa Al Amal','Beispiel: Al-Amal-Unternehmen'],
+        'المدينة، الشارع':['City, street','Şehir, sokak','Ville, rue','Ciudad, calle','Stadt, Straße'],
+        'اختر العميل':['Select customer','Müşteri seçin','Choisir un client','Seleccionar cliente','Kunden auswählen'],
+        'اسم عضو الفريق':['Team member name','Ekip üyesinin adı','Nom du membre de l’équipe','Nombre del miembro del equipo','Name des Teammitglieds'],
+        'المسمى الوظيفي':['Job title','İş unvanı','Intitulé du poste','Cargo','Berufsbezeichnung'],
+        'الدور':['Role','Rol','Rôle','Rol','Rolle'],
+        'زائر':['Visitor','Ziyaretçi','Visiteur','Visitante','Besucher'],
+        'صلاحيات الوصول':['Access permissions','Erişim izinleri','Autorisations d’accès','Permisos de acceso','Zugriffsberechtigungen'],
+        'لا توجد بيانات بعد':['No data yet','Henüz veri yok','Aucune donnée pour le moment','Aún no hay datos','Noch keine Daten'],
+        'لا يوجد عملاء بعد':['No customers yet','Henüz müşteri yok','Aucun client pour le moment','Aún no hay clientes','Noch keine Kunden'],
+        'ابدأ بإضافة أول عميل إلى مساحة العمل.':['Add the first customer to your workspace to get started.','Başlamak için çalışma alanınıza ilk müşteriyi ekleyin.','Ajoutez le premier client à votre espace de travail pour commencer.','Añade el primer cliente a tu espacio de trabajo para comenzar.','Fügen Sie den ersten Kunden zu Ihrem Arbeitsbereich hinzu.']
       },
       originalText: new WeakMap(),
+      originalAttributes: new WeakMap(),
       init() {
         const select = document.getElementById('app-language');
         if (!select) return;
@@ -2085,17 +2108,18 @@
         this.observer = new MutationObserver(records => {
           if (this.applying) return;
           for (const record of records) {
-            if (record.type === 'childList') record.addedNodes.forEach(node => {
+            if (record.type === 'attributes' && record.target) this.translateAttributes(record.target, state.language);
+             if (record.type === 'childList') record.addedNodes.forEach(node => {
               if (node.nodeType === Node.TEXT_NODE) this.translateText(node, state.language);
               else if (node.nodeType === Node.ELEMENT_NODE) this.translateTree(node, state.language);
             });
           }
         });
-        this.observer.observe(document.body, { childList: true, subtree: true });
+        this.observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['placeholder','title','aria-label','aria-description'] });
       },
       translateText(node, language) {
         const parent = node.parentElement;
-        if (!parent || parent.closest('script,style,noscript,textarea,input,select,option,[contenteditable="true"]')) return;
+        if (!parent || parent.closest('script,style,noscript,textarea,input,select,[contenteditable="true"]')) return;
         let original = this.originalText.get(node);
         if (original === undefined) {
           original = node.nodeValue;
