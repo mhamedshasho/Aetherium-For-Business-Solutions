@@ -19,7 +19,7 @@ Aetherium uses a customer-owned Supabase project. Each workspace owner creates a
    - `AETHERIUM_APP_URL`
    - `AETHERIUM_ALLOWED_ORIGINS` (comma-separated exact browser origins; no wildcard)
 
-The secret key is used only by the Edge Function and must never be placed in the HTML, browser storage, or invitation URL. Configure `AETHERIUM_ALLOWED_ORIGINS` with the exact allowed origin(s) for the deployed web app and desktop WebView. Do not use `*`.
+The secret key is used only by the Edge Function and must never be placed in the HTML, browser storage, or invitation URL. Invitation creation is limited to five requests per user per minute by an atomic server-side database counter. Configure `AETHERIUM_ALLOWED_ORIGINS` with the exact allowed origin(s) for the deployed web app and desktop WebView. Do not use `*`.
 
 ## Worker invitation model
 
