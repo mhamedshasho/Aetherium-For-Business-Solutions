@@ -224,8 +224,8 @@ begin
     raise exception 'Membership identity cannot be changed';
   end if;
 
-  if old.role = 'owner' then
-    raise exception 'The workspace owner membership is protected';
+  if old.role = 'owner' and (new.role <> 'owner' or new.status <> 'active') then
+    raise exception 'The workspace owner role and active status are protected';
   end if;
 
   select m.role into v_actor_role
@@ -236,6 +236,10 @@ begin
 
   if v_actor_role is null or v_actor_role not in ('owner', 'admin') then
     raise exception 'Only an owner or admin can update memberships';
+  end if;
+
+  if old.role = 'owner' and v_actor_role <> 'owner' then
+    raise exception 'Only the workspace owner can update owner profile details';
   end if;
 
   if v_actor_role = 'admin'
