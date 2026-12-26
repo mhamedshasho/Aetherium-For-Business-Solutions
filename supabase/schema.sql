@@ -115,7 +115,7 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $function$
   select exists (
     select 1
     from public.organization_members m
@@ -128,7 +128,7 @@ as $
         or (p_permission is not null and m.permissions ->> p_permission = 'true')
       )
   );
-$$;
+$function$;
 
 -- Create the first membership row atomically when an owner creates a workspace.
 create or replace function public.aetherium_add_workspace_owner()
@@ -136,7 +136,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $function$
 begin
   if new.owner_id <> (select auth.uid()) then
     raise exception 'Workspace owner must be the authenticated user';
@@ -150,7 +150,7 @@ begin
        'inventory_item', true));
   return new;
 end;
-$;
+$function$;
 
 drop trigger if exists aetherium_workspace_owner_after_insert on public.organizations;
 create trigger aetherium_workspace_owner_after_insert
