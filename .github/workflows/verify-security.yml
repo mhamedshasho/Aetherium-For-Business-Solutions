@@ -1,0 +1,30 @@
+name: Verify Aetherium Security Invariants
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "supabase/**"
+      - "scripts/**"
+      - "desktop/src-tauri/tauri.conf.json"
+      - ".github/workflows/verify-security.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  security-smoke-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify security invariants
+        run: node scripts/verify-security.mjs
