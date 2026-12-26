@@ -1,0 +1,3014 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="yellow-black">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0A0A0A" />
+  <title>Aetherium for Business Solutions</title>
+  <meta name="description" content="Aetherium for Business Solutions — business operations, invoicing, customer accounts, finance and reporting." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Aetherium for Business Solutions" />
+  <meta property="og:description" content="فوترة، حسابات عملاء، تقارير، وتصدير/استيراد في مكان واحد." />
+  <meta property="og:image" content="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1200&h=630&fit=crop&q=80" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="og:locale" content="ar_AR" />
+  <meta name="color-scheme" content="dark light" />
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FACC15'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Arial' font-weight='800' font-size='18' fill='%230A0A0A'%3EB%3C/text%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* =====================================================================
+       ██  1. THEME TOKENS  ██
+       Three themes: yellow-black · red-black · blue-white
+       Each theme = 2 neutrals + 1 accent (60 / 30 / 10)
+       No gradients anywhere. One radius value (14px).
+       ===================================================================== */
+
+    /* Default — Black & Yellow */
+    :root,
+    html[data-theme="yellow-black"] {
+      --bg: #0A0A0A;
+      --surface:   #141414;
+      --surface-2: #1E1E1E;
+      --surface-3: #2A2A2A;
+      --accent:        #FACC15;
+      --accent-strong: #EAB308;
+      --accent-fg:     #0A0A0A;
+      --text:       #F5F5F5;
+      --text-muted: #A3A3A3;
+      --text-dim:   #737373;
+      --positive: #34D399;
+      --negative: #FB7185;
+      --warning:  #FBBF24;
+      --shadow-card:     0 1px 2px rgba(0,0,0,.5), 0 12px 30px -16px rgba(0,0,0,.8);
+      --shadow-accent:   0 10px 28px -12px rgba(250,204,21,.45);
+      --shadow-negative: 0 10px 28px -12px rgba(251,113,133,.45);
+    }
+
+    /* Red & Black */
+    html[data-theme="red-black"] {
+      --bg: #0A0708;
+      --surface:   #151011;
+      --surface-2: #1F1718;
+      --surface-3: #2D2021;
+      --accent:        #EF4444;
+      --accent-strong: #DC2626;
+      --accent-fg:     #FFFFFF;
+      --text:       #F5F0F0;
+      --text-muted: #A89698;
+      --text-dim:   #786466;
+      --positive: #34D399;
+      --negative: #FB7185;
+      --warning:  #FBBF24;
+      --shadow-card:     0 1px 2px rgba(0,0,0,.5), 0 12px 30px -16px rgba(0,0,0,.8);
+      --shadow-accent:   0 10px 28px -12px rgba(239,68,68,.5);
+      --shadow-negative: 0 10px 28px -12px rgba(251,113,133,.45);
+    }
+
+    /* White & Blue */
+    html[data-theme="blue-white"] {
+      --bg: #F5F8FC;
+      --surface:   #FFFFFF;
+      --surface-2: #EDF2F9;
+      --surface-3: #DCE5F0;
+      --accent:        #2563EB;
+      --accent-strong: #1D4ED8;
+      --accent-fg:     #FFFFFF;
+      --text:       #0F172A;
+      --text-muted: #64748B;
+      --text-dim:   #94A3B8;
+      --positive: #059669;
+      --negative: #E11D48;
+      --warning:  #D97706;
+      --shadow-card:     0 1px 2px rgba(15,23,42,.06), 0 12px 30px -16px rgba(15,23,42,.18);
+      --shadow-accent:   0 10px 28px -12px rgba(37,99,235,.35);
+      --shadow-negative: 0 10px 28px -12px rgba(225,29,72,.35);
+    }
+
+    :root {
+      --font-display: 'Tajawal', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+      --font-body:    'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --radius:      14px;
+      --radius-sm:   10px;
+      --radius-pill: 999px;
+      --s-1: 4px;  --s-2: 8px;  --s-3: 12px;
+      --s-4: 16px; --s-5: 20px; --s-6: 24px;
+      --s-7: 32px; --s-8: 40px; --s-9: 56px;
+      --ease: cubic-bezier(.4, 0, .2, 1);
+      --t-fast: 160ms var(--ease);
+      --t:      240ms var(--ease);
+      --t-slow: 420ms var(--ease);
+    }
+
+    /* =====================================================================
+       ██  2. BASE  ██
+       ===================================================================== */
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-body);
+      font-size: 15px; line-height: 1.6;
+      background: var(--bg); color: var(--text);
+      min-height: 100svh; overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      transition: background var(--t-slow), color var(--t-slow);
+    }
+    h1, h2, h3, .display {
+      font-family: var(--font-display); font-weight: 700;
+      letter-spacing: 0; margin: 0; color: var(--text);
+    }
+    h1 { font-size: 30px; line-height: 1.2; }
+    h2 { font-size: 17px; font-weight: 700; line-height: 1.35; }
+    h3 { font-size: 15px; font-weight: 700; line-height: 1.35; }
+    p  { margin: 0; }
+
+    .num, .kpi-value, td, .money, time {
+      font-variant-numeric: tabular-nums slashed-zero;
+      font-feature-settings: "tnum" 1, "zero" 1;
+    }
+
+    :focus { outline: none; }
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* =====================================================================
+       ██  3. BUTTONS  ██  (one line, one primary per page)
+       ===================================================================== */
+    button {
+      font-family: var(--font-body); font-size: 14px; font-weight: 600;
+      line-height: 1; white-space: nowrap; cursor: pointer; border: 0;
+      border-radius: var(--radius-sm);
+      transition: background var(--t-fast), color var(--t-fast),
+                  transform var(--t-fast), box-shadow var(--t-fast);
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: var(--s-2); padding: 11px 16px; min-height: 40px;
+    }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    button:active:not(:disabled) { transform: translateY(1px) scale(.98); }
+
+    .btn-primary { background: var(--accent); color: var(--accent-fg); box-shadow: var(--shadow-accent); }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-strong); }
+    .btn-ghost {
+      background: transparent; color: var(--text);
+      box-shadow: inset 0 0 0 1px var(--surface-3);
+    }
+    .btn-ghost:hover:not(:disabled) { background: var(--surface-2); }
+    .btn-quiet { background: transparent; color: var(--text-muted); padding: 8px; }
+    .btn-quiet:hover:not(:disabled) { color: var(--text); background: var(--surface-2); }
+    .btn-danger { background: var(--negative); color: #2A060B; box-shadow: var(--shadow-negative); }
+    .btn-danger:hover:not(:disabled) { filter: brightness(1.08); }
+
+    svg.lucide, .icon { width: 18px; height: 18px; stroke-width: 2; flex-shrink: 0; }
+    .icon-sm { width: 14px; height: 14px; }
+
+    /* =====================================================================
+       ██  4. LAYOUT SHELL  ██
+       ===================================================================== */
+    .app-shell { min-height: 100svh; display: flex; flex-direction: column; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: color-mix(in oklab, var(--bg) 85%, transparent);
+      backdrop-filter: saturate(140%) blur(12px);
+      -webkit-backdrop-filter: saturate(140%) blur(12px);
+      display: flex; align-items: center; justify-content: space-between;
+      gap: var(--s-3); padding: 12px 16px; min-height: 64px;
+      border-bottom: 1px solid transparent;
+      transition: background var(--t-slow), border-color var(--t-slow);
+    }
+    @media (min-width: 768px) { .topbar { padding: 14px 28px; gap: var(--s-4); } }
+
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-mark {
+      width: 32px; height: 32px; border-radius: var(--radius-sm);
+      background: var(--accent); color: var(--accent-fg);
+      display: grid; place-items: center;
+      font-family: var(--font-display); font-weight: 800; font-size: 16px;
+      flex-shrink: 0;
+      transition: background var(--t-slow), color var(--t-slow);
+    }
+    .brand-name { font-family: var(--font-display); font-weight: 700; font-size: 16px; white-space: nowrap; }
+    .brand-sub  { font-size: 13px; color: var(--text-muted); white-space: nowrap; }
+
+    .topbar-right { display: flex; align-items: center; gap: var(--s-2); }
+
+    .icon-btn {
+      width: 38px; height: 38px; padding: 0;
+      border-radius: var(--radius-sm);
+      background: transparent; color: var(--text-muted);
+      display: grid; place-items: center;
+      transition: background var(--t-fast), color var(--t-fast);
+    }
+    .icon-btn:hover { background: var(--surface-2); color: var(--text); }
+
+    .user-chip {
+      display: flex; align-items: center; gap: 10px;
+      padding: 3px 12px 3px 3px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      transition: background var(--t-slow);
+    }
+    .user-chip img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; display: block; }
+    .user-meta { display: flex; flex-direction: column; line-height: 1.25; }
+    .user-name { font-size: 13px; font-weight: 600; white-space: nowrap; }
+    .user-role { font-size: 13px; color: var(--text-muted); white-space: nowrap; }
+
+    /* Theme + data actions in topbar */
+    .topbar-actions {
+      display: flex; align-items: center; gap: var(--s-2);
+    }
+    @media (max-width: 900px) {
+      .topbar-actions .data-btn span { display: none; }
+      .topbar-actions .data-btn { padding: 8px; min-width: 38px; min-height: 38px; }
+    }
+    @media (max-width: 720px) {
+      .topbar .icon-btn.hide-sm { display: none; }
+      .user-meta { display: none; }
+      .user-chip { padding: 3px; }
+      .brand-sub { display: none; }
+    }
+
+    .container {
+      width: 100%; max-width: 1280px; margin: 0 auto;
+      padding: 20px 16px 32px;
+    }
+    @media (min-width: 768px) { .container { padding: 28px 28px 48px; } }
+
+    /* =====================================================================
+       ██  5. PAGE HEADER  ██
+       ===================================================================== */
+    .page-header {
+      display: flex; flex-direction: column; gap: var(--s-4);
+      margin-bottom: var(--s-7);
+    }
+    @media (min-width: 768px) {
+      .page-header { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: var(--s-6); }
+    }
+    .page-header .eyebrow {
+      font-size: 14px; font-weight: 600; color: var(--accent);
+      margin-bottom: var(--s-2);
+      transition: color var(--t-slow);
+    }
+    .page-header h1 { margin-bottom: var(--s-2); }
+    .page-header .sub { color: var(--text-muted); font-size: 15px; max-width: 62ch; }
+    .page-header .actions { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; }
+
+    .section { margin-bottom: var(--s-8); }
+    .section:last-child { margin-bottom: 0; }
+
+    /* =====================================================================
+       ██  6. COMPONENTS  ██
+       ===================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (min-width: 900px) { .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-5); } }
+
+    .kpi {
+      background: var(--surface); border-radius: var(--radius);
+      padding: var(--s-4); display: flex; flex-direction: column; gap: var(--s-3);
+      box-shadow: var(--shadow-card); min-width: 0;
+      transition: background var(--t-slow), transform var(--t-fast), box-shadow var(--t-fast);
+    }
+    .kpi:hover { transform: translateY(-2px); }
+    @media (min-width: 768px) { .kpi { padding: var(--s-5); } }
+
+    .kpi-label { font-size: 14px; font-weight: 500; color: var(--text-muted); }
+    .kpi-value {
+      font-family: var(--font-display);
+      font-size: 22px; font-weight: 700; line-height: 1.15;
+      direction: ltr; text-align: left;
+    }
+    @media (min-width: 768px)  { .kpi-value { font-size: 28px; } }
+    @media (min-width: 1024px) { .kpi-value { font-size: 32px; } }
+
+    .kpi-delta {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 14px; font-weight: 600;
+      padding: 3px 9px; border-radius: var(--radius-pill);
+      align-self: flex-start; direction: ltr;
+      background: var(--surface-2); color: var(--text-muted);
+    }
+    .kpi-delta.positive { color: var(--positive); background: color-mix(in oklab, var(--positive) 12%, transparent); }
+    .kpi-delta.negative { color: var(--negative); background: color-mix(in oklab, var(--negative) 12%, transparent); }
+
+    .kpi-foot {
+      font-size: 14px; color: var(--text-dim);
+      display: flex; justify-content: space-between; gap: var(--s-2); flex-wrap: wrap;
+    }
+
+    .card {
+      background: var(--surface); border-radius: var(--radius);
+      padding: var(--s-5); box-shadow: var(--shadow-card); min-width: 0;
+      transition: background var(--t-slow);
+    }
+    @media (min-width: 768px) { .card { padding: var(--s-6); } }
+    .card-head {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: var(--s-4); margin-bottom: var(--s-5);
+    }
+    .card-title { font-family: var(--font-display); font-size: 17px; font-weight: 700; }
+    .card-sub   { font-size: 14px; color: var(--text-muted); margin-top: 4px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: var(--s-5); }
+    @media (min-width: 1024px) { .grid-2 { grid-template-columns: 1.4fr 1fr; gap: var(--s-6); } }
+    .grid-2.reverse { grid-template-columns: 1fr; }
+    @media (min-width: 1024px) { .grid-2.reverse { grid-template-columns: 1fr 1.4fr; gap: var(--s-6); } }
+
+    .chart-wrap { position: relative; height: 240px; min-width: 0; }
+    @media (min-width: 900px) { .chart-wrap { height: 300px; } }
+
+    /* Alerts */
+    .alert-list { display: flex; flex-direction: column; gap: var(--s-3); }
+    .alert-item {
+      display: flex; gap: var(--s-3); padding: var(--s-4);
+      background: var(--surface-2); border-radius: var(--radius-sm);
+      align-items: flex-start;
+      transition: background var(--t-slow);
+    }
+    .alert-item .alert-icon {
+      width: 36px; height: 36px; border-radius: var(--radius-sm);
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .alert-item.high   .alert-icon { background: color-mix(in oklab, var(--negative) 14%, transparent); color: var(--negative); }
+    .alert-item.medium .alert-icon { background: color-mix(in oklab, var(--warning) 14%, transparent);  color: var(--warning);  }
+    .alert-item.low    .alert-icon { background: color-mix(in oklab, var(--positive) 14%, transparent);  color: var(--positive); }
+    .alert-body { min-width: 0; flex: 1; }
+    .alert-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; line-height: 1.5; }
+    .alert-meta { font-size: 13px; color: var(--text-muted); display: flex; gap: var(--s-2); flex-wrap: wrap; }
+    .alert-meta .dot { color: var(--text-dim); }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th {
+      text-align: left; font-size: 13px; font-weight: 600; color: var(--text-muted);
+      padding: 10px 8px; border-bottom: 1px solid var(--surface-3); white-space: nowrap;
+    }
+    td { padding: 14px 8px; border-bottom: 1px solid var(--surface-2); vertical-align: middle; }
+    tr:last-child td { border-bottom: 0; }
+    .order-id     { font-weight: 600; color: var(--text); white-space: nowrap; direction: ltr; text-align: left; }
+    .order-cust   { color: var(--text); }
+    .order-amount { font-weight: 600; white-space: nowrap; direction: ltr; text-align: left; }
+    .cell-strong  { font-weight: 600; color: var(--text); white-space: nowrap; direction: ltr; text-align: left; }
+    .cell-muted   { color: var(--text-muted); }
+
+    .status {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: var(--radius-pill);
+      font-size: 13px; font-weight: 600; white-space: nowrap;
+    }
+    .status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .status.paid    { color: var(--positive); background: color-mix(in oklab, var(--positive) 12%, transparent); }
+    .status.pending { color: var(--warning);  background: color-mix(in oklab, var(--warning) 12%, transparent); }
+    .status.failed  { color: var(--negative); background: color-mix(in oklab, var(--negative) 12%, transparent); }
+    .status.active  { color: var(--accent);   background: color-mix(in oklab, var(--accent) 12%, transparent); }
+    .status.closed  { color: var(--text-muted); background: var(--surface-2); }
+
+    @media (max-width: 767px) { .col-md { display: none; } }
+    @media (max-width: 640px) { th, td { padding: 12px 6px; } }
+
+    /* Quote */
+    .insight { background: var(--surface); border-radius: var(--radius); padding: var(--s-6); box-shadow: var(--shadow-card); transition: background var(--t-slow); }
+    blockquote {
+      margin: 0; font-family: var(--font-display);
+      font-size: 18px; font-weight: 500; line-height: 1.6; color: var(--text);
+      hanging-punctuation: first last; quotes: "\201C" "\201D";
+    }
+    blockquote::before { content: open-quote;  color: var(--accent); margin-right: 2px; }
+    blockquote::after  { content: close-quote; color: var(--accent); margin-left: 2px; }
+    @media (min-width: 768px) { blockquote { font-size: 22px; } }
+    .insight-author { display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-5); }
+    .insight-author img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; display: block; }
+    .insight-author-name { font-size: 14px; font-weight: 600; }
+    .insight-author-role { font-size: 13px; color: var(--text-muted); }
+
+    /* Progress bars */
+    .progress-row {
+      display: flex; flex-direction: column; gap: 8px;
+      padding: var(--s-3) 0; border-bottom: 1px solid var(--surface-2);
+    }
+    .progress-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .progress-row:first-child { padding-top: 0; }
+    .progress-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); }
+    .progress-label { font-size: 14px; font-weight: 600; color: var(--text); }
+    .progress-meta  { font-size: 13px; color: var(--text-muted); white-space: nowrap; direction: ltr; }
+    .progress-bar { height: 8px; border-radius: var(--radius-pill); background: var(--surface-2); overflow: hidden; }
+    .progress-bar > span {
+      display: block; height: 100%; background: var(--accent);
+      border-radius: var(--radius-pill);
+      transition: width 700ms var(--ease);
+    }
+    .progress-bar > span.warn { background: var(--warning); }
+    .progress-bar > span.good { background: var(--positive); }
+
+    /* Activity */
+    .activity { display: flex; flex-direction: column; gap: var(--s-4); }
+    .activity-item { display: flex; gap: var(--s-3); align-items: flex-start; }
+    .activity-item img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+    .activity-body { min-width: 0; }
+    .activity-text { font-size: 14px; line-height: 1.55; color: var(--text); }
+    .activity-text strong { font-weight: 600; }
+    .activity-time { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Detail lists */
+    .detail-list { display: flex; flex-direction: column; gap: var(--s-4); }
+    .detail-item { display: flex; flex-direction: column; gap: 2px; }
+    .detail-label { font-size: 13px; color: var(--text-muted); }
+    .detail-value { font-size: 14px; color: var(--text); font-weight: 500; }
+
+    /* Filter pills */
+    .filter-row { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; }
+    .filter-pill {
+      padding: 7px 12px; border-radius: var(--radius-pill);
+      background: var(--surface-2); color: var(--text-muted);
+      font-size: 13px; font-weight: 600; white-space: nowrap; min-height: 32px;
+      transition: background var(--t-fast), color var(--t-fast);
+    }
+    .filter-pill:hover { color: var(--text); }
+    .filter-pill.active { background: color-mix(in oklab, var(--accent) 16%, transparent); color: var(--accent); }
+
+    /* Inputs */
+    input[type="text"], input[type="number"], input[type="date"], input[type="email"],
+    input[type="tel"], select, textarea {
+      width: 100%;
+      font-family: var(--font-body); font-size: 14px;
+      background: var(--surface-2); color: var(--text);
+      border: 1px solid transparent; border-radius: var(--radius-sm);
+      padding: 10px 12px; min-height: 40px;
+      transition: border-color var(--t-fast), background var(--t-slow);
+      direction: ltr; text-align: left;
+    }
+    input:hover, select:hover, textarea:hover { border-color: var(--surface-3); }
+    input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent); outline-offset: 2px; border-color: transparent;
+    }
+    input::placeholder, textarea::placeholder { color: var(--text-dim); }
+    textarea { min-height: 80px; resize: vertical; }
+    label.field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--text-muted); font-weight: 500; }
+
+    /* =====================================================================
+       ██  7. NAVIGATION  ██
+       ===================================================================== */
+    .sidebar { display: none; }
+
+    .bottom-nav {
+      position: sticky; bottom: 0;
+      background: color-mix(in oklab, var(--bg) 92%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex; justify-content: space-around;
+      padding: 8px 4px; z-index: 20; margin-top: auto;
+      transition: background var(--t-slow);
+    }
+    .bottom-nav a {
+      flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+      padding: 8px 4px; border-radius: var(--radius-sm);
+      color: var(--text-muted); text-decoration: none;
+      font-size: 12px; font-weight: 600;
+      transition: color var(--t-fast);
+    }
+    .bottom-nav a.active { color: var(--accent); }
+    .bottom-nav a svg { width: 20px; height: 20px; }
+
+    @media (min-width: 1024px) {
+      .bottom-nav { display: none; }
+      .app-shell { display: grid; grid-template-columns: 260px 1fr; min-height: 100svh; }
+      .sidebar {
+        display: flex; flex-direction: column;
+        padding: var(--s-6) var(--s-4);
+        background: var(--surface);
+        position: sticky; top: 0; height: 100svh; overflow-y: auto;
+        transition: background var(--t-slow);
+      }
+      .sidebar .brand { margin-bottom: var(--s-7); }
+      .sidebar-nav { display: flex; flex-direction: column; gap: 4px; }
+      .sidebar-nav a {
+        display: flex; align-items: center; gap: var(--s-3);
+        padding: 10px 12px; border-radius: var(--radius-sm);
+        color: var(--text-muted); text-decoration: none;
+        font-size: 14px; font-weight: 500;
+        transition: background var(--t-fast), color var(--t-fast);
+      }
+      .sidebar-nav a:hover { background: var(--surface-2); color: var(--text); }
+      .sidebar-nav a.active {
+        background: color-mix(in oklab, var(--accent) 12%, transparent);
+        color: var(--accent); font-weight: 600;
+      }
+      .sidebar-nav a svg { width: 18px; height: 18px; }
+      .sidebar-section-label {
+        font-size: 13px; font-weight: 600; color: var(--text-dim);
+        padding: 0 12px; margin: var(--s-6) 0 var(--s-3);
+      }
+      .topbar { position: static; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 0; }
+      .topbar .brand { display: none; }
+      .main { display: flex; flex-direction: column; min-width: 0; }
+      .main-inner { flex: 1; }
+    }
+
+    /* Theme switcher */
+    .theme-switch {
+      display: flex; gap: 6px; padding: 6px;
+      background: var(--surface-2); border-radius: var(--radius-pill);
+      margin-top: auto;
+    }
+    .theme-dot {
+      flex: 1; height: 28px; border-radius: var(--radius-pill);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700;
+      transition: transform var(--t-fast), box-shadow var(--t-fast);
+    }
+    .theme-dot[data-theme-set="yellow-black"] { background: #FACC15; color: #0A0A0A; }
+    .theme-dot[data-theme-set="red-black"]    { background: #EF4444; color: #FFFFFF; }
+    .theme-dot[data-theme-set="blue-white"]   { background: #2563EB; color: #FFFFFF; }
+    .theme-dot.active { box-shadow: 0 0 0 2px var(--text); transform: scale(1.05); }
+
+
+    /* Settings: appearance and locale preferences */
+    .settings-preferences { margin-bottom: var(--s-4); }
+    .preference-card { min-width: 0; }
+    .preference-card .card-head > i { color: var(--accent); width: 21px; height: 21px; }
+    .settings-theme-grid { display: grid; gap: 9px; }
+    .theme-option {
+      width: 100%; min-height: 66px; padding: 9px 12px; justify-content: flex-start;
+      text-align: start; white-space: normal; border: 1px solid var(--surface-3);
+      background: var(--surface); color: var(--text); border-radius: 12px;
+      gap: 12px; transition: border-color var(--t-fast), background var(--t-fast), transform var(--t-fast);
+    }
+    .theme-option:hover { background: var(--surface-2); }
+    .theme-option.active { border-color: var(--accent); background: color-mix(in oklab, var(--accent) 8%, var(--surface)); }
+    .theme-option > span:nth-child(2) { display: grid; gap: 2px; flex: 1; }
+    .theme-option strong { font-size: 13px; }
+    .theme-option small { color: var(--text-muted); font-size: 12px; font-weight: 400; }
+    .theme-check { width: 18px; height: 18px; color: var(--accent); opacity: 0; }
+    .theme-option.active .theme-check { opacity: 1; }
+    .theme-preview { width: 58px; height: 42px; border-radius: 8px; padding: 6px; display: flex; gap: 4px; align-items: end; flex-shrink: 0; }
+    .theme-preview i { display: block; border-radius: 3px; height: 20px; flex: 1; background: currentColor; opacity: .72; }
+    .theme-preview i:first-child { height: 28px; opacity: 1; }
+    .theme-preview-yellow { background: #141414; color: #FACC15; }
+    .theme-preview-red { background: #151011; color: #EF4444; }
+    .theme-preview-blue { background: #EDF2F9; color: #2563EB; }
+    .setting-field { display: grid; gap: 8px; margin-top: 8px; }
+    .setting-select { width: 100%; min-height: 46px; padding: 0 13px; border-radius: 10px; border: 1px solid var(--surface-3); background: var(--surface-2); color: var(--text); font: inherit; font-size: 14px; }
+    .language-note { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); color: var(--text-muted); font-size: 12px; line-height: 1.65; }
+    .language-meta { display: flex; align-items: center; gap: 7px; margin-top: 12px; color: var(--text-dim); font-size: 12px; }
+    .language-status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--positive); }
+    html[dir="ltr"] .theme-check { margin-left: auto; margin-right: 0; }
+    @media (max-width: 640px) { .settings-preferences { grid-template-columns: 1fr; } .theme-option { min-height: 62px; } }
+
+    /* Workspace identity + editable team settings */
+    .settings-stack { display:grid; gap:16px; }
+    .settings-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    .settings-input { width:100%; min-height:44px; border:1px solid var(--surface-3); border-radius:10px; background:var(--surface-2); color:var(--text); padding:10px 12px; font:inherit; }
+    .settings-input:focus { outline:2px solid var(--accent); outline-offset:2px; }
+    .settings-field { display:grid; gap:6px; min-width:0; }
+    .settings-field > span { font-size:13px; color:var(--text-muted); font-weight:600; }
+    .identity-preview { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+    .identity-logo { width:54px; height:54px; display:grid; place-items:center; overflow:hidden; border-radius:14px; background:var(--accent); color:var(--accent-fg); font-size:22px; font-weight:800; }
+    .identity-logo img { width:100%; height:100%; object-fit:cover; }
+    .team-editor { display:grid; gap:12px; }
+    .team-member { display:grid; grid-template-columns:minmax(130px,1.1fr) minmax(120px,.8fr) minmax(110px,.7fr) auto; gap:10px; align-items:center; padding:12px; border:1px solid var(--surface-3); border-radius:12px; background:var(--surface); }
+    .permission-list { display:flex; flex-wrap:wrap; gap:8px 12px; margin-top:10px; }
+    .permission-list label { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-muted); }
+    .permission-list input { accent-color:var(--accent); }
+    .team-member-main { min-width:0; }
+    .team-member-main strong { display:block; overflow-wrap:anywhere; }
+    .team-member-main small { color:var(--text-muted); }
+    .settings-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    .settings-footnote { color:var(--text-dim); font-size:12px; line-height:1.6; margin-top:10px; }
+    @media(max-width:760px) { .settings-form-grid { grid-template-columns:1fr; } .team-member { grid-template-columns:1fr 1fr; } .team-member .team-member-main { grid-column:1/-1; } }
+
+    /* =====================================================================
+       ██  8. VIEWS  ██
+       ===================================================================== */
+    .view { display: none; }
+    .view.active { display: block; animation: fadeUp var(--t-slow) var(--ease) both; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Stagger KPI entrance */
+    .kpi-grid.stagger > * { opacity: 0; animation: kpiIn 420ms var(--ease) both; }
+    .kpi-grid.stagger > *:nth-child(1) { animation-delay: 40ms; }
+    .kpi-grid.stagger > *:nth-child(2) { animation-delay: 90ms; }
+    .kpi-grid.stagger > *:nth-child(3) { animation-delay: 140ms; }
+    .kpi-grid.stagger > *:nth-child(4) { animation-delay: 190ms; }
+    @keyframes kpiIn {
+      from { opacity: 0; transform: translateY(10px) scale(.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* =====================================================================
+       ██  9. INVOICE MAKER  ██
+       ===================================================================== */
+    .invoice-layout {
+      display: grid; grid-template-columns: 1fr; gap: var(--s-5);
+    }
+    @media (min-width: 1100px) {
+      .invoice-layout { grid-template-columns: 1.5fr 1fr; gap: var(--s-6); align-items: start; }
+    }
+
+    .invoice-doc {
+      background: var(--surface); border-radius: var(--radius);
+      padding: var(--s-6); box-shadow: var(--shadow-card);
+      transition: background var(--t-slow);
+    }
+
+    .invoice-top {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: var(--s-4); margin-bottom: var(--s-6); flex-wrap: wrap;
+    }
+    .invoice-top .from { flex: 1; min-width: 200px; }
+    .invoice-top .from strong { font-family: var(--font-display); font-size: 20px; display: block; margin-bottom: 4px; }
+    .invoice-top .from span { font-size: 13px; color: var(--text-muted); display: block; line-height: 1.5; }
+    .invoice-top .meta { text-align: right; }
+    .invoice-top .meta .label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; }
+    .invoice-top .meta .val { font-family: var(--font-display); font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+
+    .invoice-billto {
+      display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4);
+      padding: var(--s-4); background: var(--surface-2);
+      border-radius: var(--radius-sm); margin-bottom: var(--s-5);
+    }
+    .invoice-billto .col { display: flex; flex-direction: column; gap: 4px; }
+    .invoice-billto .col .lbl { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; }
+    .invoice-billto .col .val { font-size: 14px; font-weight: 600; }
+    .invoice-billto .col .sub { font-size: 13px; color: var(--text-muted); }
+    @media (max-width: 500px) { .invoice-billto { grid-template-columns: 1fr; } }
+
+    .invoice-items { width: 100%; margin-bottom: var(--s-4); }
+    .invoice-items th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+    .invoice-items td { padding: 10px 6px; }
+    .invoice-items .row-num { width: 28px; color: var(--text-muted); font-size: 13px; }
+    .invoice-items .row-desc { width: auto; }
+    .invoice-items .row-desc input { width: 100%; }
+    .invoice-items .row-qty { width: 90px; }
+    .invoice-items .row-price { width: 120px; }
+    .invoice-items .row-total { width: 120px; text-align: right; font-weight: 600; direction: ltr; }
+    .invoice-items .row-del { width: 36px; text-align: center; }
+    .invoice-items .row-del button { padding: 6px; min-height: 30px; min-width: 30px; width: 30px; height: 30px; }
+    .invoice-items input { min-height: 36px; padding: 8px 10px; }
+
+    .invoice-totals {
+      display: flex; flex-direction: column; gap: var(--s-2);
+      margin-left: auto; max-width: 320px;
+      padding: var(--s-4); background: var(--surface-2);
+      border-radius: var(--radius-sm);
+    }
+    .invoice-totals .row {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 14px; gap: var(--s-4);
+    }
+    .invoice-totals .row .lbl { color: var(--text-muted); }
+    .invoice-totals .row .val { font-weight: 600; direction: ltr; }
+    .invoice-totals .row.total {
+      padding-top: var(--s-3); margin-top: var(--s-3);
+      border-top: 1px solid var(--surface-3);
+      font-family: var(--font-display); font-size: 20px; font-weight: 800;
+    }
+    .invoice-totals .row.total .val { color: var(--accent); }
+
+    .invoice-side { display: flex; flex-direction: column; gap: var(--s-4); }
+    .invoice-side .card { padding: var(--s-5); }
+
+    /* =====================================================================
+       ██ 10. CUSTOMERS / ACCOUNTS  ██
+       ===================================================================== */
+    .cust-grid {
+      display: grid; grid-template-columns: 1fr;
+      gap: var(--s-4);
+    }
+    @media (min-width: 700px) { .cust-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1100px) { .cust-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .cust-card {
+      background: var(--surface); border-radius: var(--radius);
+      padding: var(--s-5); box-shadow: var(--shadow-card);
+      display: flex; flex-direction: column; gap: var(--s-3);
+      cursor: pointer;
+      transition: background var(--t-slow), transform var(--t-fast), box-shadow var(--t-fast);
+    }
+    .cust-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-accent); }
+    .cust-card .cust-top { display: flex; justify-content: space-between; gap: var(--s-3); align-items: flex-start; }
+    .cust-card .cust-name { font-family: var(--font-display); font-size: 16px; font-weight: 700; }
+    .cust-card .cust-meta { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+    .cust-card .cust-avatar {
+      width: 42px; height: 42px; border-radius: var(--radius-sm);
+      background: color-mix(in oklab, var(--accent) 20%, var(--surface-2));
+      color: var(--accent); display: grid; place-items: center;
+      font-family: var(--font-display); font-weight: 800; font-size: 15px;
+      flex-shrink: 0;
+    }
+    .cust-card .cust-balance {
+      font-family: var(--font-display); font-size: 22px; font-weight: 700;
+      direction: ltr; text-align: left;
+    }
+    .cust-card .cust-balance-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; }
+    .cust-card .cust-row { display: flex; justify-content: space-between; gap: var(--s-3); font-size: 13px; }
+    .cust-card .cust-row .lbl { color: var(--text-muted); }
+    .cust-card .cust-row .val { font-weight: 600; direction: ltr; }
+
+    /* =====================================================================
+       ██ 11. MODAL  ██
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 100;
+      background: color-mix(in oklab, var(--bg) 70%, transparent);
+      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-backdrop.show { display: flex; animation: fadeIn 200ms var(--ease) both; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .modal {
+      background: var(--surface); border-radius: var(--radius);
+      box-shadow: var(--shadow-card); width: 100%; max-width: 560px;
+      max-height: 88vh; overflow: auto;
+      animation: pop 260ms var(--ease) both;
+    }
+    @keyframes pop {
+      from { opacity: 0; transform: scale(.96) translateY(8px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-head {
+      padding: 18px 20px 14px; display: flex; justify-content: space-between;
+      gap: 10px; border-bottom: 1px solid var(--surface-2);
+    }
+    .modal-title { font-family: var(--font-display); font-size: 18px; font-weight: 700; }
+    .modal-sub { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+    .modal-body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: var(--s-4); }
+    .modal-close { background: transparent; border: 0; color: var(--text-muted); padding: 4px; border-radius: 8px; font-size: 18px; line-height: 1; }
+    .modal-close:hover { color: var(--text); background: var(--surface-2); }
+
+    /* =====================================================================       ██ 12. TOAST  ██
+       ===================================================================== */
+    .toast-stack {
+      position: fixed; right: 20px; bottom: 20px; z-index: 200;
+      display: flex; flex-direction: column; gap: 10px;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--surface); color: var(--text);
+      border-radius: var(--radius-sm); padding: 12px 14px;
+      box-shadow: var(--shadow-card); font-size: 14px;
+      display: flex; align-items: center; gap: 10px;
+      min-width: 220px; max-width: 360px;
+      animation: toastIn 260ms var(--ease) both;
+      pointer-events: auto;
+      border-left: 3px solid var(--accent);
+    }
+    .toast.success { border-left-color: var(--positive); }
+    .toast.error   { border-left-color: var(--negative); }
+    .toast.out { animation: toastOut 200ms var(--ease) both; }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(20px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes toastOut {
+      from { opacity: 1; transform: translateX(0); }
+      to   { opacity: 0; transform: translateX(20px); }
+    }
+
+    /* =====================================================================
+       ██ 13. PRINT (invoice only)  ██
+       ===================================================================== */
+    @media print {
+      body { background: #fff; color: #000; }
+      .sidebar, .topbar, .bottom-nav, .invoice-side, .page-header, .toast-stack { display: none !important; }
+      .container { padding: 0; max-width: none; }
+      .view:not(#view-invoice) { display: none !important; }
+      .view#view-invoice { display: block !important; }
+      .invoice-doc { box-shadow: none; padding: 0; background: #fff; color: #000; }
+      .invoice-billto, .invoice-totals { background: #f5f5f5; }
+      .invoice-items input { border: 0; background: transparent; }
+      button { display: none !important; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* =====================================================================
+       14. PRODUCT-QUALITY LAYER — RTL, touch, motion and search
+       ===================================================================== */
+    html { scroll-behavior: smooth; scrollbar-gutter: stable; }
+    body { text-rendering: optimizeLegibility; }
+    button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+    button { min-height: 44px; }
+    .icon-btn { min-width: 44px; min-height: 44px; }
+    .sidebar { inset-inline-start: 0; }
+    .toast { border-left: 0; border-right: 3px solid var(--accent); }
+    .toast.success { border-right-color: var(--positive); }
+    .toast.error { border-right-color: var(--negative); }
+    .topbar { padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); }
+    .bottom-nav { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+    .container { padding-bottom: max(32px, calc(32px + env(safe-area-inset-bottom))); }
+    .card, .kpi, .invoice-doc, .customer-card { backface-visibility: hidden; }
+    button:active:not(:disabled) { transform: translateY(1px) scale(.97); }
+    .btn-primary { position: relative; isolation: isolate; overflow: hidden; }
+    .btn-primary::after { content: ""; position: absolute; inset: 0; background: currentColor; opacity: 0; transition: opacity 160ms ease-out; pointer-events: none; }
+    .btn-primary:active:not(:disabled)::after { opacity: .07; }
+    .filter-pill { transition: color 180ms ease-out, background 180ms ease-out, transform 180ms ease-out; }
+    .filter-pill:active { transform: scale(.96); }
+    .theme-dot:active { transform: scale(.94); }
+    .view.active { animation: viewEnter 260ms cubic-bezier(.2,.75,.25,1) both; }
+    @keyframes viewEnter { from { opacity: .65; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .global-search { display: flex; align-items: center; gap: 6px; position: relative; }
+    .global-search-input { width: 0 !important; min-width: 0; max-width: 0; opacity: 0; padding-inline: 0 !important; border: 0 !important; pointer-events: none; transition: max-width 220ms cubic-bezier(.2,.75,.25,1), opacity 160ms ease-out, padding 220ms ease-out !important; }
+    .global-search.is-open .global-search-input { width: min( min(34vw, 300px), 52vw) !important; max-width: 300px; opacity: 1; padding: 10px 12px !important; pointer-events: auto; border: 1px solid var(--surface-3) !important; }
+    .global-search.is-open .search-toggle { color: var(--accent); background: var(--surface-2); }
+    .global-search-input::-webkit-search-cancel-button { cursor: pointer; }
+    @media (max-width: 520px) {
+      .global-search.is-open { position: absolute; inset-inline: 12px; top: 8px; z-index: 40; padding: 4px; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-card); }
+      .global-search.is-open .global-search-input { width: 100% !important; max-width: none; }
+      .topbar { position: sticky; }
+      .page-header { gap: 12px; }
+      h1 { font-size: clamp(23px, 6vw, 30px); }
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--shadow-accent), 0 5px 14px rgba(0,0,0,.12); }
+      .card:hover, .kpi:hover { border-color: color-mix(in oklab, var(--accent) 22%, var(--surface-3)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .view.active { animation: none; }
+      .global-search-input { transition: none !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-shell">
+
+    <!-- ============================================================
+         SIDEBAR (desktop)
+         ============================================================ -->
+    <aside class="sidebar" aria-label="القائمة الرئيسية">
+      <div class="brand">
+        <div class="brand-mark" data-brand-mark>A</div>
+        <div>
+          <div class="brand-name" data-app-name>Aetherium</div>
+          <div class="brand-sub" data-app-subtitle>For Business Solutions</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#overview"  data-view="overview"  class="active"><i data-lucide="layout-dashboard"></i> نظرة عامة</a>
+        <a href="#sales"     data-view="sales"><i data-lucide="trending-up"></i> المبيعات</a>
+        <a href="#finance"   data-view="finance"><i data-lucide="wallet"></i> المالية</a>
+        <a href="#invoice"   data-view="invoice"><i data-lucide="file-text"></i> إنشاء فاتورة</a>
+        <a href="#customers" data-view="customers"><i data-lucide="users"></i> حسابات العملاء</a>
+        <a href="#ops"       data-view="ops"><i data-lucide="package"></i> العمليات</a>
+      </nav>
+
+      <div class="sidebar-section-label">النظام</div>
+      <nav class="sidebar-nav">
+        <a href="#reports"  data-view="reports"><i data-lucide="bar-chart-3"></i> التقارير</a>
+        <a href="#alerts"   data-view="alerts"><i data-lucide="bell"></i> التنبيهات</a>
+        <a href="#settings" data-view="settings"><i data-lucide="settings"></i> الإعدادات</a>
+      </nav>
+
+    </aside>
+
+    <!-- ============================================================
+         MAIN COLUMN
+         ============================================================ -->
+    <div class="main">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" data-brand-mark>A</div>
+          <div>
+            <div class="brand-name" data-app-name>Aetherium</div>
+            <div class="brand-sub" data-app-subtitle>For Business Solutions</div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Export / Import data — core "no external tools" buttons -->
+          <div class="topbar-actions">
+            <div class="global-search" id="global-search">
+              <button class="icon-btn search-toggle" id="global-search-toggle" type="button" aria-label="فتح البحث" aria-expanded="false" aria-controls="global-search-input"><i data-lucide="search"></i></button>
+              <input id="global-search-input" class="global-search-input" type="search" placeholder="ابحث في أقسام المنصة..." autocomplete="off" aria-label="ابحث في أقسام المنصة" tabindex="-1" />
+            </div>
+            <button class="btn-ghost data-btn" id="export-btn" title="تصدير البيانات">
+              <i data-lucide="download"></i>
+              <span>تصدير</span>
+            </button>
+            <button class="btn-ghost data-btn" id="import-btn" title="استيراد البيانات">
+              <i data-lucide="upload"></i>
+              <span>استيراد</span>
+            </button>
+            <input type="file" id="import-file" accept=".json,.csv" hidden />
+          </div>
+
+          <button class="icon-btn hide-sm" aria-label="الإشعارات"><i data-lucide="bell"></i></button>
+
+          <div class="user-chip">
+            <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&h=80&fit=crop&crop=face&q=80" alt="أليكس مورغان" loading="lazy" />
+            <div class="user-meta">
+              <span class="user-name">أليكس مورغان</span>
+              <span class="user-role">مدير العمليات</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-inner">
+        <div class="container">
+
+          <!-- ==================================================
+               VIEW: OVERVIEW
+               ================================================== -->
+          <section class="view active" id="view-overview">
+            <div class="page-header">
+              <div>
+                <div class="eyebrow">مباشر · تم التحديث قبل دقيقتين</div>
+                <h1>نظرة عامة على العمليات</h1>
+                <p class="sub">مجموعة نورث ويند · جميع الوحدات · 18 فبراير – 18 مارس 2026 · مقابل 19 يناير – 17 فبراير</p>
+              </div>
+              <div class="actions">
+                <button class="btn-ghost"><i data-lucide="download"></i> تصدير</button>
+                <button class="btn-primary"><i data-lucide="refresh-cw"></i> تحديث البيانات</button>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="kpi-grid stagger">
+                <article class="kpi">
+                  <div class="kpi-label">الإيرادات</div>
+                  <div class="kpi-value num" data-count="1284530" data-prefix="$">$1,284,530</div>
+                  <span class="kpi-delta positive"><i data-lucide="arrow-up-right" class="icon-sm"></i> +12.4%</span>
+                  <div class="kpi-foot"><span>الهدف $1,250,000</span><span>34 يوماً</span></div>
+                </article>
+                <article class="kpi">
+                  <div class="kpi-label">هامش الربح الإجمالي</div>
+                  <div class="kpi-value num" data-count="38.2" data-suffix="%" data-decimals="1">38.2%</div>
+                  <span class="kpi-delta positive"><i data-lucide="arrow-up-right" class="icon-sm"></i> +1.1 نقطة</span>
+                  <div class="kpi-foot"><span>السابق 37.1%</span><span>34 يوماً</span></div>
+                </article>
+                <article class="kpi">
+                  <div class="kpi-label">مدرج النقدية</div>
+                  <div class="kpi-value num" data-count="7.2" data-suffix=" شهر" data-decimals="1">7.2 شهر</div>
+                  <span class="kpi-delta negative"><i data-lucide="arrow-down-right" class="icon-sm"></i> −1.8 شهر</span>
+                  <div class="kpi-foot"><span>الحد 9.0 أشهر</span><span>استهلاك $186 ألف/شهر</span></div>
+                </article>
+                <article class="kpi">
+                  <div class="kpi-label">العملاء النشطون</div>
+                  <div class="kpi-value num" data-count="3842">3,842</div>
+                  <span class="kpi-delta positive"><i data-lucide="arrow-up-right" class="icon-sm"></i> +4.2%</span>
+                  <div class="kpi-foot"><span>جدد 164</span><span>متسربون 71</span></div>
+                </article>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="grid-2">
+                <div class="card">
+                  <div class="card-head">
+                    <div>
+                      <div class="card-title">الإيرادات مقابل الهدف</div>
+                      <div class="card-sub">شهرياً، آلاف الدولارات</div>
+                    </div>
+                    <button class="btn-quiet" aria-label="خيارات"><i data-lucide="more-horizontal"></i></button>
+                  </div>
+                  <div class="chart-wrap"><canvas id="chart-revenue"></canvas></div>
+                </div>
+                <div class="card">
+                  <div class="card-head">
+                    <div>
+                      <div class="card-title">التنبيهات</div>
+                      <div class="card-sub">3 تحتاج انتباهك الآن</div>
+                    </div>
+                    <span class="kpi-delta negative" style="font-size:13px;"><i data-lucide="alert-triangle" class="icon-sm"></i> 3 نشطة</span>
+                  </div>
+                  <div class="alert-list">
+                    <div class="alert-item high">
+                      <div class="alert-icon"><i data-lucide="trending-down"></i></div>
+                      <div class="alert-body">
+                        <div class="alert-title">انخفض مدرج النقدية إلى 7.2 أشهر</div>
+                        <div class="alert-meta"><span>المالية</span><span class="dot">·</span><span>قبل 12 دقيقة</span></div>
+                      </div>
+                    </div>
+                    <div class="alert-item medium">
+                      <div class="alert-icon"><i data-lucide="users"></i></div>
+                      <div class="alert-body">
+                        <div class="alert-title">ارتفاع تسرب منطقة الغرب 0.62 نقطة هذا الأسبوع</div>
+                        <div class="alert-meta"><span>المبيعات</span><span class="dot">·</span><span>قبل ساعة</span></div>
+                      </div>
+                    </div>
+                    <div class="alert-item medium">
+                      <div class="alert-icon"><i data-lucide="megaphone"></i></div>
+                      <div class="alert-body">
+                        <div class="alert-title">تكلفة اكتساب العميل $142 — 14% فوق الهدف</div>
+                        <div class="alert-meta"><span>التسويق</span><span class="dot">·</span><span>قبل 3 ساعات</span></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="insight">
+                <blockquote>النقدية هي أكثر قيودنا إلحاحاً. لدينا 7.2 أشهر من مدرج النقدية بمعدل الاستهلاك الحالي، ورواتب الربع الثاني تبدأ بعد 6 أسابيع. توصي المالية بتجميد التوظيف غير الضروري حتى تتجاوز الإيرادات 1.45 مليون دولار من الإيرادات الشهرية المتكررة.</blockquote>
+                <div class="insight-author">
+                  <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&h=80&fit=crop&crop=face&q=80" alt="أليكس مورغان" loading="lazy" />
+                  <div>
+                    <div class="insight-author-name">أليكس مورغان</div>
+                    <div class="insight-author-role">مدير العمليات · 18 فبراير 2026</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <div class="card-title">أحدث الطلبات</div>
+                    <div class="card-sub">آخر 5 معاملات عبر جميع الوحدات</div>
+                  </div>
+                  <button class="btn-ghost" data-jump="ops">عرض الكل <i data-lucide="arrow-right"></i></button>
+                </div>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>الطلب</th><th>العميل</th><th class="col-md">الوحدة</th>
+                      <th>المبلغ</th><th>الحالة</th><th class="col-md">التاريخ</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="order-id">ORD-10482</td><td class="order-cust">نورث ويند تريدرز</td><td class="col-md">التجزئة</td><td class="order-amount num">$12,400</td><td><span class="status paid">مدفوع</span></td><td class="col-md num">18 فبراير 2026</td></tr>
+                    <tr><td class="order-id">ORD-10481</td><td class="order-cust">بلو ريدج الصناعية</td><td class="col-md">الخدمات</td><td class="order-amount num">$8,950</td><td><span class="status pending">معلق</span></td><td class="col-md num">18 فبراير 2026</td></tr>
+                    <tr><td class="order-id">ORD-10480</td><td class="order-cust">قمة الجملة</td><td class="col-md">الجملة</td><td class="order-amount num">$21,300</td><td><span class="status paid">مدفوع</span></td><td class="col-md num">17 فبراير 2026</td></tr>
+                    <tr><td class="order-id">ORD-10479</td><td class="order-cust">ميناء اللوجستيات</td><td class="col-md">الخدمات</td><td class="order-amount num">$4,200</td><td><span class="status failed">فشل</span></td><td class="col-md num">17 فبراير 2026</td></tr>
+                    <tr><td class="order-id">ORD-10478</td><td class="order-cust">متاجر جرينفيلد</td><td class="col-md">التجزئة</td><td class="order-amount num">$6,780</td><td><span class="status paid">مدفوع</span></td><td class="col-md num">16 فبراير 2026</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================================================
+               VIEW: SALES
+               ================================================== -->
+          <section class="view" id="view-sales">
+            <div class="page-header">
+              <div>
+                <div class="eyebrow">المبيعات · تم التحديث قبل 4 دقائق</div>
+                <h1>خط أنابيب المبيعات</h1>
+                <p class="sub">جميع المناطق · الربع الأول 2026 · 128 فرصة مفتوحة بقيمة 3.4 مليون دولار</p>
+              </div>
+              <div class="actions">
+                <button class="btn-ghost"><i data-lucide="download"></i> تصدير</button>
+                <button class="btn-primary"><i data-lucide="plus"></i> فرصة جديدة</button>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="kpi-grid stagger">
+                <article class="kpi">
+                  <div class="kpi-label">قيمة خط الأنابيب</div>
+                  <div class="kpi-value num" data-count="3.42" data-prefix="$" data-suffix="M" data-decimals="2">$3.42M</div>
+                  <span class="kpi-delta positive"><i data-lucide="arrow-up-right" class="icon-sm"></i> +18.2%</span>
+                  <div class="kpi-foot"><span>مرجح $1.61M</span><span>128 صفقة</span></div>
+                </article>
+                <article class="kpi">
+                  <div class="kpi-label">معدل الفوز</div>
+                  <div class="kpi-value num" data-count="34.8" data-suffix="%" data-decimals="1">34.8%</div>
+                  <span class="kpi-delta positive"><i data-lucide="arrow-up-right" class="icon-sm"></i> +2.1 نقطة</span>
+                  <div class="kpi-foot"><span>السابق 32.7%</span><span>آخر 90 يوماً</span></div>
+                </article>
+                <article class="kpi">
+                  <div class="kpi-label">متوسط حجم الصفقة</div>
+                  <div class="kpi-value num" data-count="26700" data-prefix="$">$26,700</div>
+                  <span class="kpi-delta positive"><i data-lucide="arrow-up-right" class="icon-sm"></i> +4.6%</span>
+                  <div class="kpi-foot"><span>السابق $25,500</span><span>128 صفقة</span></div>
+                </article>
+                <article class="kpi">
+                  <div class="kpi-label">دورة المبيعات</div>
+                  <div class="kpi-value num" data-count="42" data-suffix=" يوماً">42 يوماً</div>
+                  <span class="kpi-delta negative"><i data-lucide="arrow-up-right" class="icon-sm"></i> +6 أيام</span>
+                  <div class="kpi-foot"><span>الهدف 35 يوماً</span><span>الأبطأ: المؤسسات</span></div>
+                </article>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="grid-2">
+                <div class="card">
+                  <div class="card-head">
+                    <div>
+                      <div class="card-title">خط الأنابيب حسب المرحلة</div>
+                      <div class="card-sub">العدد والقيمة المرجحة</div>
+                    </div>
+                  </div>
+                  <div class="chart-wrap"><canvas id="chart-pipeline"></canvas></div>
+                </div>
+                <div class="card">
+                  <div class="card-head">
+                    <div>
+                      <div class="card-title">أفضل المناطق</div>
+                      <div class="card-sub">مساهمة الإيرادات، آخر 90 يوماً</div>
+                    </div>
+                  </div>
+                  <div class="chart-wrap"><canvas id="chart-regions"></canvas></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <div class="card-title">أكبر الصفقات المفتوحة</div>
+                    <div class="card-sub">أكبر الفرص المُغلقة هذا الربع</div>
+                  </div>
+                  <div class="filter-row">
+                    <button class="filter-pill active">الكل</button>
+                    <button class="filter-pill">التفاوض</button>
+                    <button class="filter-pill">العرض</button>
+                    <button class="filter-pill">مؤهل</button>
+                  </div>
+                </div>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>الصفقة</th><th>العميل</th><th class="col-md">المرحلة</th>
+                      <th class="col-md">المسؤول</th><th>القيمة</th><th class="col-md">تاريخ الإغلاق</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="cell-strong">DEAL-4821</td><td>نورث ويند تريدرز</td><td class="col-md">التفاوض</td><td class="col-md cell-muted">سارة تشين</td><td class="order-amount num">$186,000</td><td class="col-md num">28 مارس 2026</td></tr>
+                    <tr><td class="cell-strong">DEAL-4817</td><td>قمة الجملة</td><td class="col-md">العرض</td><td class="col-md cell-muted">ماركوس ريد</td><td class="order-amount num">$142,000</td><td class="col-md num">4 أبريل 2026</td></tr>
+                    <tr><td class="cell-strong">DEAL-4809</td><td>بلو ريدج الصناعية</td><td class="col-md">التفاوض</td><td class="col-md cell-muted">بريا ناير</td><td class="order-amount num">$98,500</td><td class="col-md num">22 مارس 2026</td></tr>
+                    <tr><td class="cell-strong">DEAL-4803</td><td>ميناء اللوجستيات</td><td class="col-md">مؤهل</td><td class="col-md cell-muted">سارة تشين</td><td class="order-amount num">$74,200</td><td class="col-md num">15 أبريل 2026</td></tr>
+                    <tr><td class="cell-strong">DEAL-4798</td><td>متاجر جرينفيلد</td><td class="col-md">العرض</td><td class="col-md cell-muted">ماركوس ريد</td><td class="order-amount num">$61,800</td><td class="col-md num">30 مارس 2026</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================================================
+               VIEW: FINANCE
+               ================================================== -->
+          <section class="view" id="view-finance">
+            <div class="page-header">
+              <div>
+                <div class="eyebrow">المالية · تم التحديث قبل 8 دقائق</div>
+                <h1>المركز المالي</h1>
+                <p class="sub">مجموعة نورث ويند · موحّد · فبراير 2026 · دولار أمريكي</p>
+              </div>
+              <div class="actions">
+                <button class="btn-ghost"><i data-lucide="download"></i> تصدير قائمة الأرباح والخسائر</button>
+                <button class="btn-primary"><i data-lucide="plus"></i> إضافة قيد</button>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="kpi-grid stagger">
+                <article class="kpi">
+                  <div class="kpi-label">رصيد النقدية</div>
+                  <div class="kpi-value num" data-count="1342800" data-prefix="$">$1,342,800</div>
+                  <span class="kpi-delta negative"><i data-lucide="arrow-down-right" class="icon-sm"></i> −$84,200</span>
+                  <div class="kpi-foot"><span>مقابل يناير 2026</span><span>7.2 شهر مدرج</span></div>
+                </article>
+                <article class="kpi">
+                  <div class="kpi-label">معدل الاستهلاك الشهري</div>
+                  <div class="kpi-value num" data-count="186400" data-prefix="$">$186,400</div>
+                  <span class="kpi-delta negative"><i data-lucide="arrow-up-right" class="icon-sm"></i> +8.4%</span>
+                  <div class="kpi-foot"><span>السابق $171,900</span><span>رواتب الربع الثاني قادمة</span></div>
+                </article>
+                <article class="kpi">
+                  <div class="kpi-label">الذمم المدينة</div>
+                  <div class="kpi-value num" data-count="412600" data-prefix="$">$412,600</div>
+                  <span class="kpi-delta positive"><i data-lucide="arrow-up-right" class="icon-sm"></i> +3.2%</span>
+                  <div class="kpi-foot"><span>38 يوماً</span><span>12 متأخرة</span></div>
+                </article>
+                <article class="kpi">
+                  <div class="kpi-label">صافي الربح</div>
+                  <div class="kpi-value num" data-count="94200" data-prefix="$">$94,200</div>
+                  <span class="kpi-delta positive"><i data-lucide="arrow-up-right" class="icon-sm"></i> +11.8%</span>
+                  <div class="kpi-foot"><span>هامش 7.3%</span><span>فبراير 2026</span></div>
+                </article>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="grid-2">
+                <div class="card">
+                  <div class="card-head">
+                    <div>
+                      <div class="card-title">التدفق النقدي</div>
+                      <div class="card-sub">آخر 6 أشهر، آلاف الدولارات</div>
+                    </div>
+                  </div>
+                  <div class="chart-wrap"><canvas id="chart-cash"></canvas></div>
+                </div>
+                <div class="card">
+                  <div class="card-head">
+                    <div>
+                      <div class="card-title">تفصيل المصروفات</div>
+                      <div class="card-sub">فبراير 2026</div>
+                    </div>
+                  </div>
+                  <div class="chart-wrap"><canvas id="chart-expenses"></canvas></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <div class="card-title">الموازنة مقابل الفعلي</div>
+                    <div class="card-sub">الربع الأول 2026 · موقعنا مقابل الخطة</div>
+                  </div>
+                </div>
+                <div class="progress-row">
+                  <div class="progress-head"><span class="progress-label">الرواتب</span><span class="progress-meta num">$342,100 / $360,000</span></div>
+                  <div class="progress-bar"><span class="good" style="width: 95%;"></span></div>
+                </div>
+                <div class="progress-row">
+                  <div class="progress-head"><span class="progress-label">التسويق</span><span class="progress-meta num">$138,400 / $110,000</span></div>
+                  <div class="progress-bar"><span class="warn" style="width: 100%;"></span></div>
+                </div>
+                <div class="progress-row">
+                  <div class="progress-head"><span class="progress-label">العمليات</span><span class="progress-meta num">$88,300 / $95,000</span></div>
+                  <div class="progress-bar"><span style="width: 93%;"></span></div>
+                </div>
+                <div class="progress-row">
+                  <div class="progress-head"><span class="progress-label">البرمجيات والأدوات</span><span class="progress-meta num">$54,200 / $60,000</span></div>
+                  <div class="progress-bar"><span style="width: 90%;"></span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <div class="card-title">أحدث المعاملات</div>
+                    <div class="card-sub">آخر 6 قيود في دفتر اليومية</div>
+                  </div>
+                </div>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>التاريخ</th><th>الوصف</th><th class="col-md">الفئة</th>
+                      <th class="col-md">الحساب</th><th>المبلغ</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="num">18 فبراير 2026</td><td>تحويل من سترايب</td><td class="col-md cell-muted">الإيرادات</td><td class="col-md">التشغيل</td><td class="order-amount num" style="color: var(--positive);">+$42,180</td></tr>
+                    <tr><td class="num">17 فبراير 2026</td><td>الرواتب — نصف شهري</td><td class="col-md cell-muted">الرواتب</td><td class="col-md">التشغيل</td><td class="order-amount num" style="color: var(--negative);">−$68,400</td></tr>
+                    <tr><td class="num">16 فبراير 2026</td><td>فاتورة AWS</td><td class="col-md cell-muted">البنية التحتية</td><td class="col-md">التشغيل</td><td class="order-amount num" style="color: var(--negative);">−$14,820</td></tr>
+                    <tr><td class="num">16 فبراير 2026</td><td>دفعة نورث ويند تريدرز</td><td class="col-md cell-muted">الذمم</td><td class="col-md">التشغيل</td><td class="order-amount num" style="color: var(--positive);">+$12,400</td></tr>
+                    <tr><td class="num">15 فبراير 2026</td><td>إعلانات جوجل</td><td class="col-md cell-muted">التسويق</td><td class="col-md">التشغيل</td><td class="order-amount num" style="color: var(--negative);">−$9,240</td></tr>
+                    <tr><td class="num">14 فبراير 2026</td><td>إيجار المكتب</td><td class="col-md cell-muted">المرافق</td><td class="col-md">التشغيل</td><td class="order-amount num" style="color: var(--negative);">−$8,500</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================================================
+               VIEW: INVOICE MAKER
+               ================================================== -->
+          <section class="view" id="view-invoice">
+            <div class="page-header">
+              <div>
+                <div class="eyebrow">إنشاء فاتورة · بدون أدوات خارجية</div>
+                <h1>صانع الفواتير</h1>
+                <p class="sub">أنشئ فاتورة كاملة، اطبعها، أو احفظها في حساب العميل — كل شيء داخل المنصة</p>
+              </div>
+              <div class="actions">
+                <button class="btn-ghost" id="invoice-reset"><i data-lucide="rotate-ccw"></i> فاتورة جديدة</button>
+                <button class="btn-primary" id="invoice-print"><i data-lucide="printer"></i> طباعة / PDF</button>
+              </div>
+            </div>
+
+            <div class="invoice-layout">
+
+              <!-- Document -->
+              <div class="invoice-doc" id="invoice-doc">
+                <div class="invoice-top">
+                  <div class="from">
+                    <strong>مجموعة نورث ويند</strong>
+                    <span>طريق الملك فهد، الرياض 12211</span>
+                    <span>الرقم الضريبي: 300123456700003</span>
+                    <span>billing@northwind.sa · +966 11 234 5678</span>
+                  </div>
+                  <div class="meta">
+                    <div class="label">فاتورة</div>
+                    <div class="val" id="inv-number-display">INV-2026-0042</div>
+                    <div class="label">تاريخ الإصدار</div>
+                    <div class="val" style="font-size:15px;" id="inv-date-display">18 فبراير 2026</div>
+                  </div>
+                </div>
+
+                <div class="invoice-billto">
+                  <div class="col">
+                    <div class="lbl">فاتورة إلى</div>
+                    <div class="val" id="inv-billto-name">نورث ويند تريدرز</div>
+                    <div class="sub" id="inv-billto-address">طريق الملك فهد، الرياض</div>
+                    <div class="sub" id="inv-billto-email">ap@northwind-traders.sa</div>
+                  </div>
+                  <div class="col">
+                    <div class="lbl">تاريخ الاستحقاق</div>
+                    <div class="val" id="inv-due-display">4 مارس 2026</div>
+                    <div class="lbl" style="margin-top:8px;">شروط الدفع</div>
+                    <div class="sub">صافي 14 يوماً</div>
+                  </div>
+                </div>
+
+                <table class="invoice-items" id="invoice-items">
+                  <thead>
+                    <tr>
+                      <th class="row-num">#</th>
+                      <th class="row-desc">الوصف</th>
+                      <th class="row-qty">الكمية</th>
+                      <th class="row-price">السعر</th>
+                      <th class="row-total">الإجمالي</th>
+                      <th class="row-del"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="invoice-items-body"></tbody>
+                </table>
+
+                <div style="display:flex; justify-content:space-between; gap:var(--s-4); flex-wrap:wrap;">
+                  <button class="btn-ghost" id="invoice-add-row">
+                    <i data-lucide="plus"></i> إضافة بند
+                  </button>
+
+                  <div class="invoice-totals">
+                    <div class="row"><span class="lbl">المجموع الفرعي</span><span class="val num" id="inv-subtotal">$0.00</span></div>
+                    <div class="row"><span class="lbl">الخصم</span><span class="val num" id="inv-discount">−$0.00</span></div>
+                    <div class="row"><span class="lbl">ضريبة القيمة المضافة (15%)</span><span class="val num" id="inv-vat">$0.00</span></div>
+                    <div class="row total"><span class="lbl">الإجمالي</span><span class="val num" id="inv-total">$0.00</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Side panel: controls -->
+              <div class="invoice-side">
+                <div class="card">
+                  <div class="card-head">
+                    <div>
+                      <div class="card-title">بيانات الفاتورة</div>
+                      <div class="card-sub">تظهر في المستند</div>
+                    </div>
+                  </div>
+                  <div style="display:flex; flex-direction:column; gap:var(--s-3);">
+                    <label class="field">رقم الفاتورة
+                      <input type="text" id="inv-number" value="INV-2026-0042" />
+                    </label>
+                    <label class="field">تاريخ الإصدار
+                      <input type="date" id="inv-date" value="2026-02-18" />
+                    </label>
+                    <label class="field">تاريخ الاستحقاق
+                      <input type="date" id="inv-due" value="2026-03-04" />
+                    </label>
+                    <label class="field">العميل
+                      <select id="inv-customer">
+                        <option value="northwind">نورث ويند تريدرز</option>
+                        <option value="summit">قمة الجملة</option>
+                        <option value="blueridge">بلو ريدج الصناعية</option>
+                        <option value="harbor">ميناء اللوجستيات</option>
+                        <option value="greenfield">متاجر جرينفيلد</option>
+                      </select>
+                    </label>
+                    <label class="field">الخصم (%)
+                      <input type="number" id="inv-discount-pct" value="0" min="0" max="100" step="1" />
+                    </label>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-head">
+                    <div>
+                      <div class="card-title">حفظ في حساب العميل</div>
+                      <div class="card-sub">تُحدَّث الذمم تلقائياً</div>
+                    </div>
+                  </div>
+                  <p style="font-size:14px; color: var(--text-muted); margin-bottom: var(--s-4);">
+                    حفظ الفاتورة يضيفها إلى سجل العميل ويحدّث رصيده المستحق.
+                  </p>
+                  <button class="btn-primary" id="invoice-save" style="width:100%;">
+                    <i data-lucide="save"></i> حفظ في حساب العميل
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================================================
+               VIEW: CUSTOMERS / ACCOUNTS
+               ================================================== -->
+          <section class="view" id="view-customers">
+            <div class="page-header">
+              <div>
+                <div class="eyebrow">حسابات العملاء · بدون أدوات خارجية</div>
+                <h1>حسابات العملاء</h1>
+                <p class="sub">أرصدة، فواتير، وسجل مدفوعات لكل عميل — كل شيء داخل المنصة</p>
+              </div>
+              <div class="actions">
+                <button class="btn-ghost"><i data-lucide="download"></i> تصدير الحسابات</button>
+                <button class="btn-primary" id="add-customer-btn"><i data-lucide="plus"></i> عميل جديد</button>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="kpi-grid stagger">
+                <article class="kpi">
+                  <div class="kpi-label">إجمالي المستحق</div>
+                  <div class="kpi-value num" data-count="412600" data-prefix="$">$412,600</div>
+                  <span class="kpi-delta positive"><i data-lucide="arrow-up-right" class="icon-sm"></i> +3.2%</span>
+                  <div class="kpi-foot"><span>عبر 12 فاتورة</span><span>38 يوماً DSO</span></div>
+                </article>
+                <article class="kpi">
+                  <div class="kpi-label">فواتير متأخرة</div>
+                  <div class="kpi-value num" data-count="12">12</div>
+                  <span class="kpi-delta negative"><i data-lucide="arrow-up-right" class="icon-sm"></i> +2 هذا الشهر</span>
+                  <div class="kpi-foot"><span>قيمة $84,200</span><span>أقدم 47 يوماً</span></div>
+                </article>
+                <article class="kpi">
+                  <div class="kpi-label">إجمالي مفوتر</div>
+                  <div class="kpi-value num" data-count="1284530" data-prefix="$">$1,284,530</div>
+                  <span class="kpi-delta positive"><i data-lucide="arrow-up-right" class="icon-sm"></i> +12.4%</span>
+                  <div class="kpi-foot"><span>هذا العام</span><span>34 فاتورة</span></div>
+                </article>
+                <article class="kpi">
+                  <div class="kpi-label">إجمالي محصّل</div>
+                  <div class="kpi-value num" data-count="871930" data-prefix="$">$871,930</div>
+                  <span class="kpi-delta positive"><i data-lucide="arrow-up-right" class="icon-sm"></i> +8.1%</span>
+                  <div class="kpi-foot"><span>معدل تحصيل 67.9%</span><span>هذا العام</span></div>
+                </article>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <div class="card-title">أعمار الذمم</div>
+                    <div class="card-sub">توزيع المستحقات حسب العمر</div>
+                  </div>
+                </div>
+                <div class="progress-row">
+                  <div class="progress-head"><span class="progress-label">جارية</span><span class="progress-meta num">$218,400 · 53%</span></div>
+                  <div class="progress-bar"><span class="good" style="width: 53%;"></span></div>
+                </div>
+                <div class="progress-row">
+                  <div class="progress-head"><span class="progress-label">1–30 يوماً</span><span class="progress-meta num">$110,000 · 27%</span></div>
+                  <div class="progress-bar"><span style="width: 27%;"></span></div>
+                </div>
+                <div class="progress-row">
+                  <div class="progress-head"><span class="progress-label">31–60 يوماً</span><span class="progress-meta num">$58,200 · 14%</span></div>
+                  <div class="progress-bar"><span class="warn" style="width: 14%;"></span></div>
+                </div>
+                <div class="progress-row">
+                  <div class="progress-head"><span class="progress-label">61+ يوماً</span><span class="progress-meta num">$26,000 · 6%</span></div>
+                  <div class="progress-bar"><span class="warn" style="width: 6%;"></span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="card-head" style="margin-bottom: var(--s-4);">
+                <div>
+                  <div class="card-title">العملاء</div>
+                  <div class="card-sub">اضغط على عميل لعرض فواتيره</div>
+                </div>
+              </div>
+              <div class="cust-grid" id="cust-grid"></div>
+            </div>
+          </section>
+          <!-- ==================================================
+               VIEW: OPERATIONS
+               ================================================== -->
+          <section class="view" id="view-ops">
+            <div class="page-header">
+              <div>
+                <div class="eyebrow">العمليات · تم التحديث قبل دقيقة</div>
+                <h1>معدل تدفق الطلبات</h1>
+                <p class="sub">جميع الوحدات · 18 فبراير 2026 · صحة التنفيذ والتسليم</p>
+              </div>
+              <div class="actions">
+                <button class="btn-ghost"><i data-lucide="download"></i> تصدير</button>
+                <button class="btn-primary"><i data-lucide="plus"></i> إنشاء طلب</button>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="kpi-grid stagger">
+                <article class="kpi">
+                  <div class="kpi-label">طلبات اليوم</div>
+                  <div class="kpi-value num" data-count="1204">1,204</div>
+                  <span class="kpi-delta positive"><i data-lucide="arrow-up-right" class="icon-sm"></i> +9.3%</span>
+                  <div class="kpi-foot"><span>مقابل متوسط 7 أيام</span><span>94% منفذة</span></div>
+                </article>
+                <article class="kpi">
+                  <div class="kpi-label">التسليم في الوقت المحدد</div>
+                  <div class="kpi-value num" data-count="96.2" data-suffix="%" data-decimals="1">96.2%</div>
+                  <span class="kpi-delta positive"><i data-lucide="arrow-up-right" class="icon-sm"></i> +0.8 نقطة</span>
+                  <div class="kpi-foot"><span>الهدف 95%</span><span>آخر 30 يوماً</span></div>
+                </article>
+                <article class="kpi">
+                  <div class="kpi-label">متوسط وقت التنفيذ</div>
+                  <div class="kpi-value num" data-count="1.8" data-suffix=" يوم" data-decimals="1">1.8 يوم</div>
+                  <span class="kpi-delta positive"><i data-lucide="arrow-down-right" class="icon-sm"></i> −0.2 يوم</span>
+                  <div class="kpi-foot"><span>الهدف 2.0 يوم</span><span>من المستودع إلى الباب</span></div>
+                </article>
+                <article class="kpi">
+                  <div class="kpi-label">الطلبات الفاشلة</div>
+                  <div class="kpi-value num" data-count="26">26</div>
+                  <span class="kpi-delta negative"><i data-lucide="arrow-up-right" class="icon-sm"></i> +4 عن المتوسط</span>
+                  <div class="kpi-foot"><span>2.1% من الحجم</span><span>14 دفع، 12 مخزون</span></div>
+                </article>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <div class="card-title">الطلبات حسب الساعة</div>
+                    <div class="card-sub">اليوم · جميع الوحدات</div>
+                  </div>
+                </div>
+                <div class="chart-wrap"><canvas id="chart-orders"></canvas></div>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <div class="card-title">الاستثناءات المفتوحة</div>
+                    <div class="card-sub">طلبات تحتاج انتباهك الآن</div>
+                  </div>
+                  <span class="kpi-delta negative" style="font-size:13px;"><i data-lucide="alert-triangle" class="icon-sm"></i> 3 عاجلة</span>
+                </div>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>الطلب</th><th>العميل</th><th class="col-md">المشكلة</th>
+                      <th>الحالة</th><th class="col-md">العمر</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="cell-strong">ORD-10479</td><td>ميناء اللوجستيات</td><td class="col-md cell-muted">الدفع مرفوض</td><td><span class="status failed">فشل</span></td><td class="col-md num">2س 14د</td></tr>
+                    <tr><td class="cell-strong">ORD-10476</td><td>قمة الجملة</td><td class="col-md cell-muted">مخزون غير كافٍ</td><td><span class="status pending">معلق</span></td><td class="col-md num">4س 02د</td></tr>
+                    <tr><td class="cell-strong">ORD-10471</td><td>متاجر جرينفيلد</td><td class="col-md cell-muted">التحقق من العنوان</td><td><span class="status pending">معلق</span></td><td class="col-md num">6س 38د</td></tr>
+                    <tr><td class="cell-strong">ORD-10466</td><td>بلو ريدج الصناعية</td><td class="col-md cell-muted">تأخير شركة الشحن</td><td><span class="status active">قيد الشحن</span></td><td class="col-md num">18س 21د</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================================================
+               VIEW: REPORTS
+               ================================================== -->
+          <section class="view" id="view-reports">
+            <div class="page-header">
+              <div>
+                <div class="eyebrow">التقارير · آلية</div>
+                <h1>التقارير المجدولة</h1>
+                <p class="sub">ملخصات أسبوعية وشهرية تُرسل إلى بريدك وسلاك</p>
+              </div>
+              <div class="actions">
+                <button class="btn-primary"><i data-lucide="plus"></i> تقرير جديد</button>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <div class="card-title">جميع التقارير</div>
+                    <div class="card-sub">7 مجدولة · 3 متوقفة</div>
+                  </div>
+                </div>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>التقرير</th><th class="col-md">الجمهور</th><th>الجدول</th>
+                      <th class="col-md">آخر إرسال</th><th>الحالة</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="cell-strong">الملخص الأسبوعي التنفيذي</td><td class="col-md cell-muted">الرئيس التنفيذي، مدير العمليات</td><td>الاثنين · 7:00</td><td class="col-md num">16 فبراير 2026</td><td><span class="status active">نشط</span></td></tr>
+                    <tr><td class="cell-strong">المركز النقدي</td><td class="col-md cell-muted">المدير المالي</td><td>يومياً · 8:00</td><td class="col-md num">18 فبراير 2026</td><td><span class="status active">نشط</span></td></tr>
+                    <tr><td class="cell-strong">مراجعة خط الأنابيب</td><td class="col-md cell-muted">قيادة المبيعات</td><td>الجمعة · 16:00</td><td class="col-md num">14 فبراير 2026</td><td><span class="status active">نشط</span></td></tr>
+                    <tr><td class="cell-strong">صحة العملاء</td><td class="col-md cell-muted">فريق نجاح العملاء</td><td>أسبوعياً · الثلاثاء</td><td class="col-md num">11 فبراير 2026</td><td><span class="status closed">متوقف</span></td></tr>
+                    <tr><td class="cell-strong">اتفاقية مستوى خدمة العمليات</td><td class="col-md cell-muted">قيادة العمليات</td><td>يومياً · 9:30</td><td class="col-md num">18 فبراير 2026</td><td><span class="status active">نشط</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================================================
+               VIEW: ALERTS
+               ================================================== -->
+          <section class="view" id="view-alerts">
+            <div class="page-header">
+              <div>
+                <div class="eyebrow">التنبيهات · 3 نشطة · 2 محلولة اليوم</div>
+                <h1>صندوق التنبيهات</h1>
+                <p class="sub">حدود وتنبيهات شاذة عبر كل مصادر البيانات</p>
+              </div>
+              <div class="actions">
+                <button class="btn-ghost"><i data-lucide="check-check"></i> تعليم الكل كمقروء</button>
+                <button class="btn-primary"><i data-lucide="plus"></i> قاعدة تنبيه جديدة</button>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <div class="card-title">التنبيهات النشطة</div>
+                    <div class="card-sub">مرتبة حسب الخطورة</div>
+                  </div>
+                </div>
+                <div class="alert-list">
+                  <div class="alert-item high">
+                    <div class="alert-icon"><i data-lucide="trending-down"></i></div>
+                    <div class="alert-body">
+                      <div class="alert-title">انخفض مدرج النقدية إلى 7.2 أشهر</div>
+                      <div class="alert-meta"><span>المالية</span><span class="dot">·</span><span>الحد: أقل من 9.0 أشهر</span><span class="dot">·</span><span>قبل 12 دقيقة</span></div>
+                    </div>
+                  </div>
+                  <div class="alert-item high">
+                    <div class="alert-icon"><i data-lucide="users"></i></div>
+                    <div class="alert-body">
+                      <div class="alert-title">ارتفاع تسرب منطقة الغرب 0.62 نقطة هذا الأسبوع</div>
+                      <div class="alert-meta"><span>المبيعات</span><span class="dot">·</span><span>الحد: ارتفاع أسبوعي فوق 0.5 نقطة</span><span class="dot">·</span><span>قبل ساعة</span></div>
+                    </div>
+                  </div>
+                  <div class="alert-item medium">
+                    <div class="alert-icon"><i data-lucide="megaphone"></i></div>
+                    <div class="alert-body">
+                      <div class="alert-title">تكلفة اكتساب العميل $142 — 14% فوق الهدف</div>
+                      <div class="alert-meta"><span>التسويق</span><span class="dot">·</span><span>الحد: أعلى من $125</span><span class="dot">·</span><span>قبل 3 ساعات</span></div>
+                    </div>
+                  </div>
+                  <div class="alert-item low">
+                    <div class="alert-icon"><i data-lucide="check-circle-2"></i></div>
+                    <div class="alert-body">
+                      <div class="alert-title">تعافى التسليم في الوقت المحدد إلى 96.2%</div>
+                      <div class="alert-meta"><span>العمليات</span><span class="dot">·</span><span>حُلّ قبل ساعتين</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================================================
+               VIEW: SETTINGS
+               ================================================== -->
+          <section class="view" id="view-settings">
+            <div class="page-header">
+              <div>
+                <div class="eyebrow">الإعدادات</div>
+                <h1>إعدادات مساحة العمل</h1>
+                <p class="sub">التفضيلات، هوية مساحة العمل، وإدارة الفريق</p>
+              </div>
+              <div class="actions">
+                <button class="btn-primary"><i data-lucide="save"></i> حفظ التغييرات</button>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="grid-2 settings-preferences">
+                <div class="card preference-card">
+                  <div class="card-head">
+                    <div>
+                      <div class="card-title">المظهر والألوان</div>
+                      <div class="card-sub">اختر السمة التي تناسب مساحة عملك — يتم حفظ اختيارك تلقائياً</div>
+                    </div>
+                    <i data-lucide="palette"></i>
+                  </div>
+                  <div class="settings-theme-grid" role="group" aria-label="اختيار سمة التطبيق">
+                    <button class="theme-option active" type="button" data-theme-set="yellow-black" aria-pressed="true">
+                      <span class="theme-preview theme-preview-yellow"><i></i><i></i><i></i></span>
+                      <span><strong>أسود وأصفر</strong><small>السمة الكلاسيكية</small></span>
+                      <i class="theme-check" data-lucide="check-circle-2"></i>
+                    </button>
+                    <button class="theme-option" type="button" data-theme-set="red-black" aria-pressed="false">
+                      <span class="theme-preview theme-preview-red"><i></i><i></i><i></i></span>
+                      <span><strong>أسود وأحمر</strong><small>تباين قوي</small></span>
+                      <i class="theme-check" data-lucide="check-circle-2"></i>
+                    </button>
+                    <button class="theme-option" type="button" data-theme-set="blue-white" aria-pressed="false">
+                      <span class="theme-preview theme-preview-blue"><i></i><i></i><i></i></span>
+                      <span><strong>أبيض وأزرق</strong><small>مظهر فاتح</small></span>
+                      <i class="theme-check" data-lucide="check-circle-2"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="card preference-card">
+                  <div class="card-head">
+                    <div>
+                      <div class="card-title">اللغة والمنطقة</div>
+                      <div class="card-sub">حدد لغة واجهة التطبيق واتجاه الكتابة</div>
+                    </div>
+                    <i data-lucide="languages"></i>
+                  </div>
+                  <label class="setting-field" for="app-language">
+                    <span class="detail-label">لغة التطبيق</span>
+                    <select id="app-language" class="setting-select">
+                      <option value="ar">العربية</option>
+                      <option value="en">English</option>
+                      <option value="tr">Türkçe</option>
+                      <option value="fr">Français</option>
+                      <option value="es">Español</option>
+                      <option value="de">Deutsch</option>
+                    </select>
+                  </label>
+                  <div class="language-note" id="language-note" role="status">اختر لغة الواجهة. ستتغير التسميات واتجاه الصفحة تلقائياً، ويُحفظ اختيارك على هذا الجهاز.</div>
+                  <div class="language-meta"><span class="language-status-dot"></span><span>يُحفظ اختيار اللغة على هذا الجهاز</span></div>
+                </div>
+              </div>
+
+              <div class="settings-stack">
+                <div class="card">
+                  <div class="card-head"><div><div class="card-title">هوية التطبيق ومساحة العمل</div><div class="card-sub">اسم Aetherium ثابت؛ يمكنك تخصيص مساحة العمل والشعار وبيانات حسابك</div></div><i data-lucide="building-2"></i></div>
+                  <div class="identity-preview"><div class="identity-logo" id="identity-logo-preview">A</div><div><strong id="identity-name-preview">Aetherium</strong><div class="card-sub" id="identity-subtitle-preview">For Business Solutions</div></div></div>
+                  <div class="settings-form-grid">
+                    <label class="settings-field"><span>اسم البرنامج</span><input class="settings-input" id="setting-app-name" value="Aetherium" maxlength="48" readonly aria-readonly="true" title="اسم المنتج ثابت ولا يمكن تغييره"></label>
+                    <label class="settings-field"><span>الوصف / الشعار الفرعي</span><input class="settings-input" id="setting-app-subtitle" value="For Business Solutions" maxlength="72"></label>
+                    <label class="settings-field"><span>اسم الشركة / مساحة العمل</span><input class="settings-input" id="setting-company-name" value="Northwind Group" maxlength="72"></label>
+                    <label class="settings-field"><span>اسم المستخدم</span><input class="settings-input" id="setting-user-name" value="Alex Morgan" maxlength="48"></label>
+                    <label class="settings-field"><span>المسمى الوظيفي</span><input class="settings-input" id="setting-user-role" value="Operations Manager" maxlength="64"></label>
+                    <label class="settings-field"><span>شعار التطبيق</span><input class="settings-input" id="setting-brand-image" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label>
+                    <label class="settings-field"><span>صورة المستخدم</span><input class="settings-input" id="setting-profile-photo" type="file" accept="image/png,image/jpeg,image/webp"></label>
+                  </div>
+                  <div class="settings-actions"><button class="btn-primary" id="save-identity-btn" type="button"><i data-lucide="save"></i> حفظ الهوية</button><button class="btn-ghost" id="reset-identity-btn" type="button">استعادة الافتراضي</button></div>
+                  <p class="settings-footnote">يتم حفظ التخصيص محلياً في هذا المتصفح. استخدم شعاراً تملك حق استخدامه.</p>
+                </div>
+
+                <div class="card">
+                  <div class="card-head"><div><div class="card-title">إدارة أعضاء الفريق والصلاحيات</div><div class="card-sub">عدّل أسماء الأعضاء ومسمياتهم وأدوارهم وصلاحياتهم</div></div><i data-lucide="users-round"></i></div>
+                  <div id="team-editor" class="team-editor" aria-live="polite"></div>
+                  <div class="settings-actions"><button class="btn-primary" id="add-team-member-btn" type="button"><i data-lucide="user-plus"></i> إضافة عضو</button><button class="btn-ghost" id="save-team-btn" type="button"><i data-lucide="save"></i> حفظ الفريق والصلاحيات</button></div>
+                  <p class="settings-footnote">هذه واجهة إدارة محلية للنسخة التجريبية فقط؛ لا تنشئ حسابات فعلية ولا تفرض صلاحيات على خادم. يلزم ربطها بمصادقة وقاعدة بيانات مع تحقق صلاحيات من جهة الخادم قبل استخدامها مع فريق حقيقي.</p>
+                </div>
+
+                <div class="card">
+                  <div class="card-head"><div><div class="card-title">حقوق المنتج</div><div class="card-sub">معلومات الإصدار والجهة المطورة</div></div><i data-lucide="badge-check"></i></div>
+                  <div class="detail-list">
+                    <div class="detail-item"><div class="detail-label">اسم المنتج</div><div class="detail-value">Aetherium for Business Solutions</div></div>
+                    <div class="detail-item"><div class="detail-label">التطوير</div><div class="detail-value">Redro Studio Team</div></div>
+                    <div class="detail-item"><div class="detail-label">Developer</div><div class="detail-value">Mhamed Shasho</div></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="card">
+                  <div class="card-head">
+                    <div>
+                      <div class="card-title">الفريق</div>
+                      <div class="card-sub">12 عضواً · 3 مشرفين</div>
+                    </div>
+                  </div>
+                  <div class="detail-list">
+                    <div class="detail-item">
+                      <div class="detail-label">أليكس مورغان</div>
+                      <div class="detail-value">مدير العمليات · مشرف · أنت</div>
+                    </div>
+                    <div class="detail-item">
+                      <div class="detail-label">سارة تشين</div>
+                      <div class="detail-value">المبيعات · مدير</div>
+                    </div>
+                    <div class="detail-item">
+                      <div class="detail-label">ماركوس ريد</div>
+                      <div class="detail-value">المبيعات · عضو</div>
+                    </div>
+                    <div class="detail-item">
+                      <div class="detail-label">بريا ناير</div>
+                      <div class="detail-value">نجاح العملاء · مدير</div>
+                    </div>
+                    <div class="detail-item">
+                      <div class="detail-label">ديفيد أوكافور</div>
+                      <div class="detail-value">العمليات · عضو</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </main>
+
+      <!-- ============================================================
+           BOTTOM NAV (mobile)
+           ============================================================ -->
+      <nav class="bottom-nav" aria-label="القائمة الرئيسية">
+        <a href="#overview"  data-view="overview"  class="active"><i data-lucide="layout-dashboard"></i>نظرة</a>
+        <a href="#invoice"   data-view="invoice"><i data-lucide="file-text"></i>فاتورة</a>
+        <a href="#customers" data-view="customers"><i data-lucide="users"></i>العملاء</a>
+        <a href="#finance"   data-view="finance"><i data-lucide="wallet"></i>المالية</a>
+        <a href="#settings"  data-view="settings"><i data-lucide="settings"></i>الإعدادات</a>
+      </nav>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL + TOAST (shared)
+       ============================================================ -->
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="modal-title">عنوان</div>
+          <div class="modal-sub" id="modal-sub">وصف</div>
+        </div>
+        <button class="modal-close" id="modal-close" aria-label="إغلاق">×</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toast-stack"></div>
+
+  <!-- ============================================================
+       SCRIPT — organized so ChatGPT/Claude can extend each section
+       ============================================================ -->
+  <script>
+    /* =====================================================================
+       ██  1. STATE  ██
+       Single source of truth. Replace MOCK_DATA with real API responses.
+       Every view reads from this object.
+       ===================================================================== */
+    const state = {
+      theme: 'yellow-black',
+      language: 'ar',
+      currentView: 'overview',
+
+      company: {
+        name: 'مجموعة نورث ويند',
+        address: 'طريق الملك فهد، الرياض 12211',
+        taxId: '300123456700003',
+        email: 'billing@northwind.sa',
+        phone: '+966 11 234 5678',
+      },
+
+      customers: [
+        { id: 'northwind',  name: 'نورث ويند تريدرز',  email: 'ap@northwind-traders.sa',  address: 'طريق الملك فهد، الرياض',   phone: '+966 11 234 5678', invoiced: 342800, paid: 320400, balance: 22400, lastInvoice: '2026-02-18', invoices: 8 },
+        { id: 'summit',     name: 'قمة الجملة',          email: 'finance@summit-wholesale.sa', address: 'طريق الملك عبدالله، جدة', phone: '+966 12 234 5678', invoiced: 486200, paid: 464900, balance: 21300, lastInvoice: '2026-02-17', invoices: 12 },
+        { id: 'blueridge',  name: 'بلو ريدج الصناعية',   email: 'billing@blueridge-ind.com', address: 'المنطقة الصناعية، الدمام',  phone: '+966 13 234 5678', invoiced: 218400, paid: 208500, balance: 9900,  lastInvoice: '2026-02-15', invoices: 6 },
+        { id: 'harbor',     name: 'ميناء اللوجستيات',    email: 'ap@harbor-log.sa',          address: 'ميناء جدة الإسلامي، جدة',  phone: '+966 12 345 6789', invoiced: 148200, paid: 144000, balance: 4200,  lastInvoice: '2026-02-14', invoices: 5 },
+        { id: 'greenfield', name: 'متاجر جرينفيلد',      email: 'accounts@greenfield-stores.sa', address: 'شارع العليا، الرياض',  phone: '+966 11 345 6789', invoiced: 89200,  paid: 83000,  balance: 6200,  lastInvoice: '2026-02-16', invoices: 4 },
+      ],
+
+      invoice: {
+        number: 'INV-2026-0042',
+        date: '2026-02-18',
+        due: '2026-03-04',
+        customerId: 'northwind',
+        discountPct: 0,
+        items: [
+          { desc: 'اشتراك منصة سنوي — 50 مستخدم', qty: 1, price: 8400 },
+          { desc: 'إعداد وتدريب الفريق',           qty: 1, price: 2500 },
+          { desc: 'دعم مخصص — فبراير',             qty: 1, price: 1500 },
+        ],
+      },
+
+      alerts: [
+        { id: 1, title: 'انخفض مدرج النقدية إلى 7.2 أشهر', body: 'المالية', threshold: 'أقل من 9.0 أشهر', time: 'قبل 12 دقيقة', severity: 'high', resolved: false },
+        { id: 2, title: 'ارتفاع تسرب منطقة الغرب 0.62 نقطة هذا الأسبوع', body: 'المبيعات', threshold: 'ارتفاع فوق 0.5 نقطة', time: 'قبل ساعة', severity: 'high', resolved: false },
+        { id: 3, title: 'تكلفة اكتساب العميل $142 — 14% فوق الهدف', body: 'التسويق', threshold: 'أعلى من $125', time: 'قبل 3 ساعات', severity: 'medium', resolved: false },
+        { id: 4, title: 'تعافى التسليم في الوقت المحدد إلى 96.2%', body: 'العمليات', threshold: null, time: 'قبل ساعتين', severity: 'low', resolved: true },
+      ],
+
+      orders: [
+        { id: 'ORD-10482', customer: 'نورث ويند تريدرز', unit: 'التجزئة',  amount: 12400, status: 'paid',    date: '2026-02-18' },
+        { id: 'ORD-10481', customer: 'بلو ريدج الصناعية', unit: 'الخدمات', amount: 8950,  status: 'pending', date: '2026-02-18' },
+        { id: 'ORD-10480', customer: 'قمة الجملة',         unit: 'الجملة',  amount: 21300, status: 'paid',    date: '2026-02-17' },
+        { id: 'ORD-10479', customer: 'ميناء اللوجستيات',   unit: 'الخدمات', amount: 4200,  status: 'failed',  date: '2026-02-17' },
+        { id: 'ORD-10478', customer: 'متاجر جرينفيلد',     unit: 'التجزئة', amount: 6780,  status: 'paid',    date: '2026-02-16' },
+      ],
+    };
+
+    /* =====================================================================
+       ██  2. THEME  ██
+       Applies theme, persists to localStorage, re-renders charts.
+       ===================================================================== */
+    const themeSwitch = {
+      init() {
+        const saved = localStorage.getItem('bizboard-theme');
+        if (['yellow-black', 'red-black', 'blue-white'].includes(saved)) state.theme = saved;
+        this.apply(state.theme);
+
+        document.querySelectorAll('[data-theme-set]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const theme = btn.dataset.themeSet;
+            state.theme = theme;
+            this.apply(theme);
+            localStorage.setItem('bizboard-theme', theme);
+            charts.renderAll();
+            toast('تم تبديل السمة', 'success');
+          });
+        });
+      },
+      apply(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        document.querySelectorAll('[data-theme-set]').forEach(b => {
+          b.classList.toggle('active', b.dataset.themeSet === theme);
+          b.setAttribute('aria-pressed', String(b.dataset.themeSet === theme));
+        });
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) {
+          meta.setAttribute('content', theme === 'blue-white' ? '#F5F8FC' : '#0A0A0A');
+        }
+      },
+    };
+
+    /* =====================================================================
+       ██  3. LANGUAGE PREFERENCE  ██
+       Localized interface labels, persisted locale, and RTL/LTR switching.
+       ===================================================================== */
+    const languageSettings = {
+      labels: {
+        ar: { note: 'اختر لغة الواجهة. ستتغير التسميات واتجاه الصفحة تلقائياً، ويُحفظ اختيارك على هذا الجهاز.', saved: 'تم حفظ تفضيل اللغة' },
+        en: { note: 'Choose your interface language. Labels and page direction update automatically; your choice is saved on this device.', saved: 'Language preference saved' },
+        tr: { note: 'Arayüz dilinizi seçin. Etiketler ve sayfa yönü otomatik güncellenir; seçiminiz bu cihazda saklanır.', saved: 'Dil tercihi kaydedildi' },
+        fr: { note: 'Choisissez la langue de l’interface. Les libellés et le sens de lecture sont mis à jour automatiquement ; votre choix est enregistré sur cet appareil.', saved: 'Préférence de langue enregistrée' },
+        es: { note: 'Elige el idioma de la interfaz. Las etiquetas y la dirección de la página se actualizan automáticamente; tu elección se guarda en este dispositivo.', saved: 'Preferencia de idioma guardada' },
+        de: { note: 'Wählen Sie die Sprache der Oberfläche. Beschriftungen und Leserichtung werden automatisch angepasst; Ihre Auswahl wird auf diesem Gerät gespeichert.', saved: 'Spracheinstellung gespeichert' }
+      },
+      // Source Arabic label -> localized equivalent. Product names and customer data remain unchanged.
+      words: {
+        'نظرة عامة':['Overview','Genel Bakış','Vue d’ensemble','Resumen','Übersicht'],
+        'المبيعات':['Sales','Satışlar','Ventes','Ventas','Vertrieb'],
+        'المالية':['Finance','Finans','Finance','Finanzas','Finanzen'],
+        'إنشاء فاتورة':['Create Invoice','Fatura Oluştur','Créer une facture','Crear factura','Rechnung erstellen'],
+        'حسابات العملاء':['Customer Accounts','Müşteri Hesapları','Comptes clients','Cuentas de clientes','Kundenkonten'],
+        'العمليات':['Operations','Operasyonlar','Opérations','Operaciones','Betrieb'],
+        'النظام':['System','Sistem','Système','Sistema','System'],
+        'التقارير':['Reports','Raporlar','Rapports','Informes','Berichte'],
+        'التنبيهات':['Alerts','Uyarılar','Alertes','Alertas','Warnungen'],
+        'الإعدادات':['Settings','Ayarlar','Paramètres','Configuración','Einstellungen'],
+        'تصدير':['Export','Dışa aktar','Exporter','Exportar','Exportieren'],
+        'استيراد':['Import','İçe aktar','Importer','Importar','Importieren'],
+        'تحديث البيانات':['Refresh Data','Verileri Yenile','Actualiser les données','Actualizar datos','Daten aktualisieren'],
+        'الإيرادات':['Revenue','Gelir','Chiffre d’affaires','Ingresos','Umsatz'],
+        'هامش الربح الإجمالي':['Gross Profit Margin','Brüt Kâr Marjı','Marge brute','Margen bruto','Bruttomarge'],
+        'العملاء النشطون':['Active Customers','Aktif Müşteriler','Clients actifs','Clientes activos','Aktive Kunden'],
+        'الإيرادات مقابل الهدف':['Revenue vs. Target','Hedefe Göre Gelir','Revenus vs objectif','Ingresos frente al objetivo','Umsatz vs. Ziel'],
+        'التنبيهات النشطة':['Active Alerts','Etkin Uyarılar','Alertes actives','Alertas activas','Aktive Warnungen'],
+        'أحدث الطلبات':['Recent Orders','Son Siparişler','Commandes récentes','Pedidos recientes','Letzte Bestellungen'],
+        'عرض الكل':['View All','Tümünü Gör','Tout voir','Ver todo','Alle anzeigen'],
+        'الطلب':['Order','Sipariş','Commande','Pedido','Bestellung'],
+        'العميل':['Customer','Müşteri','Client','Cliente','Kunde'],
+        'الوحدة':['Unit','Birim','Unité','Unidad','Einheit'],
+        'المبلغ':['Amount','Tutar','Montant','Importe','Betrag'],
+        'الحالة':['Status','Durum','Statut','Estado','Status'],
+        'التاريخ':['Date','Tarih','Date','Fecha','Datum'],
+        'خط أنابيب المبيعات':['Sales Pipeline','Satış Hunisi','Pipeline commercial','Embudo de ventas','Vertriebspipeline'],
+        'فرصة جديدة':['New Opportunity','Yeni Fırsat','Nouvelle opportunité','Nueva oportunidad','Neue Verkaufschance'],
+        'قيمة خط الأنابيب':['Pipeline Value','Huni Değeri','Valeur du pipeline','Valor del embudo','Pipeline-Wert'],
+        'معدل الفوز':['Win Rate','Kazanma Oranı','Taux de réussite','Tasa de éxito','Abschlussquote'],
+        'متوسط حجم الصفقة':['Average Deal Size','Ortalama Anlaşma Tutarı','Valeur moyenne des ventes','Valor medio de operación','Durchschnittlicher Auftragswert'],
+        'دورة المبيعات':['Sales Cycle','Satış Döngüsü','Cycle de vente','Ciclo de ventas','Verkaufszyklus'],
+        'المركز المالي':['Financial Overview','Finansal Durum','Situation financière','Situación financiera','Finanzübersicht'],
+        'رصيد النقدية':['Cash Balance','Nakit Bakiyesi','Solde de trésorerie','Saldo de efectivo','Kassenbestand'],
+        'التدفق النقدي':['Cash Flow','Nakit Akışı','Flux de trésorerie','Flujo de caja','Cashflow'],
+        'تفصيل المصروفات':['Expense Breakdown','Gider Dağılımı','Détail des dépenses','Desglose de gastos','Ausgabenübersicht'],
+        'أحدث المعاملات':['Recent Transactions','Son İşlemler','Transactions récentes','Transacciones recientes','Letzte Transaktionen'],
+        'الوصف':['Description','Açıklama','Description','Descripción','Beschreibung'],
+        'الفئة':['Category','Kategori','Catégorie','Categoría','Kategorie'],
+        'الحساب':['Account','Hesap','Compte','Cuenta','Konto'],
+        'صانع الفواتير':['Invoice Builder','Fatura Oluşturucu','Créateur de factures','Creador de facturas','Rechnungserstellung'],
+        'فاتورة جديدة':['New Invoice','Yeni Fatura','Nouvelle facture','Nueva factura','Neue Rechnung'],
+        'طباعة / PDF':['Print / PDF','Yazdır / PDF','Imprimer / PDF','Imprimir / PDF','Drucken / PDF'],
+        'فاتورة':['Invoice','Fatura','Facture','Factura','Rechnung'],
+        'تاريخ الإصدار':['Issue Date','Düzenleme Tarihi','Date d’émission','Fecha de emisión','Ausstellungsdatum'],
+        'فاتورة إلى':['Bill To','Fatura Adresi','Facturé à','Facturar a','Rechnung an'],
+        'تاريخ الاستحقاق':['Due Date','Son Ödeme Tarihi','Date d’échéance','Fecha de vencimiento','Fälligkeitsdatum'],
+        'شروط الدفع':['Payment Terms','Ödeme Koşulları','Conditions de paiement','Condiciones de pago','Zahlungsbedingungen'],
+        'الكمية':['Quantity','Miktar','Quantité','Cantidad','Menge'],
+        'السعر':['Price','Fiyat','Prix','Precio','Preis'],
+        'الإجمالي':['Total','Toplam','Total','Total','Gesamt'],
+        'إضافة بند':['Add Item','Kalem Ekle','Ajouter une ligne','Añadir concepto','Position hinzufügen'],
+        'المجموع الفرعي':['Subtotal','Ara Toplam','Sous-total','Subtotal','Zwischensumme'],
+        'الخصم':['Discount','İndirim','Remise','Descuento','Rabatt'],
+        'بيانات الفاتورة':['Invoice Details','Fatura Bilgileri','Détails de la facture','Datos de la factura','Rechnungsdetails'],
+        'حفظ في حساب العميل':['Save to Customer Account','Müşteri Hesabına Kaydet','Enregistrer dans le compte client','Guardar en la cuenta del cliente','Im Kundenkonto speichern'],
+        'عميل جديد':['New Customer','Yeni Müşteri','Nouveau client','Nuevo cliente','Neuer Kunde'],
+        'إجمالي المستحق':['Total Outstanding','Toplam Alacak','Total impayé','Total pendiente','Gesamt ausstehend'],
+        'إجمالي مفوتر':['Total Invoiced','Toplam Faturalandırılan','Total facturé','Total facturado','Gesamt fakturiert'],
+        'إجمالي محصّل':['Total Collected','Toplam Tahsilat','Total encaissé','Total cobrado','Gesamt eingezogen'],
+        'أعمار الذمم':['Receivables Aging','Alacak Yaşlandırma','Ancienneté des créances','Antigüedad de saldos','Fälligkeitsstruktur'],
+        'اضغط على عميل لعرض فواتيره':['Select a customer to view their invoices','Faturalarını görmek için müşteri seçin','Sélectionnez un client pour voir ses factures','Selecciona un cliente para ver sus facturas','Kunden auswählen, um Rechnungen anzuzeigen'],
+        'إنشاء طلب':['Create Order','Sipariş Oluştur','Créer une commande','Crear pedido','Bestellung erstellen'],
+        'طلبات اليوم':['Today’s Orders','Bugünün Siparişleri','Commandes du jour','Pedidos de hoy','Bestellungen heute'],
+        'التسليم في الوقت المحدد':['On-Time Delivery','Zamanında Teslimat','Livraison à temps','Entrega puntual','Pünktliche Lieferung'],
+        'متوسط وقت التنفيذ':['Average Fulfillment Time','Ortalama Tamamlama Süresi','Délai moyen de traitement','Tiempo medio de preparación','Durchschnittliche Bearbeitungszeit'],
+        'الطلبات الفاشلة':['Failed Orders','Başarısız Siparişler','Commandes échouées','Pedidos fallidos','Fehlgeschlagene Bestellungen'],
+        'الطلبات حسب الساعة':['Orders by Hour','Saate Göre Siparişler','Commandes par heure','Pedidos por hora','Bestellungen nach Stunde'],
+        'الاستثناءات المفتوحة':['Open Exceptions','Açık İstisnalar','Exceptions ouvertes','Incidencias abiertas','Offene Ausnahmen'],
+        'المشكلة':['Issue','Sorun','Problème','Problema','Problem'],
+        'العمر':['Age','Süre','Ancienneté','Antigüedad','Dauer'],
+        'التقارير المجدولة':['Scheduled Reports','Zamanlanmış Raporlar','Rapports planifiés','Informes programados','Geplante Berichte'],
+        'تقرير جديد':['New Report','Yeni Rapor','Nouveau rapport','Nuevo informe','Neuer Bericht'],
+        'جميع التقارير':['All Reports','Tüm Raporlar','Tous les rapports','Todos los informes','Alle Berichte'],
+        'الجمهور':['Audience','Hedef Kitle','Destinataires','Destinatarios','Empfänger'],
+        'الجدول':['Schedule','Takvim','Planning','Programación','Zeitplan'],
+        'آخر إرسال':['Last Sent','Son Gönderim','Dernier envoi','Último envío','Zuletzt gesendet'],
+        'صندوق التنبيهات':['Alert Center','Uyarı Merkezi','Centre d’alertes','Centro de alertas','Warnzentrale'],
+        'تعليم الكل كمقروء':['Mark All as Read','Tümünü Okundu İşaretle','Tout marquer comme lu','Marcar todo como leído','Alle als gelesen markieren'],
+        'قاعدة تنبيه جديدة':['New Alert Rule','Yeni Uyarı Kuralı','Nouvelle règle d’alerte','Nueva regla de alerta','Neue Warnregel'],
+        'إعدادات مساحة العمل':['Workspace Settings','Çalışma Alanı Ayarları','Paramètres de l’espace de travail','Configuración del espacio de trabajo','Arbeitsbereich-Einstellungen'],
+        'حفظ التغييرات':['Save Changes','Değişiklikleri Kaydet','Enregistrer les modifications','Guardar cambios','Änderungen speichern'],
+        'المظهر والألوان':['Appearance & Themes','Görünüm ve Temalar','Apparence et thèmes','Apariencia y temas','Darstellung und Designs'],
+        'اللغة والمنطقة':['Language & Region','Dil ve Bölge','Langue et région','Idioma y región','Sprache und Region'],
+        'لغة التطبيق':['Application Language','Uygulama Dili','Langue de l’application','Idioma de la aplicación','Anwendungssprache'],
+        'هوية التطبيق ومساحة العمل':['App & Workspace Identity','Uygulama ve Çalışma Alanı Kimliği','Identité de l’application et de l’espace de travail','Identidad de la aplicación y del espacio de trabajo','App- und Arbeitsbereichsidentität'],
+        'اسم البرنامج':['Product Name','Ürün Adı','Nom du produit','Nombre del producto','Produktname'],
+        'الوصف / الشعار الفرعي':['Description / Tagline','Açıklama / Slogan','Description / Signature','Descripción / Eslogan','Beschreibung / Untertitel'],
+        'اسم الشركة / مساحة العمل':['Company / Workspace Name','Şirket / Çalışma Alanı Adı','Nom de l’entreprise / espace de travail','Nombre de empresa / espacio de trabajo','Unternehmens- / Arbeitsbereichsname'],
+        'اسم المستخدم':['User Name','Kullanıcı Adı','Nom d’utilisateur','Nombre de usuario','Benutzername'],
+        'المسمى الوظيفي':['Job Title','Unvan','Fonction','Cargo','Position'],
+        'شعار التطبيق':['Application Logo','Uygulama Logosu','Logo de l’application','Logotipo de la aplicación','Anwendungslogo'],
+        'صورة المستخدم':['Profile Photo','Profil Fotoğrafı','Photo de profil','Foto de perfil','Profilbild'],
+        'حفظ الهوية':['Save Identity','Kimliği Kaydet','Enregistrer l’identité','Guardar identidad','Identität speichern'],
+        'استعادة الافتراضي':['Restore Defaults','Varsayılanları Geri Yükle','Restaurer les valeurs par défaut','Restaurar valores predeterminados','Standardeinstellungen wiederherstellen'],
+        'إدارة أعضاء الفريق والصلاحيات':['Team & Permissions','Ekip ve İzinler','Équipe et autorisations','Equipo y permisos','Team und Berechtigungen'],
+        'إضافة عضو':['Add Member','Üye Ekle','Ajouter un membre','Añadir miembro','Mitglied hinzufügen'],
+        'حفظ الفريق والصلاحيات':['Save Team & Permissions','Ekibi ve İzinleri Kaydet','Enregistrer l’équipe et les autorisations','Guardar equipo y permisos','Team und Berechtigungen speichern'],
+        'حقوق المنتج':['Product Credits','Ürün Bilgileri','Mentions du produit','Créditos del producto','Produkthinweise'],
+        'اسم المنتج':['Product Name','Ürün Adı','Nom du produit','Nombre del producto','Produktname'],
+        'التطوير':['Developed by','Geliştiren','Développé par','Desarrollado por','Entwicklung'],
+        'الفريق':['Team','Ekip','Équipe','Equipo','Team'],
+        'مباشر · تم التحديث قبل دقيقتين':['Live · Updated 2 minutes ago','Canlı · 2 dakika önce güncellendi','En direct · Mis à jour il y a 2 minutes','En directo · Actualizado hace 2 minutos','Live · Vor 2 Minuten aktualisiert'],
+        'عنوان':['Title','Başlık','Titre','Título','Titel'],
+        'وصف':['Description','Açıklama','Description','Descripción','Beschreibung'],
+        'إغلاق':['Close','Kapat','Fermer','Cerrar','Schließen']
+      },
+      originalText: new WeakMap(),
+      init() {
+        const select = document.getElementById('app-language');
+        if (!select) return;
+        const supported = Object.keys(this.labels);
+        const saved = localStorage.getItem('bizboard-language');
+        if (supported.includes(saved)) state.language = saved;
+        select.value = state.language;
+        this.apply(state.language, false);
+        select.addEventListener('change', () => {
+          state.language = select.value;
+          localStorage.setItem('bizboard-language', state.language);
+          this.apply(state.language, true);
+          toast(this.labels[state.language].saved, 'success');
+        });
+        // Translate UI nodes inserted later by the app (dialogs, customer rows, etc.).
+        this.observer = new MutationObserver(records => {
+          if (this.applying) return;
+          for (const record of records) {
+            if (record.type === 'childList') record.addedNodes.forEach(node => {
+              if (node.nodeType === Node.TEXT_NODE) this.translateText(node, state.language);
+              else if (node.nodeType === Node.ELEMENT_NODE) this.translateTree(node, state.language);
+            });
+          }
+        });
+        this.observer.observe(document.body, { childList: true, subtree: true });
+      },
+      translateText(node, language) {
+        const parent = node.parentElement;
+        if (!parent || parent.closest('script,style,noscript,textarea,input,select,option,[contenteditable="true"]')) return;
+        let original = this.originalText.get(node);
+        if (original === undefined) {
+          original = node.nodeValue;
+          this.originalText.set(node, original);
+        }
+        const trimmed = original.trim();
+        const values = this.words[trimmed];
+        let translated = trimmed;
+        if (language !== 'ar' && values) translated = values[{en:0,tr:1,fr:2,es:3,de:4}[language]] || values[0];
+        const leading = original.match(/^\s*/)?.[0] || '';
+        const trailing = original.match(/\s*$/)?.[0] || '';
+        const next = leading + translated + trailing;
+        if (node.nodeValue !== next) node.nodeValue = next;
+      },
+      translateTree(root, language) {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode())) this.translateText(node, language);
+      },
+      apply(language) {
+        const rtl = language === 'ar';
+        this.applying = true;
+        document.documentElement.lang = language;
+        document.documentElement.dir = rtl ? 'rtl' : 'ltr';
+        this.translateTree(document.body, language);
+        const note = document.getElementById('language-note');
+        if (note) note.textContent = this.labels[language].note;
+        const meta = document.querySelector('meta[property="og:locale"]');
+        if (meta) meta.content = ({ ar: 'ar_AR', en: 'en_US', tr: 'tr_TR', fr: 'fr_FR', es: 'es_ES', de: 'de_DE' })[language];
+        document.title = 'Aetherium for Business Solutions';
+        this.applying = false;
+      }
+    };
+
+    /* =====================================================================
+       ██  4. ROUTER  ██
+       Hash-based. Show/hide views, update nav, re-render charts, animate.
+       ===================================================================== */
+    const router = {
+      init() {
+        document.querySelectorAll('[data-view]').forEach(link => {
+          link.addEventListener('click', (e) => {
+            e.preventDefault();
+            this.go(link.dataset.view);
+          });
+        });
+        document.querySelectorAll('[data-jump]').forEach(btn => {
+          btn.addEventListener('click', () => this.go(btn.dataset.jump));
+        });
+        window.addEventListener('hashchange', () => {
+          const name = location.hash.replace('#', '') || 'overview';
+          this.go(name, false);
+        });
+        const initial = location.hash.replace('#', '') || 'overview';
+        this.go(initial, false);
+      },
+      go(name, push = true) {
+        if (!document.getElementById('view-' + name)) name = 'overview';
+        state.currentView = name;
+        document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+        document.querySelectorAll('[data-view]').forEach(a => a.classList.toggle('active', a.dataset.view === name));
+        if (push) history.replaceState(null, '', '#' + name);
+        window.scrollTo({ top: 0, behavior: 'instant' });
+
+        if (window.lucide) lucide.createIcons();
+        charts.renderFor(name);
+        animate.countUp(document.getElementById('view-' + name));
+
+        if (name === 'customers') customers.renderGrid();
+        if (name === 'invoice')   invoice.renderPreview();
+      },
+    };
+
+    /* =====================================================================
+       ██  4. CHARTS  ██
+       All charts read theme colors from CSS variables, so theme changes
+       only require re-init (charts.renderAll()).
+       ===================================================================== */
+    const charts = {
+      instances: {},
+      colors() {
+        const s = getComputedStyle(document.documentElement);
+        return {
+          accent:    s.getPropertyValue('--accent').trim(),
+          positive:  s.getPropertyValue('--positive').trim(),
+          negative:  s.getPropertyValue('--negative').trim(),
+          warning:   s.getPropertyValue('--warning').trim(),
+          text:      s.getPropertyValue('--text').trim(),
+          textMuted: s.getPropertyValue('--text-muted').trim(),
+          surface:   s.getPropertyValue('--surface').trim(),
+          surface2:  s.getPropertyValue('--surface-2').trim(),
+          surface3:  s.getPropertyValue('--surface-3').trim(),
+        };
+      },
+      base(t) {
+        return {
+          responsive: true, maintainAspectRatio: false, animation: { duration: 320 },
+          plugins: {
+            legend: {
+              position: 'bottom', align: 'start',
+              labels: {
+                color: t.textMuted, boxWidth: 10, boxHeight: 10,
+                usePointStyle: true, pointStyle: 'circle',
+                font: { family: 'Inter', size: 13 }, padding: 14,
+              },
+            },
+            tooltip: {
+              backgroundColor: t.surface, borderColor: t.surface3, borderWidth: 1,
+              titleColor: t.text, bodyColor: t.text,
+              titleFont: { family: 'Inter', size: 13, weight: '600' },
+              bodyFont:  { family: 'Inter', size: 13 },
+              padding: 12, cornerRadius: 10,
+            },
+          },
+          scales: {
+            x: { ticks: { color: t.textMuted, font: { family: 'Inter', size: 12 } }, grid: { display: false }, border: { display: false } },
+            y: { ticks: { color: t.textMuted, font: { family: 'Inter', size: 12 } }, grid: { color: t.surface3 }, border: { display: false } },
+          },
+        };
+      },
+      renderFor(view) {
+        if (!window.Chart) return;
+        const t = this.colors();
+
+        if (view === 'overview' && !this.instances.revenue) {
+          this.instances.revenue = new Chart(document.getElementById('chart-revenue'), {
+            type: 'line',
+            data: {
+              labels: ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس'],
+              datasets: [
+                { label: 'الفعلي', data: [820,910,880,1020,1100,1180,1240,1284],
+                  borderColor: t.accent, backgroundColor: 'transparent',
+                  borderWidth: 2.5, tension: 0.35, pointRadius: 0, pointHoverRadius: 5 },
+                { label: 'الهدف', data: [850,900,950,1000,1050,1120,1200,1250],
+                  borderColor: t.textMuted, borderDash: [4,4], backgroundColor: 'transparent',
+                  borderWidth: 1.5, tension: 0.35, pointRadius: 0, pointHoverRadius: 4 },
+              ],
+            },
+            options: {
+              ...this.base(t),
+              interaction: { mode: 'index', intersect: false },
+              scales: {
+                ...this.base(t).scales,
+                y: { ...this.base(t).scales.y, ticks: { ...this.base(t).scales.y.ticks, callback: v => '$' + v + 'k' } },
+              },
+              plugins: {
+                ...this.base(t).plugins,
+                tooltip: { ...this.base(t).plugins.tooltip, callbacks: { label: c => ` ${c.dataset.label}: $${c.parsed.y}k` } },
+              },
+            },          });
+        }
+
+        if (view === 'sales' && !this.instances.pipeline) {
+          this.instances.pipeline = new Chart(document.getElementById('chart-pipeline'), {
+            type: 'bar',
+            data: {
+              labels: ['رصاصة','مؤهل','عرض','تفاوض','إغلاق'],
+              datasets: [{ label: 'العدد', data: [128, 84, 47, 21, 9], backgroundColor: t.accent, borderRadius: 6 }],
+            },
+            options: { ...this.base(t), plugins: { ...this.base(t).plugins, legend: { display: false } } },
+          });
+        }
+
+        if (view === 'sales' && !this.instances.regions) {
+          this.instances.regions = new Chart(document.getElementById('chart-regions'), {
+            type: 'bar',
+            data: {
+              labels: ['الشمال','الجنوب','الشرق','الغرب'],
+              datasets: [{ label: 'الإيرادات ($k)', data: [420, 310, 280, 270], backgroundColor: t.accent, borderRadius: 6 }],
+            },
+            options: { ...this.base(t), plugins: { ...this.base(t).plugins, legend: { display: false } }, indexAxis: 'y' },
+          });
+        }
+
+        if (view === 'finance' && !this.instances.cash) {
+          this.instances.cash = new Chart(document.getElementById('chart-cash'), {
+            type: 'bar',
+            data: {
+              labels: ['سبتمبر','أكتوبر','نوفمبر','ديسمبر','يناير','فبراير'],
+              datasets: [
+                { label: 'داخل', data: [312, 348, 336, 402, 428, 462], backgroundColor: t.positive, borderRadius: 6, stack: 's' },
+                { label: 'خارج', data: [268, 284, 296, 312, 342, 376], backgroundColor: t.negative, borderRadius: 6, stack: 's' },
+              ],
+            },
+            options: {
+              ...this.base(t),
+              scales: {
+                x: { ...this.base(t).scales.x, stacked: true },
+                y: { ...this.base(t).scales.y, stacked: true, ticks: { ...this.base(t).scales.y.ticks, callback: v => '$' + v + 'k' } },
+              },
+            },
+          });
+        }
+
+        if (view === 'finance' && !this.instances.expenses) {
+          this.instances.expenses = new Chart(document.getElementById('chart-expenses'), {
+            type: 'doughnut',
+            data: {
+              labels: ['الرواتب','التسويق','العمليات','البرمجيات','أخرى'],
+              datasets: [{
+                data: [342, 138, 88, 54, 42],
+                backgroundColor: [t.accent, t.positive, t.warning, t.negative, t.textMuted],
+                borderColor: t.surface, borderWidth: 3,
+              }],
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false, animation: { duration: 320 },
+              cutout: '64%',
+              plugins: {
+                legend: { position: 'bottom', align: 'start', labels: { color: t.textMuted, boxWidth: 10, boxHeight: 10, usePointStyle: true, pointStyle: 'circle', font: { family: 'Inter', size: 13 }, padding: 14 } },
+                tooltip: { ...this.base(t).plugins.tooltip, callbacks: { label: c => ` ${c.label}: $${c.parsed}k` } },
+              },
+            },
+          });
+        }
+
+        if (view === 'ops' && !this.instances.orders) {
+          this.instances.orders = new Chart(document.getElementById('chart-orders'), {
+            type: 'bar',
+            data: {
+              labels: ['06','08','10','12','14','16','18','20','22'],
+              datasets: [{ label: 'الطلبات', data: [42, 78, 96, 118, 104, 132, 156, 98, 34], backgroundColor: t.accent, borderRadius: 6 }],
+            },
+            options: { ...this.base(t), plugins: { ...this.base(t).plugins, legend: { display: false } } },
+          });
+        }
+      },
+      renderAll() {
+        Object.values(this.instances).forEach(c => c.destroy && c.destroy());
+        this.instances = {};
+        this.renderFor('overview');
+        this.renderFor('sales');
+        this.renderFor('finance');
+        this.renderFor('ops');
+      },
+    };
+
+    /* =====================================================================
+       ██  5. INVOICE MAKER  ██
+       Live totals. Save → customer account. Print → @media print.
+       ===================================================================== */
+    const invoice = {
+      init() {
+        this.renderCustomerOptions();
+        this.bindInputs();
+        this.renderItems();
+        this.renderPreview();
+        document.getElementById('invoice-add-row').addEventListener('click', () => {
+          state.invoice.items.push({ desc: '', qty: 1, price: 0 });
+          this.renderItems();
+          this.calc();
+        });
+        document.getElementById('invoice-print').addEventListener('click', () => window.print());
+        document.getElementById('invoice-reset').addEventListener('click', () => this.reset());
+        document.getElementById('invoice-save').addEventListener('click', () => this.save());
+      },
+
+      renderCustomerOptions() {
+        const select = document.getElementById('inv-customer');
+        if (!select) return;
+        const previous = state.invoice.customerId;
+        select.innerHTML = state.customers.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
+        if (state.customers.some(c => c.id === previous)) select.value = previous;
+        else { state.invoice.customerId = state.customers[0]?.id || ''; select.value = state.invoice.customerId; }
+      },
+
+      bindInputs() {
+        const map = {
+          'inv-number': v => state.invoice.number = v,
+          'inv-date':   v => state.invoice.date = v,
+          'inv-due':    v => state.invoice.due = v,
+          'inv-customer': v => state.invoice.customerId = v,
+          'inv-discount-pct': v => state.invoice.discountPct = parseFloat(v) || 0,
+        };
+        Object.entries(map).forEach(([id, fn]) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.addEventListener('input', () => { fn(el.value); this.renderPreview(); this.calc(); });
+        });
+      },
+
+      renderItems() {
+        const body = document.getElementById('invoice-items-body');
+        body.innerHTML = '';
+        state.invoice.items.forEach((item, i) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="row-num">${i + 1}</td>
+            <td class="row-desc"><input type="text" data-i="${i}" data-field="desc" value="${escapeHtml(item.desc)}" placeholder="وصف البند" /></td>
+            <td class="row-qty"><input type="number" data-i="${i}" data-field="qty" value="${item.qty}" min="1" step="1" /></td>
+            <td class="row-price"><input type="number" data-i="${i}" data-field="price" value="${item.price}" min="0" step="0.01" /></td>
+            <td class="row-total num" data-row-total="${i}">$0.00</td>
+            <td class="row-del"><button class="btn-quiet" data-del="${i}" aria-label="حذف"><i data-lucide="trash-2" class="icon-sm"></i></button></td>
+          `;
+          body.appendChild(tr);
+        });
+
+        body.querySelectorAll('input').forEach(inp => {
+          inp.addEventListener('input', () => {
+            const i = +inp.dataset.i;
+            const field = inp.dataset.field;
+            const v = field === 'desc' ? inp.value : (parseFloat(inp.value) || 0);
+            state.invoice.items[i][field] = v;
+            this.calc();
+          });
+        });
+
+        body.querySelectorAll('[data-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.invoice.items.splice(+btn.dataset.del, 1);
+            this.renderItems();
+            this.calc();
+          });
+        });
+
+        if (window.lucide) lucide.createIcons();
+        this.calc();
+      },
+
+      calc() {
+        const items = state.invoice.items;
+        let subtotal = 0;
+        items.forEach((it, i) => {
+          const total = (it.qty || 0) * (it.price || 0);
+          subtotal += total;
+          const cell = document.querySelector(`[data-row-total="${i}"]`);
+          if (cell) cell.textContent = formatMoney(total);
+        });
+        const discount = subtotal * ((state.invoice.discountPct || 0) / 100);
+        const taxable = subtotal - discount;
+        const vat = taxable * 0.15;
+        const total = taxable + vat;
+
+        document.getElementById('inv-subtotal').textContent = formatMoney(subtotal);
+        document.getElementById('inv-discount').textContent = '−' + formatMoney(discount);
+        document.getElementById('inv-vat').textContent = formatMoney(vat);
+        document.getElementById('inv-total').textContent = formatMoney(total);
+      },
+
+      renderPreview() {
+        const inv = state.invoice;
+        const cust = state.customers.find(c => c.id === inv.customerId) || null;
+        document.getElementById('inv-number-display').textContent = inv.number;
+        document.getElementById('inv-date-display').textContent = formatDate(inv.date);
+        document.getElementById('inv-due-display').textContent = formatDate(inv.due);
+        document.getElementById('inv-billto-name').textContent = cust?.name || '—';
+        document.getElementById('inv-billto-address').textContent = cust?.address || '—';
+        document.getElementById('inv-billto-email').textContent = cust?.email || '—';
+        document.getElementById('inv-number').value = inv.number;
+        document.getElementById('inv-date').value = inv.date;
+        document.getElementById('inv-due').value = inv.due;
+        document.getElementById('inv-customer').value = inv.customerId;
+        document.getElementById('inv-discount-pct').value = inv.discountPct;
+      },
+
+      save() {
+        const inv = state.invoice;
+        const cust = state.customers.find(c => c.id === inv.customerId);
+        if (!cust) return;
+        const total = this.computeTotal();
+        cust.invoiced += total;
+        cust.balance += total;
+        cust.lastInvoice = inv.date;
+        cust.invoices += 1;
+        customers.persist();
+        toast(`تم حفظ الفاتورة في حساب ${cust.name}`, 'success');
+        customers.renderGrid();
+        // Reset for a fresh invoice
+        state.invoice.number = nextInvoiceNumber();
+        state.invoice.date = new Date().toISOString().slice(0, 10);
+        const d = new Date(); d.setDate(d.getDate() + 14);
+        state.invoice.due = d.toISOString().slice(0, 10);
+        state.invoice.items = [{ desc: '', qty: 1, price: 0 }];
+        this.renderItems();
+        this.renderPreview();
+      },
+
+      computeTotal() {
+        const items = state.invoice.items;
+        const subtotal = items.reduce((s, it) => s + (it.qty || 0) * (it.price || 0), 0);
+        const discount = subtotal * ((state.invoice.discountPct || 0) / 100);
+        const taxable = subtotal - discount;
+        return taxable + taxable * 0.15;
+      },
+
+      reset() {
+        state.invoice.items = [{ desc: '', qty: 1, price: 0 }];
+        state.invoice.discountPct = 0;
+        state.invoice.number = nextInvoiceNumber();
+        this.renderItems();
+        this.renderPreview();
+        toast('تم بدء فاتورة جديدة');
+      },
+    };
+
+    /* =====================================================================
+       ██  6. CUSTOMERS  ██
+       ===================================================================== */
+    const customers = {
+      init() {
+        try {
+          const saved = JSON.parse(localStorage.getItem('aetherium-customers') || 'null');
+          if (Array.isArray(saved)) state.customers = saved;
+        } catch (error) { console.warn('Could not load saved customers', error); }
+        document.getElementById('add-customer-btn').addEventListener('click', () => this.openModal());
+      },
+
+      persist() {
+        try { localStorage.setItem('aetherium-customers', JSON.stringify(state.customers)); return true; }
+        catch (error) { toast('تعذر حفظ العملاء محلياً؛ قد تكون مساحة التخزين ممتلئة', 'error'); return false; }
+      },
+
+      renderGrid() {
+        const grid = document.getElementById('cust-grid');
+        grid.innerHTML = state.customers.map(c => `
+          <div class="cust-card" data-cust="${c.id}">
+            <div class="cust-top">
+              <div>
+                <div class="cust-name">${escapeHtml(c.name)}</div>
+                <div class="cust-meta">${escapeHtml(c.email)}</div>
+              </div>
+              <div class="cust-avatar">${escapeHtml(initials(c.name))}</div>
+            </div>
+            <div>
+              <div class="cust-balance-label">الرصيد المستحق</div>
+              <div class="cust-balance num">${formatMoney(c.balance)}</div>
+            </div>
+            <div class="cust-row"><span class="lbl">إجمالي مفوتر</span><span class="val num">${formatMoney(c.invoiced)}</span></div>
+            <div class="cust-row"><span class="lbl">إجمالي محصّل</span><span class="val num">${formatMoney(c.paid)}</span></div>
+            <div class="cust-row"><span class="lbl">الفواتير</span><span class="val num">${c.invoices}</span></div>
+            <div class="cust-row"><span class="lbl">آخر فاتورة</span><span class="val num">${formatDate(c.lastInvoice)}</span></div>
+          </div>
+        `).join('');
+
+        grid.querySelectorAll('[data-cust]').forEach(card => {
+          card.addEventListener('click', () => this.openAccount(card.dataset.cust));
+        });
+
+        if (window.lucide) lucide.createIcons();
+      },
+
+      openAccount(id) {
+        const c = state.customers.find(x => x.id === id);
+        if (!c) return;
+        modal.open({
+          title: c.name,
+          sub: `${c.email} · ${c.phone}`,
+          body: `
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <div style="display:flex; justify-content:space-between; padding:12px; background:var(--surface-2); border-radius:10px;">
+                <span style="color:var(--text-muted);">الرصيد المستحق</span>
+                <strong class="num" style="font-size:18px;">${formatMoney(c.balance)}</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between;">
+                <span style="color:var(--text-muted);">إجمالي مفوتر</span>
+                <strong class="num">${formatMoney(c.invoiced)}</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between;">
+                <span style="color:var(--text-muted);">إجمالي محصّل</span>
+                <strong class="num">${formatMoney(c.paid)}</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between;">
+                <span style="color:var(--text-muted);">عدد الفواتير</span>
+                <strong class="num">${c.invoices}</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between;">
+                <span style="color:var(--text-muted);">آخر فاتورة</span>
+                <strong class="num">${formatDate(c.lastInvoice)}</strong>
+              </div>
+              <div style="display:flex; gap:8px; margin-top:8px;">
+                <button class="btn-primary" data-act="invoice" style="flex:1;"><i data-lucide="file-plus"></i> فاتورة جديدة</button>
+                <button class="btn-danger" data-act="delete" style="flex:1;"><i data-lucide="trash-2"></i> حذف العميل</button>
+                <button class="btn-ghost" data-act="close" style="flex:1;">إغلاق</button>
+              </div>
+            </div>
+          `,
+          onMount: (body) => {
+            body.querySelector('[data-act="invoice"]').addEventListener('click', () => {
+              state.invoice.customerId = c.id;
+              modal.close();
+              router.go('invoice');
+              invoice.renderPreview();
+            });
+            body.querySelector('[data-act="delete"]').addEventListener('click', () => { modal.close(); this.deleteCustomer(c.id); });
+            body.querySelector('[data-act="close"]').addEventListener('click', () => modal.close());
+            if (window.lucide) lucide.createIcons();
+          },
+        });
+      },
+
+      deleteCustomer(id) {
+        const customer = state.customers.find(item => item.id === id);
+        if (!customer) return;
+        const linkedInvoices = Number(customer.invoices || 0);
+        const warning = linkedInvoices
+          ? `هل تريد حذف العميل «${customer.name}»؟
+
+لديه ${linkedInvoices} فاتورة مسجلة. ستبقى أسماء العملاء في سجلات الطلبات التاريخية، لكن سيتم فصل العميل المحذوف عن فاتورة المسودة الحالية. لا يمكن التراجع عن الحذف.`
+          : `هل تريد حذف العميل «${customer.name}»؟ لا يمكن التراجع عن الحذف.`;
+        if (!window.confirm(warning)) return;
+        state.customers = state.customers.filter(item => item.id !== id);
+        if (state.invoice.customerId === id) state.invoice.customerId = state.customers[0]?.id || '';
+        this.persist();
+        this.renderGrid();
+        invoice.renderCustomerOptions();
+        invoice.renderPreview();
+        toast('تم حذف العميل', 'success');
+      },
+
+      openModal() {
+        modal.open({
+          title: 'إضافة عميل جديد',
+          sub: 'سيتم إضافته إلى قائمة العملاء',
+          body: `
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <label class="field">اسم العميل
+                <input type="text" id="new-cust-name" placeholder="مثال: شركة الأمل" />
+              </label>
+              <label class="field">البريد الإلكتروني
+                <input type="email" id="new-cust-email" placeholder="billing@example.com" />
+              </label>
+              <label class="field">العنوان
+                <input type="text" id="new-cust-address" placeholder="المدينة، الشارع" />
+              </label>
+              <label class="field">الهاتف
+                <input type="tel" id="new-cust-phone" placeholder="+966 ..." />
+              </label>
+              <div style="display:flex; gap:8px; margin-top:8px;">
+                <button class="btn-primary" id="new-cust-save" style="flex:1;"><i data-lucide="save"></i> حفظ العميل</button>
+                <button class="btn-ghost" id="new-cust-cancel" style="flex:1;">إلغاء</button>
+              </div>
+            </div>
+          `,
+          onMount: (body) => {
+            body.querySelector('#new-cust-save').addEventListener('click', () => {
+              const name = body.querySelector('#new-cust-name').value.trim();
+              if (!name) { toast('الاسم مطلوب', 'error'); return; }
+              const id = 'cust-' + Date.now();
+              state.customers.push({
+                id, name,
+                email: body.querySelector('#new-cust-email').value || '—',
+                address: body.querySelector('#new-cust-address').value || '—',
+                phone: body.querySelector('#new-cust-phone').value || '—',
+                invoiced: 0, paid: 0, balance: 0,
+                lastInvoice: new Date().toISOString().slice(0,10),
+                invoices: 0,
+              });
+              this.persist();
+              this.renderGrid();
+              invoice.renderCustomerOptions();
+              modal.close();
+              toast('تم إضافة العميل', 'success');
+            });
+            body.querySelector('#new-cust-cancel').addEventListener('click', () => modal.close());
+            if (window.lucide) lucide.createIcons();
+          },
+        });
+      },
+    };
+
+    /* =====================================================================
+       ██  7. MODAL  ██
+       ===================================================================== */
+    const modal = {
+      init() {
+        document.getElementById('modal-close').addEventListener('click', () => this.close());
+        document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+          if (e.target.id === 'modal-backdrop') this.close();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') this.close();
+        });
+      },
+      open({ title, sub, body, onMount }) {
+        document.getElementById('modal-title').textContent = title || '';
+        document.getElementById('modal-sub').textContent = sub || '';
+        const bodyEl = document.getElementById('modal-body');
+        bodyEl.innerHTML = body || '';
+        document.getElementById('modal-backdrop').classList.add('show');
+        if (window.lucide) lucide.createIcons();
+        if (onMount) onMount(bodyEl);
+      },
+      close() {
+        document.getElementById('modal-backdrop').classList.remove('show');
+      },
+    };
+
+    /* =====================================================================
+       ██  8. EXPORT / IMPORT  ██
+       Real, working implementations. Replace with server-side later.
+       ===================================================================== */
+    const dataIO = {
+      init() {
+        document.getElementById('export-btn').addEventListener('click', () => this.export());
+        document.getElementById('import-btn').addEventListener('click', () => {
+          document.getElementById('import-file').click();
+        });
+        document.getElementById('import-file').addEventListener('change', (e) => this.handleFile(e.target.files[0]));
+      },
+
+      export() {
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          version: 1,
+          company: state.company,
+          customers: state.customers,
+          orders: state.orders,
+          alerts: state.alerts,
+          invoice: state.invoice,
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `bizboard-export-${new Date().toISOString().slice(0,10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        toast('تم تصدير البيانات', 'success');
+      },
+
+      handleFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const data = JSON.parse(e.target.result);
+            if (data.customers) state.customers = data.customers;
+            if (data.orders)    state.orders    = data.orders;
+            if (data.alerts)    state.alerts    = data.alerts;
+            if (data.invoice)   state.invoice   = data.invoice;
+            if (data.company)   state.company   = data.company;
+            customers.persist();
+            customers.renderGrid();
+            invoice.renderCustomerOptions();
+            invoice.renderItems();
+            invoice.renderPreview();
+            toast('تم استيراد البيانات', 'success');
+          } catch (err) {
+            toast('ملف غير صالح', 'error');
+          }
+        };
+        reader.readAsText(file);
+      },
+    };
+
+    /* =====================================================================
+       WORKSPACE IDENTITY + TEAM ACCESS EDITOR (local prototype)
+       ===================================================================== */
+    const workspaceSettings = {
+      defaults: {
+        appName: 'Aetherium', appSubtitle: 'For Business Solutions', companyName: 'Northwind Group',
+        userName: 'Alex Morgan', userRole: 'Operations Manager', brandImage: '', profilePhoto: ''
+      },
+      members: [
+        { name:'Alex Morgan', job:'Operations Manager', role:'Administrator', permissions:['overview','sales','finance','invoices','customers','operations','reports','alerts','settings'] },
+        { name:'Sarah Chen', job:'Sales Manager', role:'Manager', permissions:['overview','sales','customers','reports'] },
+        { name:'Marcus Reed', job:'Sales Representative', role:'Member', permissions:['overview','sales','customers'] },
+        { name:'Priya Nair', job:'Customer Success Manager', role:'Manager', permissions:['overview','customers','reports'] },
+        { name:'David Okafor', job:'Operations Specialist', role:'Member', permissions:['overview','operations'] }
+      ],
+      permissionLabels: { overview:'Overview', sales:'Sales', finance:'Finance', invoices:'Invoices', customers:'Customers', operations:'Operations', reports:'Reports', alerts:'Alerts', settings:'Settings' },
+      init() {
+        try {
+          const saved = JSON.parse(localStorage.getItem('aetherium-identity') || 'null');
+          if (saved) Object.assign(this.defaults, saved);
+          this.defaults.appName = 'Aetherium';
+          const members = JSON.parse(localStorage.getItem('aetherium-team') || 'null');
+          if (Array.isArray(members)) this.members = members;
+        } catch (e) { console.warn('Could not load local workspace preferences', e); }
+        this.bindIdentity(); this.applyIdentity(); this.renderTeam();
+        document.getElementById('save-identity-btn')?.addEventListener('click', () => this.saveIdentity());
+        document.getElementById('reset-identity-btn')?.addEventListener('click', () => this.resetIdentity());
+        document.getElementById('setting-brand-image')?.addEventListener('change', e => this.readBrandImage(e.target.files?.[0], 'brandImage'));
+        document.getElementById('setting-profile-photo')?.addEventListener('change', e => this.readBrandImage(e.target.files?.[0], 'profilePhoto'));
+        document.getElementById('add-team-member-btn')?.addEventListener('click', () => {
+          this.members.push({ name:'New Team Member', job:'Team Member', role:'Member', permissions:['overview'] });
+          this.renderTeam(); toast('تمت إضافة عضو جديد. احفظ التغييرات لتثبيته.', 'success');
+        });
+        document.getElementById('save-team-btn')?.addEventListener('click', () => this.saveTeam());
+      },
+      bindIdentity() {
+        const map = { 'setting-app-subtitle':'appSubtitle', 'setting-company-name':'companyName', 'setting-user-name':'userName', 'setting-user-role':'userRole' };
+        Object.entries(map).forEach(([id,key]) => { const el=document.getElementById(id); if(el) el.value=this.defaults[key] || ''; });
+      },
+      saveIdentity() {
+        const map = { 'setting-app-subtitle':'appSubtitle', 'setting-company-name':'companyName', 'setting-user-name':'userName', 'setting-user-role':'userRole' };
+        Object.entries(map).forEach(([id,key]) => { const el=document.getElementById(id); if(el) this.defaults[key]=el.value.trim() || this.defaults[key]; });
+        try { localStorage.setItem('aetherium-identity', JSON.stringify(this.defaults)); } catch(e) { toast('تعذر حفظ الإعدادات؛ قد تكون صورة الشعار كبيرة جداً', 'error'); return; }
+        this.applyIdentity(); toast('تم حفظ هوية مساحة العمل', 'success');
+      },
+      applyIdentity() {
+        this.defaults.appName = 'Aetherium';
+        const appNameField = document.getElementById('setting-app-name'); if (appNameField) appNameField.value = 'Aetherium';
+        document.querySelectorAll('[data-app-name]').forEach(el => el.textContent='Aetherium');
+        document.querySelectorAll('[data-app-subtitle]').forEach(el => el.textContent=this.defaults.appSubtitle);
+        document.querySelectorAll('[data-brand-mark]').forEach(el => { el.innerHTML=this.defaults.brandImage ? `<img src="${this.defaults.brandImage}" alt="App logo">` : escapeHtml((this.defaults.appName || 'A').trim().charAt(0).toUpperCase()); });
+        const preview=document.getElementById('identity-logo-preview');
+        if(preview) preview.innerHTML=this.defaults.brandImage ? `<img src="${this.defaults.brandImage}" alt="Logo preview">` : escapeHtml((this.defaults.appName || 'A').trim().charAt(0).toUpperCase());
+        const name=document.getElementById('identity-name-preview'); if(name) name.textContent=this.defaults.appName;
+        const sub=document.getElementById('identity-subtitle-preview'); if(sub) sub.textContent=this.defaults.appSubtitle;
+        const userName=document.querySelector('.user-chip .user-name'); if(userName) userName.textContent=this.defaults.userName;
+        const userRole=document.querySelector('.user-chip .user-role'); if(userRole) userRole.textContent=this.defaults.userRole;
+        const avatar=document.querySelector('.user-chip img'); if(avatar && this.defaults.profilePhoto) avatar.src=this.defaults.profilePhoto;
+        document.title='Aetherium — ' + this.defaults.appSubtitle;
+      },
+      readBrandImage(file, target='brandImage') {
+        if(!file) return;
+        if(!file.type.startsWith('image/')) { toast('يرجى اختيار ملف صورة صالح', 'error'); return; }
+        if(file.size > 1000000) { toast('حجم الصورة يجب ألا يتجاوز 1 ميغابايت', 'error'); return; }
+        const reader=new FileReader();
+        reader.onload=() => { this.defaults[target]=String(reader.result || ''); this.applyIdentity(); toast('تم تحميل الصورة؛ اضغط حفظ الهوية لتثبيتها', 'success'); };
+        reader.readAsDataURL(file);
+      },
+      resetIdentity() {
+        const defaults={ appName:'Aetherium', appSubtitle:'For Business Solutions', companyName:'Northwind Group', userName:'Alex Morgan', userRole:'Operations Manager', brandImage:'', profilePhoto:'' };
+        this.defaults=defaults;
+        try { localStorage.removeItem('aetherium-identity'); } catch(e) {}
+        this.bindIdentity(); this.applyIdentity(); toast('تمت استعادة هوية Aetherium الافتراضية', 'success');
+      },
+      renderTeam() {
+        const root=document.getElementById('team-editor'); if(!root) return;
+        const roles=['Administrator','Manager','Member','Read only'];
+        root.innerHTML=this.members.map((m,i)=>`<div class="team-member" data-member-index="${i}">
+          <div class="team-member-main"><strong>${escapeHtml(m.name)}</strong><small>Team member ${i+1}</small></div>
+          <label class="settings-field"><span>Name</span><input class="settings-input" data-member-name value="${escapeHtml(m.name)}" maxlength="48"></label>
+          <label class="settings-field"><span>Job title</span><input class="settings-input" data-member-job value="${escapeHtml(m.job)}" maxlength="64"></label>
+          <label class="settings-field"><span>Access role</span><select class="setting-select" data-member-role>${roles.map(r=>`<option ${m.role===r?'selected':''}>${r}</option>`).join('')}</select></label>
+          <div class="permission-list">${Object.entries(this.permissionLabels).map(([key,label])=>`<label><input type="checkbox" data-permission="${key}" ${m.permissions.includes(key)?'checked':''}> ${label}</label>`).join('')}</div>
+          <button class="btn-ghost" type="button" data-remove-member="${i}" aria-label="Remove member"><i data-lucide="trash-2"></i> Remove</button>
+        </div>`).join('');
+        root.querySelectorAll('[data-remove-member]').forEach(btn=>btn.addEventListener('click',()=>{ this.members.splice(Number(btn.dataset.removeMember),1); this.renderTeam(); }));
+        if(window.lucide) lucide.createIcons();
+      },
+      saveTeam() {
+        const rows=[...document.querySelectorAll('#team-editor .team-member')];
+        this.members=rows.map(row=>({
+          name:row.querySelector('[data-member-name]').value.trim() || 'Unnamed member',
+          job:row.querySelector('[data-member-job]').value.trim() || 'Team member',
+          role:row.querySelector('[data-member-role]').value,
+          permissions:[...row.querySelectorAll('[data-permission]:checked')].map(el=>el.dataset.permission)
+        }));
+        try { localStorage.setItem('aetherium-team', JSON.stringify(this.members)); } catch(e) { toast('تعذر حفظ قائمة الفريق', 'error'); return; }
+        this.renderTeam(); toast('تم حفظ أعضاء الفريق وصلاحياتهم محلياً', 'success');
+      }
+    };
+
+    /* =====================================================================
+       ██  9. ANIMATIONS  ██
+       ===================================================================== */
+    const animate = {
+      countUp(scope) {
+        if (!scope) return;
+        scope.querySelectorAll('[data-count]').forEach(el => {
+          if (el.dataset.animated) return;
+          el.dataset.animated = '1';
+          const target = parseFloat(el.dataset.count);
+          const prefix = el.dataset.prefix || '';
+          const suffix = el.dataset.suffix || '';
+          const decimals = parseInt(el.dataset.decimals || '0', 10);
+          const duration = 900;
+          const start = performance.now();
+          const from = 0;
+          const isMoney = prefix === '$';
+          const tick = (now) => {
+            const p = Math.min((now - start) / duration, 1);
+            const eased = 1 - Math.pow(1 - p, 3);
+            const v = from + (target - from) * eased;
+            const formatted = isMoney || decimals > 0 || !suffix
+              ? v.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+              : Math.round(v).toLocaleString('en-US');
+            el.textContent = prefix + formatted + suffix;
+            if (p < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        });
+      },
+    };
+
+    /* =====================================================================
+       ██ 10. TOAST  ██
+       ===================================================================== */
+    function toast(msg, type = 'info') {
+      const stack = document.getElementById('toast-stack');
+      const el = document.createElement('div');
+      el.className = 'toast' + (type === 'success' ? ' success' : type === 'error' ? ' error' : '');
+      el.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-circle' : 'info'}" class="icon-sm"></i><span>${escapeHtml(msg)}</span>`;
+      stack.appendChild(el);
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => {
+        el.classList.add('out');
+        setTimeout(() => el.remove(), 240);
+      }, 2400);
+    }
+
+    /* =====================================================================
+       ██ 11. HELPERS  ██
+       ===================================================================== */
+    function formatMoney(v) {
+      const sign = v < 0 ? '−' : '';
+      const abs = Math.abs(v);
+      return sign + '$' + abs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function formatDate(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      const months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+      return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+    }
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+    function initials(name) {
+      return String(name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+    }
+    function nextInvoiceNumber() {
+      const nums = state.invoice.number.match(/(\d+)$/);
+      const n = nums ? parseInt(nums[1], 10) + 1 : 1;
+      return `INV-${new Date().getFullYear()}-${String(n).padStart(4, '0')}`;
+    }
+
+    /* =====================================================================
+       GLOBAL SEARCH — fast navigation across existing application views
+       ===================================================================== */
+    const globalSearch = {
+      init() {
+        const wrap = document.getElementById('global-search');
+        const toggle = document.getElementById('global-search-toggle');
+        const input = document.getElementById('global-search-input');
+        if (!wrap || !toggle || !input) return;
+        const close = () => {
+          wrap.classList.remove('is-open');
+          toggle.setAttribute('aria-expanded', 'false');
+          input.tabIndex = -1;
+          input.value = '';
+        };
+        const open = () => {
+          wrap.classList.add('is-open');
+          toggle.setAttribute('aria-expanded', 'true');
+          input.tabIndex = 0;
+          requestAnimationFrame(() => input.focus());
+        };
+        toggle.addEventListener('click', () => wrap.classList.contains('is-open') ? close() : open());
+        input.addEventListener('keydown', event => {
+          if (event.key === 'Escape') { close(); toggle.focus(); }
+          if (event.key === 'Enter') {
+            const query = input.value.trim().toLocaleLowerCase('ar');
+            if (!query) return;
+            const views = [...document.querySelectorAll('.view')];
+            const match = views.find(view => view.innerText.toLocaleLowerCase('ar').includes(query));
+            if (match) {
+              router.go(match.id.replace('view-', ''));
+              close();
+              toast('تم فتح القسم المطابق', 'success');
+            } else {
+              toast('لم يتم العثور على قسم مطابق', 'info');
+            }
+          }
+        });
+        document.addEventListener('keydown', event => {
+          if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+            event.preventDefault();
+            if (!wrap.classList.contains('is-open')) open(); else input.focus();
+          }
+          if (event.key === 'Escape' && wrap.classList.contains('is-open')) close();
+        });
+        document.addEventListener('pointerdown', event => {
+          if (!wrap.contains(event.target) && wrap.classList.contains('is-open')) close();
+        });
+      }
+    };
+
+    /* =====================================================================
+       ██ 12. INIT  ██
+       ===================================================================== */
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+
+      themeSwitch.init();
+      languageSettings.init();
+      workspaceSettings.init();
+      globalSearch.init();
+      modal.init();
+      customers.init();
+      invoice.init();
+      dataIO.init();
+      router.init();
+
+      // Filter pill toggle (visual)
+      document.querySelectorAll('.filter-row').forEach(row => {
+        row.querySelectorAll('.filter-pill').forEach(pill => {
+          pill.addEventListener('click', () => {
+            row.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+            pill.classList.add('active');
+          });
+        });
+      });
+
+      // Refresh buttons (visual feedback)
+      document.querySelectorAll('[id$="-refresh"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const html = btn.innerHTML;
+          btn.disabled = true;
+          btn.innerHTML = '<i data-lucide="loader"></i> جاري التحديث';
+          if (window.lucide) lucide.createIcons();
+          setTimeout(() => {
+            btn.disabled = false;
+            btn.innerHTML = html;
+            if (window.lucide) lucide.createIcons();
+            toast('تم تحديث البيانات', 'success');
+          }, 1200);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
