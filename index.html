@@ -2770,8 +2770,8 @@
 
       async function execute(input, init) {
         const request = new Request(input, init);
+        pendingCount += 1;
         const run = async () => {
-          pendingCount += 1;
           const delay = Math.max(0, MIN_REQUEST_GAP_MS - (Date.now() - lastRequestStartedAt));
           if (delay > 0) {
             if (pendingCount > 1) toast('الطلبات متتابعة لتخفيف الضغط على الخادم…', 'info');
