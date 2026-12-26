@@ -1,25 +1,37 @@
 # Aetherium for Business Solutions
 
-Aetherium is a browser-based business operations dashboard foundation.
+Aetherium is a lightweight business-management application in active development.
 
 ## Product identity
-- Product: Aetherium for Business Solutions
-- Studio: Redro Studio Team
-- Developer: Mhamed Shasho
+- **Product:** Aetherium for Business Solutions
+- **Developer:** Redro Studio Team
+- **Developer lead:** Mhamed Shasho
 
-## Included
-- Overview, sales, finance, invoicing, customer accounts, operations, reports, alerts and settings views
-- Theme selection in Settings
-- Arabic, English, Turkish, French, Spanish and German locale selection with RTL/LTR switching
-- Workspace identity and profile customization
-- Local team editor and permission controls (demo UI only)
-- Customer and invoice workflows backed by browser storage in this prototype
+## Current foundation
+- Arabic-first interface with Arabic, English, Turkish, French, Spanish and German language options.
+- Responsive dashboard views for customers, invoicing, sales, finance, operations, reports and alerts.
+- Theme selection and workspace identity controls.
+- Supabase database schema with organization membership, row-level security policies and visitor-first invitation acceptance.
+- Supabase Edge Function source for creating worker invitations.
 
-## Run
-Open `index.html` in a modern browser. The current prototype uses browser-local storage and includes demonstration data.
+## Windows portable direction
+The desktop target is a **portable Windows executable** built with Tauri 2. It is intended to run without a traditional application installation. The executable uses the Microsoft WebView2 runtime provided by Windows; the runtime is a platform dependency and is not embedded in the small application executable. The GitHub Actions workflow builds a Windows x64 executable artifact.
 
-## Important limitations
-This repository currently contains a frontend prototype, not a production multi-user system. Team permissions are not enforced by a server. There is no real authentication, shared database, server-side authorization, payment integration, or verified external data synchronization. Do not store sensitive customer or financial data in this prototype.
+The portable executable is a delivery format, not an offline mode. Aetherium is designed to require a live connection to its configured Supabase server for business operations.
+
+## Data and access principles
+- A workspace must have a verified server connection and authenticated membership before business views are unlocked.
+- Workers begin with the `visitor` role and no business-data permissions until an owner/admin assigns explicit permissions.
+- The database must enforce access using Supabase Row Level Security; hiding controls in the UI is not authorization.
+- Users may modify or delete only records allowed by their server-enforced role and record ownership rules.
+- If the server becomes unreachable, business actions must be blocked and a visible connection warning shown. No offline write queue or local business-data fallback is allowed.
+- Supabase secret/service-role keys must never be shipped in the executable or exposed to the browser. A browser client may use only a publishable key with correctly configured RLS.
+
+## Build
+The Windows portable build workflow is in `.github/workflows/build-portable-windows.yml`. It compiles the Tauri shell and uploads the resulting executable as a workflow artifact.
+
+## Important implementation status
+This repository is **not yet production-ready**. The Supabase schema and invitation endpoint are foundations; the existing HTML screens still require the full connection wizard, authentication, server health checks, server-backed CRUD migration, permission-aware UI, and end-to-end RLS testing. The portable Windows build is a packaging target and does not imply those backend features are complete. Do not enter real customer or financial information until those stages are implemented and tested.
 
 ## License
 No license has been specified yet. All rights remain with the project owner unless a license is added.
