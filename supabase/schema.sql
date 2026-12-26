@@ -216,9 +216,15 @@ on public.customers for update to authenticated
 using (public.aetherium_has_permission(organization_id, 'customers'))
 with check (public.aetherium_has_permission(organization_id, 'customers'));
 
-create policy "permitted members can delete customers"
+create policy "members can delete own or explicitly authorized customers"
 on public.customers for delete to authenticated
-using (public.aetherium_has_permission(organization_id, 'customers'));
+using (
+  public.aetherium_has_permission(organization_id, 'customers')
+  and (
+    created_by = (select auth.uid())
+    or public.aetherium_has_permission(organization_id, 'customers.delete')
+  )
+);
 
 create policy "permitted members can read invoices"
 on public.invoices for select to authenticated
@@ -233,9 +239,15 @@ on public.invoices for update to authenticated
 using (public.aetherium_has_permission(organization_id, 'invoices'))
 with check (public.aetherium_has_permission(organization_id, 'invoices'));
 
-create policy "permitted members can delete invoices"
+create policy "members can delete own or explicitly authorized invoices"
 on public.invoices for delete to authenticated
-using (public.aetherium_has_permission(organization_id, 'invoices'));
+using (
+  public.aetherium_has_permission(organization_id, 'invoices')
+  and (
+    created_by = (select auth.uid())
+    or public.aetherium_has_permission(organization_id, 'invoices.delete')
+  )
+);
 
 create policy "permitted members can read business records"
 on public.business_records for select to authenticated
@@ -250,9 +262,15 @@ on public.business_records for update to authenticated
 using (public.aetherium_has_permission(organization_id, record_type))
 with check (public.aetherium_has_permission(organization_id, record_type));
 
-create policy "permitted members can delete business records"
+create policy "members can delete own or explicitly authorized business records"
 on public.business_records for delete to authenticated
-using (public.aetherium_has_permission(organization_id, record_type));
+using (
+  public.aetherium_has_permission(organization_id, record_type)
+  and (
+    created_by = (select auth.uid())
+    or public.aetherium_has_permission(organization_id, record_type || '.delete')
+  )
+);
 
 -- Accept an invitation only when the signed-in account email matches the invitation.
 -- The invited user always joins as a visitor; an owner/admin must assign permissions later.
