@@ -2756,6 +2756,52 @@
     };
 
     /* =====================================================================
+       SERVER REQUEST THROTTLE
+       Serializes network requests and spaces them to reduce server bursts.
+       All Supabase/REST requests using fetch pass through this queue.
+       ===================================================================== */
+    const serverRequestQueue = (() => {
+      const MIN_REQUEST_GAP_MS = 900;
+      let queue = Promise.resolve();
+      let lastRequestStartedAt = 0;
+      let pendingCount = 0;
+
+      const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+      async function execute(input, init) {
+        const request = new Request(input, init);
+        const run = async () => {
+          pendingCount += 1;
+          const delay = Math.max(0, MIN_REQUEST_GAP_MS - (Date.now() - lastRequestStartedAt));
+          if (delay > 0) {
+            if (pendingCount > 1) toast('الطلبات متتابعة لتخفيف الضغط على الخادم…', 'info');
+            await wait(delay);
+          }
+          lastRequestStartedAt = Date.now();
+          try {
+            return await window.__aetheriumOriginalFetch(request.clone());
+          } finally {
+            pendingCount = Math.max(0, pendingCount - 1);
+          }
+        };
+
+        const current = queue.then(run, run);
+        queue = current.then(() => undefined, () => undefined);
+        return current;
+      }
+
+      return { execute, get pending() { return pendingCount; } };
+    })();
+
+    // Install once. Supabase and other REST clients using window.fetch inherit
+    // the same serial queue; local UI interactions and static assets are untouched.
+    if (!window.__aetheriumFetchQueueInstalled && typeof window.fetch === 'function') {
+      window.__aetheriumOriginalFetch = window.fetch.bind(window);
+      window.fetch = (input, init) => serverRequestQueue.execute(input, init);
+      window.__aetheriumFetchQueueInstalled = true;
+    }
+
+    /* =====================================================================
        ██ 10. TOAST  ██
        ===================================================================== */
     function toast(msg, type = 'info') {
