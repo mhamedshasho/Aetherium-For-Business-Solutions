@@ -113,9 +113,9 @@ create or replace function public.aetherium_has_permission(p_org uuid, p_permiss
 returns boolean
 language sql
 stable
-security invoker
-set search_path = public
-as $$
+security definer
+set search_path = ''
+as $
   select exists (
     select 1
     from public.organization_members m
@@ -130,6 +130,37 @@ as $$
       )
   );
 $$;
+
+-- Create the first membership row atomically when an owner creates a workspace.
+create or replace function public.aetherium_add_workspace_owner()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  if new.owner_id <> (select auth.uid()) then
+    raise exception 'Workspace owner must be the authenticated user';
+  end if;
+  insert into public.organization_members
+    (organization_id, user_id, display_name, role, status, permissions)
+  values
+    (new.id, new.owner_id, '', 'owner', 'active',
+     jsonb_build_object('customers', true, 'invoices', true, 'sale', true,
+       'finance_entry', true, 'operation', true, 'alert', true, 'report', true,
+       'inventory_item', true));
+  return new;
+end;
+$;
+
+drop trigger if exists aetherium_workspace_owner_after_insert on public.organizations;
+create trigger aetherium_workspace_owner_after_insert
+after insert on public.organizations
+for each row execute function public.aetherium_add_workspace_owner();
+
+revoke all on function public.aetherium_has_permission(uuid, text) from public, anon;
+grant execute on function public.aetherium_has_permission(uuid, text) to authenticated;
+revoke all on function public.aetherium_add_workspace_owner() from public, anon, authenticated;
 
 create policy "org members can view their organizations"
 on public.organizations for select to authenticated
