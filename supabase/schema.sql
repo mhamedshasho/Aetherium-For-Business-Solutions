@@ -157,6 +157,76 @@ create trigger aetherium_workspace_owner_after_insert
 after insert on public.organizations
 for each row execute function public.aetherium_add_workspace_owner();
 
+-- Prevent client-side role escalation and ownership reassignment.
+create or replace function public.aetherium_guard_membership_update()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $guard$
+declare
+  v_actor_role text;
+begin
+  if new.organization_id <> old.organization_id or new.user_id <> old.user_id then
+    raise exception 'Membership identity cannot be changed';
+  end if;
+
+  if old.role = 'owner' then
+    raise exception 'The workspace owner membership is protected';
+  end if;
+
+  select m.role into v_actor_role
+  from public.organization_members m
+  where m.organization_id = old.organization_id
+    and m.user_id = (select auth.uid())
+    and m.status = 'active';
+
+  if v_actor_role not in ('owner', 'admin') then
+    raise exception 'Only an owner or admin can update memberships';
+  end if;
+
+  if v_actor_role = 'admin'
+     and (old.role = 'admin' or new.role in ('owner', 'admin')) then
+    raise exception 'Admins cannot modify administrators or grant elevated roles';
+  end if;
+
+  if new.role = 'owner' then
+    raise exception 'Ownership transfer must use a dedicated verified process';
+  end if;
+
+  new.updated_at := now();
+  return new;
+end;
+$guard$;
+
+drop trigger if exists aetherium_guard_membership_update_before on public.organization_members;
+create trigger aetherium_guard_membership_update_before
+before update on public.organization_members
+for each row execute function public.aetherium_guard_membership_update();
+
+create or replace function public.aetherium_guard_organization_owner()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $guard$
+begin
+  if new.owner_id <> old.owner_id then
+    raise exception 'Workspace ownership cannot be reassigned through a normal update';
+  end if;
+  new.updated_at := now();
+  return new;
+end;
+$guard$;
+
+drop trigger if exists aetherium_guard_organization_owner_before on public.organizations;
+create trigger aetherium_guard_organization_owner_before
+before update on public.organizations
+for each row execute function public.aetherium_guard_organization_owner();
+
+revoke all on function public.aetherium_guard_membership_update() from public, anon, authenticated;
+revoke all on function public.aetherium_guard_organization_owner() from public, anon, authenticated;
+
 revoke all on function public.aetherium_has_permission(uuid, text) from public, anon;
 grant execute on function public.aetherium_has_permission(uuid, text) to authenticated;
 revoke all on function public.aetherium_add_workspace_owner() from public, anon, authenticated;
