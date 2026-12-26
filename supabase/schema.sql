@@ -181,7 +181,7 @@ begin
     and m.user_id = (select auth.uid())
     and m.status = 'active';
 
-  if v_actor_role not in ('owner', 'admin') then
+  if v_actor_role is null or v_actor_role not in ('owner', 'admin') then
     raise exception 'Only an owner or admin can update memberships';
   end if;
 
