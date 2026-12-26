@@ -227,6 +227,40 @@ for each row execute function public.aetherium_guard_organization_owner();
 revoke all on function public.aetherium_guard_membership_update() from public, anon, authenticated;
 revoke all on function public.aetherium_guard_organization_owner() from public, anon, authenticated;
 
+-- Record ownership and tenant identity are immutable after creation.
+create or replace function public.aetherium_guard_business_record_identity()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $guard$
+begin
+  if new.organization_id <> old.organization_id
+     or new.created_by <> old.created_by then
+    raise exception 'Record organization and creator cannot be changed';
+  end if;
+  new.updated_at := now();
+  return new;
+end;
+$guard$;
+
+drop trigger if exists aetherium_guard_customer_identity on public.customers;
+create trigger aetherium_guard_customer_identity
+before update on public.customers
+for each row execute function public.aetherium_guard_business_record_identity();
+
+drop trigger if exists aetherium_guard_invoice_identity on public.invoices;
+create trigger aetherium_guard_invoice_identity
+before update on public.invoices
+for each row execute function public.aetherium_guard_business_record_identity();
+
+drop trigger if exists aetherium_guard_business_record_identity on public.business_records;
+create trigger aetherium_guard_business_record_identity
+before update on public.business_records
+for each row execute function public.aetherium_guard_business_record_identity();
+
+revoke all on function public.aetherium_guard_business_record_identity() from public, anon, authenticated;
+
 revoke all on function public.aetherium_has_permission(uuid, text) from public, anon;
 grant execute on function public.aetherium_has_permission(uuid, text) to authenticated;
 revoke all on function public.aetherium_add_workspace_owner() from public, anon, authenticated;
@@ -279,7 +313,10 @@ using (public.aetherium_has_permission(organization_id, 'customers'));
 
 create policy "permitted members can create customers"
 on public.customers for insert to authenticated
-with check (public.aetherium_has_permission(organization_id, 'customers'));
+with check (
+  public.aetherium_has_permission(organization_id, 'customers')
+  and created_by = (select auth.uid())
+);
 
 create policy "permitted members can update customers"
 on public.customers for update to authenticated
@@ -302,7 +339,10 @@ using (public.aetherium_has_permission(organization_id, 'invoices'));
 
 create policy "permitted members can create invoices"
 on public.invoices for insert to authenticated
-with check (public.aetherium_has_permission(organization_id, 'invoices'));
+with check (
+  public.aetherium_has_permission(organization_id, 'invoices')
+  and created_by = (select auth.uid())
+);
 
 create policy "permitted members can update invoices"
 on public.invoices for update to authenticated
@@ -325,7 +365,10 @@ using (public.aetherium_has_permission(organization_id, record_type));
 
 create policy "permitted members can create business records"
 on public.business_records for insert to authenticated
-with check (public.aetherium_has_permission(organization_id, record_type));
+with check (
+  public.aetherium_has_permission(organization_id, record_type)
+  and created_by = (select auth.uid())
+);
 
 create policy "permitted members can update business records"
 on public.business_records for update to authenticated
