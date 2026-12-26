@@ -28,6 +28,8 @@ required(sql.includes("aetherium_guard_invoice_identity"), "Invoice creator/tena
 required(sql.includes("aetherium_guard_business_record_identity"), "Business record creator/tenant identity trigger is missing.");
 required(!invite.includes('Access-Control-Allow-Origin": "*"'), "Invitation endpoint must not use wildcard CORS.");
 required(invite.includes("AETHERIUM_ALLOWED_ORIGINS"), "Invitation endpoint origin allowlist is missing.");
+required(invite.includes("aetherium_consume_rate_limit"), "Server-side invitation rate limiting is missing.");
+required(sql.includes("aetherium_rate_limits"), "Private rate-limit storage is missing.");
 required(config.includes("frame-ancestors 'none'"), "Desktop WebView CSP must block framing.");
 
 console.log("Aetherium security smoke checks: PASS");
