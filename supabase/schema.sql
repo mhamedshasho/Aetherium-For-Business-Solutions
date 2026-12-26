@@ -100,6 +100,59 @@ create index if not exists invoices_org_date_idx on public.invoices(organization
 create index if not exists business_records_org_type_idx on public.business_records(organization_id, record_type, created_at desc);
 create index if not exists invitations_org_status_idx on public.organization_invitations(organization_id, status);
 
+-- Private server-side rate-limit buckets (not readable by browser clients).
+create table if not exists public.aetherium_rate_limits (
+  bucket_key text primary key,
+  window_started_at timestamptz not null,
+  request_count integer not null check (request_count >= 0)
+);
+alter table public.aetherium_rate_limits enable row level security;
+revoke all on public.aetherium_rate_limits from public, anon, authenticated;
+
+create or replace function public.aetherium_consume_rate_limit(
+  p_bucket_key text,
+  p_limit integer,
+  p_window_seconds integer
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $rate$
+declare
+  v_started timestamptz;
+  v_count integer;
+begin
+  if p_bucket_key is null or length(p_bucket_key) < 3 or length(p_bucket_key) > 180
+     or p_limit < 1 or p_limit > 1000
+     or p_window_seconds < 1 or p_window_seconds > 86400 then
+    raise exception 'Invalid rate-limit parameters';
+  end if;
+
+  insert into public.aetherium_rate_limits(bucket_key, window_started_at, request_count)
+  values (p_bucket_key, now(), 1)
+  on conflict (bucket_key) do update
+  set window_started_at = case
+        when public.aetherium_rate_limits.window_started_at
+          + make_interval(secs => p_window_seconds) <= now()
+        then now()
+        else public.aetherium_rate_limits.window_started_at
+      end,
+      request_count = case
+        when public.aetherium_rate_limits.window_started_at
+          + make_interval(secs => p_window_seconds) <= now()
+        then 1
+        else public.aetherium_rate_limits.request_count + 1
+      end
+  returning window_started_at, request_count into v_started, v_count;
+
+  return v_count <= p_limit;
+end;
+$rate$;
+
+revoke all on function public.aetherium_consume_rate_limit(text, integer, integer) from public, anon, authenticated;
+grant execute on function public.aetherium_consume_rate_limit(text, integer, integer) to service_role;
+
 -- New workspace owners are the only users who can create an organization.
 alter table public.organizations enable row level security;
 alter table public.organization_members enable row level security;
