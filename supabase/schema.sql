@@ -1,0 +1,282 @@
+-- Aetherium for Business Solutions — initial multi-tenant schema
+-- Run this file in the Supabase SQL Editor for the project connected to Aetherium.
+-- Never add a Supabase secret/service_role key to the browser application.
+
+create extension if not exists pgcrypto with schema extensions;
+
+create table if not exists public.organizations (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (length(trim(name)) between 1 and 120),
+  owner_id uuid not null references auth.users(id) on delete restrict,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.organization_members (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  display_name text not null default '',
+  job_title text not null default '',
+  role text not null default 'visitor'
+    check (role in ('owner','admin','manager','member','visitor')),
+  status text not null default 'active'
+    check (status in ('invited','active','suspended')),
+  permissions jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (organization_id, user_id)
+);
+
+create table if not exists public.organization_invitations (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  email text not null,
+  token_hash text not null unique,
+  invited_by uuid not null references auth.users(id),
+  status text not null default 'pending'
+    check (status in ('pending','accepted','revoked','expired')),
+  expires_at timestamptz not null default (now() + interval '7 days'),
+  accepted_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.workspace_settings (
+  organization_id uuid primary key references public.organizations(id) on delete cascade,
+  settings jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.customers (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  name text not null,
+  email text not null default '',
+  address text not null default '',
+  phone text not null default '',
+  created_by uuid not null default auth.uid() references auth.users(id),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.invoices (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  customer_id uuid references public.customers(id) on delete set null,
+  invoice_number text not null,
+  issue_date date not null default current_date,
+  due_date date,
+  currency text not null default 'USD',
+  subtotal numeric(14,2) not null default 0 check (subtotal >= 0),
+  discount numeric(14,2) not null default 0 check (discount >= 0),
+  tax numeric(14,2) not null default 0 check (tax >= 0),
+  total numeric(14,2) not null default 0 check (total >= 0),
+  status text not null default 'draft'
+    check (status in ('draft','sent','paid','overdue','cancelled')),
+  items jsonb not null default '[]'::jsonb,
+  notes text not null default '',
+  created_by uuid not null default auth.uid() references auth.users(id),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (organization_id, invoice_number)
+);
+
+-- Flexible, organization-scoped records for sales, finance, operations, alerts and reports.
+create table if not exists public.business_records (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references public.organizations(id) on delete cascade,
+  record_type text not null
+    check (record_type in ('sale','finance_entry','operation','alert','report','inventory_item')),
+  title text not null default '',
+  payload jsonb not null default '{}'::jsonb,
+  created_by uuid not null default auth.uid() references auth.users(id),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists organization_members_user_idx on public.organization_members(user_id, status);
+create index if not exists customers_org_created_idx on public.customers(organization_id, created_at desc);
+create index if not exists invoices_org_date_idx on public.invoices(organization_id, issue_date desc);
+create index if not exists business_records_org_type_idx on public.business_records(organization_id, record_type, created_at desc);
+create index if not exists invitations_org_status_idx on public.organization_invitations(organization_id, status);
+
+-- New workspace owners are the only users who can create an organization.
+alter table public.organizations enable row level security;
+alter table public.organization_members enable row level security;
+alter table public.organization_invitations enable row level security;
+alter table public.workspace_settings enable row level security;
+alter table public.customers enable row level security;
+alter table public.invoices enable row level security;
+alter table public.business_records enable row level security;
+
+create or replace function public.aetherium_has_permission(p_org uuid, p_permission text default null)
+returns boolean
+language sql
+stable
+security invoker
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.organization_members m
+    where m.organization_id = p_org
+      and m.user_id = (select auth.uid())
+      and m.status = 'active'
+      and m.role <> 'visitor'
+      and (
+        m.role in ('owner','admin')
+        or m.permissions ->> coalesce(p_permission, '') = 'true'
+        or (p_permission is null and m.role = 'manager')
+      )
+  );
+$$;
+
+create policy "org members can view their organizations"
+on public.organizations for select to authenticated
+using (exists (
+  select 1 from public.organization_members m
+  where m.organization_id = id and m.user_id = (select auth.uid())
+    and m.status = 'active'
+));
+
+create policy "users can create their own organization"
+on public.organizations for insert to authenticated
+with check (owner_id = (select auth.uid()));
+
+create policy "owners and admins can update organization"
+on public.organizations for update to authenticated
+using (public.aetherium_has_permission(id, null))
+with check (public.aetherium_has_permission(id, null));
+
+create policy "members can view permitted membership rows"
+on public.organization_members for select to authenticated
+using (
+  user_id = (select auth.uid())
+  or public.aetherium_has_permission(organization_id, null)
+);
+
+create policy "owners and admins can manage memberships"
+on public.organization_members for update to authenticated
+using (public.aetherium_has_permission(organization_id, null))
+with check (public.aetherium_has_permission(organization_id, null));
+
+create policy "owners and admins can view invitations"
+on public.organization_invitations for select to authenticated
+using (public.aetherium_has_permission(organization_id, null));
+
+create policy "members can read workspace settings"
+on public.workspace_settings for select to authenticated
+using (public.aetherium_has_permission(organization_id, null));
+
+create policy "owners and admins can update workspace settings"
+on public.workspace_settings for all to authenticated
+using (public.aetherium_has_permission(organization_id, null))
+with check (public.aetherium_has_permission(organization_id, null));
+
+create policy "permitted members can read customers"
+on public.customers for select to authenticated
+using (public.aetherium_has_permission(organization_id, 'customers'));
+
+create policy "permitted members can create customers"
+on public.customers for insert to authenticated
+with check (public.aetherium_has_permission(organization_id, 'customers'));
+
+create policy "permitted members can update customers"
+on public.customers for update to authenticated
+using (public.aetherium_has_permission(organization_id, 'customers'))
+with check (public.aetherium_has_permission(organization_id, 'customers'));
+
+create policy "permitted members can delete customers"
+on public.customers for delete to authenticated
+using (public.aetherium_has_permission(organization_id, 'customers'));
+
+create policy "permitted members can read invoices"
+on public.invoices for select to authenticated
+using (public.aetherium_has_permission(organization_id, 'invoices'));
+
+create policy "permitted members can create invoices"
+on public.invoices for insert to authenticated
+with check (public.aetherium_has_permission(organization_id, 'invoices'));
+
+create policy "permitted members can update invoices"
+on public.invoices for update to authenticated
+using (public.aetherium_has_permission(organization_id, 'invoices'))
+with check (public.aetherium_has_permission(organization_id, 'invoices'));
+
+create policy "permitted members can delete invoices"
+on public.invoices for delete to authenticated
+using (public.aetherium_has_permission(organization_id, 'invoices'));
+
+create policy "permitted members can read business records"
+on public.business_records for select to authenticated
+using (public.aetherium_has_permission(organization_id, record_type));
+
+create policy "permitted members can create business records"
+on public.business_records for insert to authenticated
+with check (public.aetherium_has_permission(organization_id, record_type));
+
+create policy "permitted members can update business records"
+on public.business_records for update to authenticated
+using (public.aetherium_has_permission(organization_id, record_type))
+with check (public.aetherium_has_permission(organization_id, record_type));
+
+create policy "permitted members can delete business records"
+on public.business_records for delete to authenticated
+using (public.aetherium_has_permission(organization_id, record_type));
+
+-- Accept an invitation only when the signed-in account email matches the invitation.
+-- The invited user always joins as a visitor; an owner/admin must assign permissions later.
+create or replace function public.accept_aetherium_invitation(p_token text)
+returns uuid
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_invitation public.organization_invitations%rowtype;
+  v_user_id uuid := auth.uid();
+  v_email text := lower(coalesce(auth.jwt() ->> 'email', ''));
+  v_hash text;
+begin
+  if v_user_id is null or v_email = '' or length(coalesce(p_token,'')) < 32 then
+    raise exception 'A valid signed-in account and invitation token are required';
+  end if;
+
+  v_hash := encode(extensions.digest(convert_to(p_token, 'UTF8'), 'sha256'), 'hex');
+
+  select * into v_invitation
+  from public.organization_invitations
+  where token_hash = v_hash
+    and status = 'pending'
+    and expires_at > now()
+    and lower(email) = v_email
+  for update;
+
+  if not found then
+    raise exception 'Invitation is invalid, expired, already used, or belongs to another email';
+  end if;
+
+  insert into public.organization_members
+    (organization_id, user_id, display_name, role, status, permissions)
+  values
+    (v_invitation.organization_id, v_user_id, split_part(v_email, '@', 1), 'visitor', 'active', '{}'::jsonb)
+  on conflict (organization_id, user_id) do nothing;
+
+  update public.organization_invitations
+  set status = 'accepted', accepted_at = now()
+  where id = v_invitation.id;
+
+  return v_invitation.organization_id;
+end;
+$$;
+
+revoke all on function public.accept_aetherium_invitation(text) from public, anon;
+grant execute on function public.accept_aetherium_invitation(text) to authenticated;
+
+grant select, insert, update, delete on public.organizations to authenticated;
+grant select, insert, update, delete on public.organization_members to authenticated;
+grant select on public.organization_invitations to authenticated;
+grant select, insert, update, delete on public.workspace_settings to authenticated;
+grant select, insert, update, delete on public.customers to authenticated;
+grant select, insert, update, delete on public.invoices to authenticated;
+grant select, insert, update, delete on public.business_records to authenticated;
