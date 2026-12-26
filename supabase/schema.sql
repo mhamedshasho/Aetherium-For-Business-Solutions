@@ -125,8 +125,7 @@ as $
       and m.role <> 'visitor'
       and (
         m.role in ('owner','admin')
-        or m.permissions ->> coalesce(p_permission, '') = 'true'
-        or (p_permission is null and m.role = 'manager')
+        or (p_permission is not null and m.permissions ->> p_permission = 'true')
       )
   );
 $$;
