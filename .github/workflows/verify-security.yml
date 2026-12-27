@@ -3,9 +3,9 @@ name: Verify Aetherium Security Invariants
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, "feature/offline-owner-activation-settings"]
     paths:
-      - "index.html"
+      - "index.html"\n      - "styles.css"
       - "supabase/**"
       - "scripts/**"
       - "desktop/src-tauri/tauri.conf.json"
