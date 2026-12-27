@@ -1773,7 +1773,7 @@
        ===================================================================== */
     const themeSwitch = {
       init() {
-        const saved = localStorage.getItem('bizboard-theme');
+        const saved = localStorage.getItem('aetherium-theme');
         if (['yellow-black', 'red-black', 'blue-white'].includes(saved)) state.theme = saved;
         this.apply(state.theme);
 
@@ -1782,7 +1782,7 @@
             const theme = btn.dataset.themeSet;
             state.theme = theme;
             this.apply(theme);
-            localStorage.setItem('bizboard-theme', theme);
+            localStorage.setItem('aetherium-theme', theme);
             charts.renderAll();
             toast('تم تبديل السمة', 'success');
           });
@@ -1951,13 +1951,13 @@
         const select = document.getElementById('app-language');
         if (!select) return;
         const supported = Object.keys(this.labels);
-        const saved = localStorage.getItem('bizboard-language');
+        const saved = localStorage.getItem('aetherium-language');
         if (supported.includes(saved)) state.language = saved;
         select.value = state.language;
         this.apply(state.language, false);
         select.addEventListener('change', () => {
           state.language = select.value;
-          localStorage.setItem('bizboard-language', state.language);
+          localStorage.setItem('aetherium-language', state.language);
           this.apply(state.language, true);
           toast(this.labels[state.language].saved, 'success');
         });
