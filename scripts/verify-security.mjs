@@ -53,6 +53,11 @@ required(!invite.includes('Access-Control-Allow-Origin": "*"'), "Invitation endp
 required(invite.includes("AETHERIUM_ALLOWED_ORIGINS"), "Invitation endpoint origin allowlist is missing.");
 required(invite.includes("aetherium_consume_rate_limit"), "Server-side invitation rate limiting is missing.");
 required(sql.includes("aetherium_rate_limits"), "Private rate-limit storage is missing.");
+required(sql.includes("foreign key (organization_id, customer_id)"), "Invoices must not reference customers from another organization.");
+required(invite.includes('configuredAppUrl.protocol !== "https:"'), "Invitation destination must use HTTPS.");
+required(invite.includes("allowedOrigins.includes(configuredAppUrl.origin)"), "Invitation destination must match an allowed origin.");
+required(!invite.includes("insertError.message") && !invite.includes("error.message"), "Invitation endpoint must not expose internal error details.");
+
 required(config.includes("frame-ancestors 'none'"), "Desktop WebView CSP must block framing.");
 
 console.log("Aetherium security smoke checks: PASS");
