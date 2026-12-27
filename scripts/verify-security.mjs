@@ -5,8 +5,8 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const html = read("../index.html");
 
 const styles = read("../styles.css");
-required(html.includes('<link rel="stylesheet" href="./styles.css" />') && !/<style\\b/i.test(html), "Application styles must be maintained in the external stylesheet.");
-required(styles.includes("html[dir=\\"rtl\\"]") && styles.includes("html[dir=\\"ltr\\"]"), "External styles must support both RTL and LTR layouts.");
+required(html.includes('<link rel="stylesheet" href="./styles.css" />') && !/<style\b/i.test(html), "Application styles must be maintained in the external stylesheet.");
+required(styles.includes('html[dir="rtl"]') && styles.includes('html[dir="ltr"]'), "External styles must support both RTL and LTR layouts.");
 required(html.includes("translateAttributes(element, language)") && html.includes("document.documentElement.dir = rtl ? 'rtl' : 'ltr'"), "Language switching must update page direction and localized attributes.");
 required(html.includes("document.body.dir = rtl ? 'rtl' : 'ltr'") && html.includes("translateTree(root, language)"), "Language direction and dynamic translations must apply to the full interface.");
 required(["ar","en","tr","fr","es","de"].every(language => html.includes(language)), "All six supported interface languages must remain available.");
