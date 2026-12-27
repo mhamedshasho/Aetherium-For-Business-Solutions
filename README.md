@@ -9,6 +9,8 @@ Aetherium is a lightweight business-management application in active development
 
 ## Current foundation
 - Arabic-first interface with Arabic, English, Turkish, French, Spanish and German language options.
+- External `styles.css` stylesheet separated from `index.html` for maintainable visual styling.
+- Six-language interface translations with automatic RTL for Arabic and LTR for English, Turkish, French, Spanish and German, including dynamically inserted text and accessibility attributes.
 - Responsive dashboard views for customers, invoicing, sales, finance, operations, reports and alerts.
 - Native Rust invoice calculation engine using integer minor units, checked arithmetic, bounded inputs and unit tests.
 - Theme selection and workspace identity controls.
