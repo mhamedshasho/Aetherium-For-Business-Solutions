@@ -12,6 +12,8 @@ const rustEngine = read("../desktop/src-tauri/src/invoice_engine.rs");
 const required = (condition, message) => assert.ok(condition, message);
 
 required(html.includes("showBackendUnavailableBanner();"), "The app must show the backend-unavailable warning.");
+required(html.includes('class="skip-link" href="#main-content"') && html.includes('id="main-content" tabindex="-1"'), "Keyboard users must have a skip link to the main content.");
+required(html.includes(".skip-link:focus-visible") && html.includes(":focus-visible"), "Skip navigation and keyboard focus must remain visible.");
 required(html.includes('name="twitter:title"') && html.includes('name="twitter:description"') && html.includes('name="twitter:image"'), "Social preview metadata must include title, description, and image.");
 required(html.includes("النسخة الحالية في وضع المعاينة") && !html.includes("تصدير/استيراد في مكان واحد"), "Public metadata must not claim unavailable preview-mode features.");
 required(html.includes("function requireServerConnection()"), "The fail-closed write guard is missing.");
