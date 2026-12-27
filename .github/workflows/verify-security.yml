@@ -11,6 +11,10 @@ on:
       - "desktop/src-tauri/tauri.conf.json"
       - ".github/workflows/verify-security.yml"
 
+concurrency:
+  group: aetherium-security-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
