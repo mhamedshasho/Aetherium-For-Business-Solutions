@@ -18,6 +18,9 @@ required(!html.includes("Live · Updated 2 minutes ago") && !html.includes("تم
 required(html.includes("function lockPreviewBusinessControls()") && html.includes("lockPreviewBusinessControls();"), "Preview mode must lock server-dependent controls.");
 required(html.includes("'#view-invoice input'") && html.includes("'#view-invoice button'"), "Invoice entry and print actions must remain locked before server setup.");
 required(!html.includes('<div id="team-editor"') && !html.includes("aetherium-team"), "Local team administration must not be exposed or persisted.");
+required(!html.includes("localStorage.getItem('aetherium-customers')"), "Preview mode must not load business records from local storage.");
+required(html.includes("Business records are never loaded from local storage in preview mode."), "Preview customer state must remain empty until server data is available.");
+
 required(html.includes("تظهر إدارة الأعضاء والأدوار والصلاحيات للمالك"), "Team administration must be reserved for an authenticated owner/admin.");
 
 const inlineScripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].filter(match => !match[0].slice(0, match[0].indexOf(">")).includes("src=")).map(match => match[1]).filter(source => source.trim());
