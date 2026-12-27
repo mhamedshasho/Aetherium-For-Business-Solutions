@@ -9,6 +9,7 @@ on:
       - "styles.css"
       - "supabase/**"
       - "scripts/**"
+      - "tools/license-issuer/**"
       - "desktop/src-tauri/**"
       - ".github/workflows/verify-security.yml"
 
