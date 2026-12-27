@@ -17,6 +17,10 @@ required(!html.includes("أليكس مورغان") && !html.includes("سارة �
 required(!html.includes("Live · Updated 2 minutes ago") && !html.includes("تم التحديث قبل"), "Dashboard must not claim fabricated live refresh times.");
 required(html.includes("function lockPreviewBusinessControls()") && html.includes("lockPreviewBusinessControls();"), "Preview mode must lock server-dependent controls.");
 required(html.includes("'#view-invoice input'") && html.includes("'#view-invoice button'"), "Invoice entry and print actions must remain locked before server setup.");
+for (const view of ["sales", "finance", "ops", "reports", "alerts", "customers"]) {
+  required(html.includes(`#view-${view} button:not(.filter-pill):not([data-jump]):not([data-view])`), `${view} actions must remain locked in preview mode.`);
+}
+
 required(!html.includes('<div id="team-editor"') && !html.includes("aetherium-team"), "Local team administration must not be exposed or persisted.");
 required(!html.includes("localStorage.getItem('aetherium-customers')"), "Preview mode must not load business records from local storage.");
 required(html.includes("Business records are never loaded from local storage in preview mode."), "Preview customer state must remain empty until server data is available.");
