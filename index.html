@@ -144,6 +144,22 @@
       border-radius: var(--radius-sm);
     }
 
+    .skip-link {
+      position: fixed;
+      inset-block-start: 12px;
+      inset-inline-start: 12px;
+      z-index: 9999;
+      transform: translateY(-180%);
+      padding: 12px 16px;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-card);
+      transition: transform var(--t-fast);
+    }
+    .skip-link:focus-visible { transform: translateY(0); }
+
     /* =====================================================================
        ██  3. BUTTONS  ██  (one line, one primary per page)
        ===================================================================== */
@@ -857,6 +873,7 @@
 </head>
 
 <body>
+  <a class="skip-link" href="#main-content">تجاوز إلى المحتوى الرئيسي</a>
   <div class="app-shell">
 
     <!-- ============================================================
@@ -927,7 +944,7 @@
         </div>
       </header>
 
-      <main class="main-inner">
+      <main class="main-inner" id="main-content" tabindex="-1">
         <div class="container">
 
           <!-- ==================================================
