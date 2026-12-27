@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - "index.html"
+      - "styles.css"
       - "desktop/**"
       - ".github/workflows/build-portable-windows.yml"
 
@@ -36,6 +37,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force desktop/dist | Out-Null
           Copy-Item index.html desktop/dist/index.html -Force
+          Copy-Item styles.css desktop/dist/styles.css -Force
 
       - name: Generate Windows application icon
         shell: pwsh
