@@ -11,6 +11,17 @@ const required = (condition, message) => assert.ok(condition, message);
 
 required(html.includes("showBackendUnavailableBanner();"), "The app must show the backend-unavailable warning.");
 required(html.includes("function requireServerConnection()"), "The fail-closed write guard is missing.");
+required(!html.includes('id="export-btn"') && !html.includes('id="import-btn"'), "Unbacked data transfer controls must remain hidden.");
+required(/const dataIO = \\{\\s*init\\(\\) \\{[\\s\\S]*?Data transfer controls stay unavailable/.test(html), "Disabled data transfer controls must not cause null-element startup errors.");
+required(!html.includes("أليكس مورغان") && !html.includes("سارة تشين") && !html.includes("12 عضواً"), "Dashboard must not display fabricated team identities or counts.");
+required(!html.includes("Live · Updated 2 minutes ago") && !html.includes("تم التحديث قبل"), "Dashboard must not claim fabricated live refresh times.");
+const inlineScripts = [...html.matchAll(/<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(match => match[1]).filter(source => source.trim());
+for (const [index, source] of inlineScripts.entries()) {
+  try { new Function(source); } catch (error) {
+    throw new Error(`Inline JavaScript block ${index + 1} has a syntax error: ${error.message}`);
+  }
+}
+
 required(/save\(\)\s*\{\s*if \(!requireServerConnection\(\)\) return;/.test(html), "Invoice save must fail closed.");
 required(/deleteCustomer\(id\)\s*\{\s*if \(!requireServerConnection\(\)\) return;/.test(html), "Customer deletion must fail closed.");
 required(/handleFile\(file\)\s*\{\s*if \(!file\) return;\s*if \(!requireServerConnection\(\)\) return;/.test(html), "Data import must fail closed.");
