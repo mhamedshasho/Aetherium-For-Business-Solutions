@@ -35,6 +35,10 @@ The portable executable is a delivery format, not an offline mode. Aetherium is 
 ## Build
 The Windows portable build workflow is in `.github/workflows/build-portable-windows.yml`. It compiles the Tauri shell and uploads the resulting executable as a workflow artifact.
 
+## Launch readiness
+
+See [LAUNCH_READINESS.md](LAUNCH_READINESS.md) for the privacy, security, accessibility, legal, and production release checklist. The application remains preview-only until the listed backend and launch gates are verified.
+
 ## Important implementation status
 This repository is **not yet production-ready**. The Supabase schema and invitation endpoint are foundations; no dedicated Aetherium Supabase project is currently connected, and the schema has not been applied to a live database. The existing HTML screens still require the full connection wizard, authentication, server health checks, server-backed CRUD migration, permission-aware UI, and end-to-end RLS testing. A release-time security smoke test checks JavaScript syntax, fail-closed UI state, key SQL/Edge Function invariants, and tenant-safe invoice relationships. The portable Windows build is a packaging target and does not imply those backend features are complete. Do not enter real customer or financial information until those stages are implemented and tested.
 
