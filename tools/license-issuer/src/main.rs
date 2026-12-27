@@ -1,7 +1,7 @@
 use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};
 use ed25519_dalek::{Signer, SigningKey};
 use serde::{Deserialize, Serialize};
-use std::{env, fs, path::Path, time::{SystemTime, UNIX_EPOCH}};
+use std::{env, fs, fs::OpenOptions, io::Write, path::Path, time::{SystemTime, UNIX_EPOCH}};
 use zeroize::Zeroize;
 
 const PRODUCT_ID: &str = "aetherium-business-solutions";
@@ -45,12 +45,44 @@ fn decode_seed(hex: &str) -> Result<[u8; 32], String> {
     Ok(seed)
 }
 
+fn write_new_private_key(path: &Path, value: &str) -> Result<(), String> {
+    let mut options = OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    let mut file = options.open(path).map_err(|_| "Private key file already exists or cannot be created".to_string())?;
+    file.write_all(value.as_bytes()).map_err(|_| "Unable to write private key file".to_string())?;
+    file.sync_all().map_err(|_| "Unable to flush private key file".to_string())?;
+    Ok(())
+}
+
+fn generate_keypair(private_path: &Path, public_path: &Path) -> Result<(), String> {
+    let mut seed = [0_u8; 32];
+    getrandom::getrandom(&mut seed).map_err(|_| "Secure random generator failed".to_string())?;
+    let signing_key = SigningKey::from_bytes(&seed);
+    let public_hex = signing_key.verifying_key().to_bytes().iter()
+        .map(|byte| format!("{byte:02x}")).collect::<String>();
+    let private_hex = seed.iter().map(|byte| format!("{byte:02x}")).collect::<String>();
+    let result = write_new_private_key(private_path, &private_hex);
+    seed.zeroize();
+    result?;
+    fs::write(public_path, public_hex).map_err(|_| "Private key was created, but public key could not be written".to_string())?;
+    println!("Key pair generated. Keep the private key encrypted and offline.");
+    Ok(())
+}
+
 fn run() -> Result<(), String> {
     let args: Vec<String> = env::args().collect();
-    if args.len() < 6 {
-        return Err("Usage: aetherium-license-issuer <request.json> <output.license> <license-id> <customer-id> <edition> [entitlement1,entitlement2]".into());
+    if args.get(1).map(String::as_str) == Some("keygen") && args.len() == 4 {
+        return generate_keypair(Path::new(&args[2]), Path::new(&args[3]));
     }
-    let request_text = fs::read_to_string(&args[1]).map_err(|_| "Unable to read activation request")?;
+    if args.get(1).map(String::as_str) != Some("issue") || args.len() < 7 {
+        return Err("Commands: keygen <private.key> <public.hex> | issue <request.json> <output.license> <license-id> <customer-id> <edition> [entitlements]".into());
+    }
+    let request_text = fs::read_to_string(&args[2]).map_err(|_| "Unable to read activation request")?;
     let request: ActivationRequest = serde_json::from_str(&request_text).map_err(|_| "Activation request JSON is invalid")?;
     if request.schema_version != SCHEMA_VERSION
         || request.product_id != PRODUCT_ID
@@ -66,26 +98,28 @@ fn run() -> Result<(), String> {
         .map_err(|_| "Set AETHERIUM_LICENSE_PRIVATE_KEY_FILE to the owner-only key file on your secure USB".to_string())?;
     let mut key_hex = fs::read_to_string(Path::new(&key_path))
         .map_err(|_| "Unable to read owner private key file".to_string())?;
-    let trimmed = key_hex.trim().to_owned();
+    let mut trimmed = key_hex.trim().to_owned();
     key_hex.zeroize();
-    let mut seed = decode_seed(&trimmed)?;
+    let decoded = decode_seed(&trimmed);
+    trimmed.zeroize();
+    let mut seed = decoded?;
     let signing_key = SigningKey::from_bytes(&seed);
     seed.zeroize();
 
     let issued_at_unix = SystemTime::now().duration_since(UNIX_EPOCH)
         .map_err(|_| "System clock is invalid")?.as_secs();
-    let entitlements = args.get(6).map(|v| v.split(',')
+    let entitlements = args.get(7).map(|v| v.split(',')
         .map(str::trim).filter(|s| !s.is_empty()).map(str::to_string).collect())
         .unwrap_or_default();
     let payload = LicensePayload {
         schema_version: SCHEMA_VERSION,
         product_id: PRODUCT_ID.to_string(),
-        license_id: args[3].clone(),
-        customer_id: args[4].clone(),
+        license_id: args[4].clone(),
+        customer_id: args[5].clone(),
         license_type: "lifetime".to_string(),
         issued_at_unix,
         device_fingerprint: request.device_fingerprint,
-        edition: args[5].clone(),
+        edition: args[6].clone(),
         entitlements,
     };
     if payload.license_id.trim().is_empty() || payload.customer_id.trim().is_empty() || payload.edition.trim().is_empty() {
@@ -100,8 +134,8 @@ fn run() -> Result<(), String> {
         signature: BASE64.encode(signature.to_bytes()),
     };
     let output = serde_json::to_vec_pretty(&certificate).map_err(|_| "Unable to serialize license certificate")?;
-    fs::write(&args[2], output).map_err(|_| "Unable to write license certificate")?;
-    println!("Lifetime license certificate created: {}", args[2]);
+    fs::write(&args[3], output).map_err(|_| "Unable to write license certificate")?;
+    println!("Lifetime license certificate created: {}", args[3]);
     println!("The private signing key was not copied into the certificate.");
     Ok(())
 }
