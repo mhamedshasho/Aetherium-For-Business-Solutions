@@ -10,6 +10,7 @@ on:
       - "supabase/**"
       - "scripts/**"
       - "tools/license-issuer/**"
+      - "tools/owner-console/**"
       - "desktop/src-tauri/**"
       - ".github/workflows/verify-security.yml"
 
