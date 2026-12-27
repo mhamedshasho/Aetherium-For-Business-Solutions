@@ -6,6 +6,8 @@ const html = read("../index.html");
 const sql = read("../supabase/schema.sql");
 const invite = read("../supabase/functions/invite-worker/index.ts");
 const config = read("../desktop/src-tauri/tauri.conf.json");
+const rustMain = read("../desktop/src-tauri/src/main.rs");
+const rustEngine = read("../desktop/src-tauri/src/invoice_engine.rs");
 
 const required = (condition, message) => assert.ok(condition, message);
 
@@ -91,6 +93,11 @@ required(invite.includes("allowedOrigins.includes(configuredAppUrl.origin)"), "I
 required(!invite.includes("insertError.message") && !invite.includes("error.message"), "Invitation endpoint must not expose internal error details.");
 
 required(config.includes("frame-ancestors 'none'"), "Desktop WebView CSP must block framing.");
+required(config.includes('"withGlobalTauri": true'), "Tauri native invoke bridge must be enabled.");
+required(rustMain.includes("calculate_invoice_totals") && rustMain.includes("generate_handler!"), "Rust invoice command must be registered.");
+required(rustEngine.includes("checked_mul") && rustEngine.includes("checked_add"), "Rust invoice calculations must use checked arithmetic.");
+required(rustEngine.includes("MAX_ITEMS") && rustEngine.includes("discount_bps > 10_000"), "Rust invoice engine must enforce input limits.");
+required(rustEngine.includes("#[cfg(test)]") && rustEngine.includes("calculates_subtotal_discount_tax_and_total_in_minor_units"), "Rust invoice engine unit tests are required.");
 
 console.log("Aetherium security smoke checks: PASS");
 console.log("Verified: fail-closed UI, creator-bound inserts, immutable record identity, protected roles/ownership, strict invitation CORS, desktop CSP.");
