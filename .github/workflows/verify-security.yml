@@ -33,3 +33,9 @@ jobs:
 
       - name: Verify security invariants
         run: node scripts/verify-security.mjs
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Test native Rust engines
+        run: cargo test --manifest-path desktop/src-tauri/Cargo.toml
