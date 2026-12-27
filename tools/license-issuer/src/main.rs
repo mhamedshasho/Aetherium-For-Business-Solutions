@@ -59,6 +59,22 @@ fn write_new_private_key(path: &Path, value: &str) -> Result<(), String> {
     Ok(())
 }
 
+fn write_new_public_key(path: &Path, value: &str) -> Result<(), String> {
+    let mut file = OpenOptions::new().write(true).create_new(true).open(path)
+        .map_err(|_| "Public key file already exists or cannot be created".to_string())?;
+    file.write_all(value.as_bytes()).map_err(|_| "Unable to write public key file".to_string())?;
+    file.sync_all().map_err(|_| "Unable to flush public key file".to_string())?;
+    Ok(())
+}
+
+fn write_new_certificate(path: &Path, value: &[u8]) -> Result<(), String> {
+    let mut file = OpenOptions::new().write(true).create_new(true).open(path)
+        .map_err(|_| "License output already exists or cannot be created; choose a new filename".to_string())?;
+    file.write_all(value).map_err(|_| "Unable to write license certificate".to_string())?;
+    file.sync_all().map_err(|_| "Unable to flush license certificate".to_string())?;
+    Ok(())
+}
+
 fn generate_keypair(private_path: &Path, public_path: &Path) -> Result<(), String> {
     let mut seed = [0_u8; 32];
     getrandom::getrandom(&mut seed).map_err(|_| "Secure random generator failed".to_string())?;
@@ -70,7 +86,10 @@ fn generate_keypair(private_path: &Path, public_path: &Path) -> Result<(), Strin
     private_hex.zeroize();
     seed.zeroize();
     result?;
-    fs::write(public_path, public_hex).map_err(|_| "Private key was created, but public key could not be written".to_string())?;
+    if write_new_public_key(public_path, &public_hex).is_err() {
+        let _ = fs::remove_file(private_path);
+        return Err("Public key file already exists or could not be written; incomplete private key was removed".to_string());
+    }
     println!("Key pair generated. Keep the private key encrypted and offline.");
     Ok(())
 }
@@ -130,6 +149,7 @@ fn run() -> Result<(), String> {
     // Keep this serialization contract in sync with desktop/src-tauri/src/license_engine.rs.
     let payload_bytes = serde_json::to_vec(&payload).map_err(|_| "Unable to serialize license payload")?;
     let signature = signing_key.sign(&payload_bytes);
+    drop(signing_key);
     let certificate = LicenseCertificate {
         payload,
         signature: BASE64.encode(signature.to_bytes()),
@@ -183,6 +203,31 @@ mod tests {
             assert_eq!(fs::metadata(&private_path).unwrap().permissions().mode() & 0o777, 0o600);
         }
 
+        fs::remove_dir_all(directory).unwrap();
+    }
+
+
+    #[test]
+    fn certificate_output_never_overwrites_an_existing_file() {
+        let unique = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+        let directory = env::temp_dir().join(format!("aetherium-issuer-output-test-{}-{unique}", std::process::id()));
+        fs::create_dir_all(&directory).unwrap();
+        let output = directory.join("issued.license");
+        write_new_certificate(&output, b"first").unwrap();
+        assert!(write_new_certificate(&output, b"second").is_err());
+        assert_eq!(fs::read(&output).unwrap(), b"first");
+        fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    fn public_key_output_never_overwrites_an_existing_file() {
+        let unique = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+        let directory = env::temp_dir().join(format!("aetherium-issuer-public-test-{}-{unique}", std::process::id()));
+        fs::create_dir_all(&directory).unwrap();
+        let output = directory.join("owner-public.hex");
+        write_new_public_key(&output, "first").unwrap();
+        assert!(write_new_public_key(&output, "second").is_err());
+        assert_eq!(fs::read_to_string(&output).unwrap(), "first");
         fs::remove_dir_all(directory).unwrap();
     }
 
