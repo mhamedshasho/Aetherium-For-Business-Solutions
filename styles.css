@@ -840,3 +840,62 @@
       .view.active { animation: none; }
       .global-search-input { transition: none !important; }
     }
+
+/* =====================================================================
+   INTERNATIONAL LAYOUT — logical properties and language-aware controls
+   ===================================================================== */
+html { direction: rtl; }
+html[dir="ltr"] { direction: ltr; }
+html[dir="rtl"] .app-shell { direction: rtl; }
+html[dir="ltr"] .app-shell { direction: ltr; }
+
+.page-header,
+.card-head,
+.topbar,
+.topbar-right,
+.user-chip,
+.sidebar-nav a,
+.bottom-nav,
+.invoice-top,
+.invoice-billto,
+.invoice-totals .row,
+.detail-item,
+.settings-field,
+.settings-actions { text-align: start; }
+
+.invoice-top .meta { text-align: end; }
+.invoice-items .row-total { text-align: end; }
+.invoice-totals { margin-inline-start: auto; margin-inline-end: 0; }
+.theme-check { margin-inline-start: auto; margin-inline-end: 0; }
+html[dir="ltr"] .theme-check { margin-inline-start: auto; margin-inline-end: 0; }
+.toast { inset-inline-end: 20px; inset-inline-start: auto; border-inline-start: 3px solid var(--accent); border-inline-end: 0; }
+.toast.success { border-inline-start-color: var(--positive); }
+.toast.error { border-inline-start-color: var(--negative); }
+
+input[type="text"], input[type="number"], input[type="date"], input[type="email"],
+input[type="tel"], input[type="search"], input[type="url"], select, textarea,
+.settings-input, .setting-select {
+  direction: inherit;
+  text-align: start;
+}
+input[type="email"], input[type="tel"], input[type="number"], input[type="date"],
+input[type="search"], input[type="url"], .numeric-input, [dir="ltr"] .numeric-value {
+  direction: ltr;
+  text-align: start;
+  unicode-bidi: isolate;
+}
+input[type="number"], input[type="date"] { text-align: start; }
+[dir="ltr"] .order-id, [dir="ltr"] .order-amount, [dir="ltr"] .cell-strong,
+[dir="ltr"] .cust-card .cust-balance { direction: ltr; text-align: start; }
+[dir="rtl"] .order-id, [dir="rtl"] .order-amount, [dir="rtl"] .cell-strong,
+[dir="rtl"] .cust-card .cust-balance { direction: ltr; text-align: end; }
+
+blockquote::before { margin-inline-end: 2px; margin-inline-start: 0; }
+blockquote::after { margin-inline-start: 2px; margin-inline-end: 0; }
+.sidebar { text-align: start; }
+[dir="rtl"] .sidebar { border-inline-end: 0; }
+[dir="ltr"] .sidebar { border-inline-start: 0; }
+
+@media (max-width: 767px) {
+  .toast { inset-inline: 12px; inset-inline-start: 12px; width: auto; }
+}
