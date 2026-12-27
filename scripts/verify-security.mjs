@@ -12,6 +12,7 @@ const buildWorkflow = read("../.github/workflows/build-portable-windows.yml");
 const config = read("../desktop/src-tauri/tauri.conf.json");
 const rustMain = read("../desktop/src-tauri/src/main.rs");
 const rustEngine = read("../desktop/src-tauri/src/invoice_engine.rs");
+const rustLicense = read("../desktop/src-tauri/src/license_engine.rs");
 
 const required = (condition, message) => assert.ok(condition, message);
 
@@ -27,6 +28,14 @@ required(html.includes("'اسم Aetherium ثابت؛ يمكنك تخصيص مس�
 required(html.includes("const invoicePrefix = 'تم حفظ الفاتورة في حساب '") && html.includes("invoiceSaved[localeIndex].replace('{name}', customerName)"), "Invoice success messages must localize while preserving customer-entered names.");
 required(html.includes("'الحفظ متوقف مؤقتاً: لم يتم ربط خادم آمن وتسجيل الدخول بعد. لم تُحفظ أي تغييرات.'") && html.includes("'الطلبات متتابعة لتخفيف الضغط على الخادم…'"), "Server safety and request-queue messages must be localized.");
 required(html.includes("'جاري التحديث':['Refreshing…'") && html.includes("'حجم الصورة يجب ألا يتجاوز 1 ميغابايت'"), "Loading and image validation messages must be localized.");
+
+required(html.includes('id="license-panel"') && html.includes('id="create-activation-request"') && html.includes('id="license-certificate-file"'), "Settings must expose the offline license activation panel.");
+required(html.includes("licenseActivation.init();") && html.includes("get_license_status") && html.includes("create_activation_request") && html.includes("install_license_certificate"), "The license UI must call the native activation and status commands.");
+required(html.includes("if (!licenseActivation?.status?.is_perpetual)") && html.includes("يلزم تفعيل رخصة Aetherium صالحة"), "Business actions must fail closed until a valid lifetime license is verified.");
+required(html.includes("file.size > 65536") && html.includes("this.render(verified)"), "License import must enforce the certificate size limit and render only native verification results.");
+required(rustMain.includes("create_activation_request") && rustMain.includes("install_license_certificate") && rustMain.includes("get_license_status"), "Native license activation commands must be registered.");
+required(rustLicense.includes("VerifyingKey") && rustLicense.includes("verify(&canonical_payload, &signature)") && rustLicense.includes("payload.device_fingerprint != expected_device_fingerprint"), "Native license verification must check Ed25519 signature and device binding.");
+required(rustLicense.includes("replaces_an_existing_stored_certificate"), "License storage replacement regression test is required.");
 
 required(html.includes("appPreferences.init();") && html.includes("aetherium-preferences-v1"), "Device-local application preferences must initialize and persist.");
 required(html.includes('id="setting-ui-density"') && html.includes('id="setting-font-scale"'), "Settings must expose density and font-scale controls.");
