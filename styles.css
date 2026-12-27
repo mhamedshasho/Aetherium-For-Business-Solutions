@@ -1062,3 +1062,26 @@ html[dir="ltr"] .settings-toggle input:checked::after { transform: translateX(20
 @media (prefers-reduced-motion: reduce) {
   .command-action, .app-shell, .sidebar { transition: none !important; }
 }
+
+
+/* Offline lifetime license activation panel */
+.license-panel { border: 1px solid var(--border, rgba(255,255,255,.12)); }
+.license-status-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:14px 16px; margin:14px 0; border-radius:14px; background:var(--surface-2, rgba(255,255,255,.035)); }
+.license-status-dot { width:10px; height:10px; border-radius:50%; background:#d69b35; box-shadow:0 0 0 4px rgba(214,155,53,.13); flex:0 0 auto; }
+.license-status-dot[data-active="true"] { background:#22a06b; box-shadow:0 0 0 4px rgba(34,160,107,.14); }
+.license-status-meta { margin-inline-start:auto; color:var(--muted, #929292); font-size:12px; }
+.license-details { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:12px 0; }
+.license-details[hidden] { display:none; }
+.license-details > div { min-width:0; padding:11px 13px; border:1px solid var(--border, rgba(255,255,255,.1)); border-radius:12px; }
+.license-details span,.license-details strong { display:block; overflow-wrap:anywhere; }
+.license-details span { color:var(--muted, #929292); font-size:12px; margin-bottom:5px; }
+.license-details strong { font-size:13px; font-variant-numeric:tabular-nums; }
+.license-help { color:var(--text-secondary, #aaa); line-height:1.8; margin:12px 0; }
+.license-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:14px; }
+.license-import-label { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; cursor:pointer; }
+.license-feedback { min-height:1.5em; margin:10px 0 0; font-size:13px; }
+.license-feedback[data-state="error"] { color:#e07a78; }
+.license-feedback[data-state="success"] { color:#35b982; }
+#license-panel button:disabled { opacity:.65; cursor:wait; }
+@media (max-width:560px) { .license-details { grid-template-columns:1fr; } .license-status-meta { width:100%; margin-inline-start:20px; } .license-actions > * { flex:1 1 100%; } }
+@media (prefers-reduced-motion: reduce) { .license-panel * { scroll-behavior:auto !important; transition-duration:.01ms !important; animation-duration:.01ms !important; } }
