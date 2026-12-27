@@ -133,9 +133,29 @@ pub fn store_certificate(app_data_dir: &Path, certificate_json: &str) -> Result<
     let temporary = app_data_dir.join(format!(".license-{}.tmp", Uuid::new_v4()));
     fs::write(&temporary, certificate_json.as_bytes())
         .map_err(|_| "Unable to write license certificate".to_string())?;
+
+    // Windows does not replace an existing destination with fs::rename.
+    // Move the old certificate aside, install the new one, and restore the
+    // previous certificate if installation fails.
+    let backup = app_data_dir.join(format!(".license-{}.bak", Uuid::new_v4()));
+    let had_existing = target.exists();
+    if had_existing {
+        if fs::rename(&target, &backup).is_err() {
+            let _ = fs::remove_file(&temporary);
+            return Err("Unable to prepare existing license for replacement".to_string());
+        }
+    }
+
     if fs::rename(&temporary, &target).is_err() {
         let _ = fs::remove_file(&temporary);
+        if had_existing {
+            let _ = fs::rename(&backup, &target);
+        }
         return Err("Unable to install license certificate".to_string());
+    }
+
+    if had_existing {
+        let _ = fs::remove_file(&backup);
     }
     Ok(())
 }
