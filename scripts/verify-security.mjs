@@ -61,6 +61,11 @@ required(/save\(\)\s*\{\s*if \(!requireServerConnection\(\)\) return;/.test(html
 required(/deleteCustomer\(id\)\s*\{\s*if \(!requireServerConnection\(\)\) return;/.test(html), "Customer deletion must fail closed.");
 required(/handleFile\(file\)\s*\{\s*if \(!file\) return;\s*if \(!requireServerConnection\(\)\) return;/.test(html), "Data import must fail closed.");
 required(!html.includes("Business records will be persisted through the connected Supabase workspace."), "A no-op persistence implementation must not claim server persistence.");
+required(html.includes('id="server-project-url"') && html.includes('id="server-publishable-key"'), "Guided setup must collect only the project URL and public API key.");
+required(html.includes("this.validUrl(url)") && html.includes("u.hostname.endsWith('.supabase.co')") && html.includes("u.protocol === 'https:'"), "Guided setup must restrict URLs to HTTPS Supabase project hosts.");
+required(html.includes("aetherium-server-config") && html.includes("localStorage.setItem(this.storageKey"), "Server setup may persist the public connection configuration locally.");
+required(html.includes("Business actions remain locked") && html.includes("This does not mean authentication"), "A successful endpoint test must not claim business data or authentication readiness.");
+required(html.includes("serverSetup.init();"), "Guided setup controller must be initialized.");
 
 for (const table of ["customers", "invoices", "business_records"]) {
   const marker = `on public.${table} for insert to authenticated`;

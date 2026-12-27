@@ -836,6 +836,26 @@
               </div>
 
               <div class="settings-stack">
+                <div class="card" id="server-setup-card">
+                  <div class="card-head"><div><div class="card-title">إعداد اتصال الخادم</div><div class="card-sub">إعداد آمن خطوة بخطوة — لا تضع مفاتيح سرية هنا</div></div><i data-lucide="cloud-cog"></i></div>
+                  <ol class="setup-steps">
+                    <li>أنشئ مشروع Supabase خاصاً بمساحة عملك.</li>
+                    <li>شغّل ملف <code>supabase/schema.sql</code> في SQL Editor.</li>
+                    <li>أدخل رابط المشروع ومفتاح <strong>Publishable / anon</strong> فقط.</li>
+                  </ol>
+                  <div class="settings-form-grid">
+                    <label class="settings-field" for="server-project-url"><span>رابط مشروع Supabase</span><input class="settings-input" id="server-project-url" type="url" inputmode="url" placeholder="https://your-project.supabase.co" autocomplete="url" autocapitalize="none" spellcheck="false"></label>
+                    <label class="settings-field" for="server-publishable-key"><span>مفتاح Publishable / anon فقط</span><input class="settings-input" id="server-publishable-key" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="sb_publishable_… أو anon key"></label>
+                  </div>
+                  <label class="setup-show-key"><input type="checkbox" id="server-show-key"> إظهار المفتاح</label>
+                  <p class="settings-footnote setup-warning">لا تستخدم <code>service_role</code> أو Secret key. المفتاح العام يُحفظ على هذا الجهاز فقط. اختبار الاتصال لا يفعّل تسجيل الدخول أو حفظ بيانات الأعمال.</p>
+                  <div class="settings-actions">
+                    <button class="btn-primary" id="save-server-settings" type="button"><i data-lucide="save"></i> حفظ إعداد الاتصال</button>
+                    <button class="btn-ghost" id="test-server-connection" type="button"><i data-lucide="wifi"></i> اختبار الاتصال</button>
+                    <button class="btn-ghost" id="clear-server-settings" type="button">مسح الإعداد</button>
+                  </div>
+                  <p class="setup-status" id="server-setup-status" role="status" aria-live="polite">لم يتم إعداد الخادم بعد. وضع المعاينة ما زال مفعّلاً.</p>
+                </div>
                 <div class="card">
                   <div class="card-head"><div><div class="card-title">هوية التطبيق ومساحة العمل</div><div class="card-sub">اسم Aetherium ثابت؛ يمكنك تخصيص مساحة العمل والشعار وبيانات حسابك</div></div><i data-lucide="building-2"></i></div>
                   <div class="identity-preview"><div class="identity-logo" id="identity-logo-preview">A</div><div><strong id="identity-name-preview">Aetherium</strong><div class="card-sub" id="identity-subtitle-preview">For Business Solutions</div></div></div>
@@ -1069,6 +1089,29 @@
         'يتم حفظ التخصيص محلياً في هذا المتصفح. استخدم شعاراً تملك حق استخدامه.':['Customization is saved locally in this browser. Use a logo you have the right to use.','Özelleştirme bu tarayıcıda yerel olarak kaydedilir. Kullanım hakkına sahip olduğunuz bir logo kullanın.','La personnalisation est enregistrée localement dans ce navigateur. Utilisez un logo que vous êtes autorisé à utiliser.','La personalización se guarda localmente en este navegador. Usa un logotipo que tengas derecho a utilizar.','Die Anpassungen werden lokal in diesem Browser gespeichert. Verwenden Sie ein Logo, für das Sie die Nutzungsrechte besitzen.'],
         'غير متاحة في وضع المعاينة':['Unavailable in preview mode','Önizleme modunda kullanılamaz','Indisponible en mode aperçu','No disponible en modo de vista previa','Im Vorschaumodus nicht verfügbar'],
         'تظهر إدارة الأعضاء والأدوار والصلاحيات للمالك أو المسؤول المخوّل فقط بعد ربط الخادم وتسجيل الدخول. لا تُدار الصلاحيات من هذا الجهاز محلياً.':['Team members, roles, and permissions can only be managed by an owner or authorized administrator after connecting the server and signing in. Permissions are not managed locally on this device.','Ekip üyeleri, roller ve izinler yalnızca sunucuya bağlanıp oturum açıldıktan sonra sahip veya yetkili yönetici tarafından yönetilebilir. İzinler bu cihazda yerel olarak yönetilmez.','Les membres, rôles et autorisations ne peuvent être gérés que par le propriétaire ou un administrateur autorisé après connexion au serveur et authentification. Les autorisations ne sont pas gérées localement sur cet appareil.','Los miembros, roles y permisos solo pueden ser gestionados por el propietario o un administrador autorizado después de conectar el servidor e iniciar sesión. Los permisos no se administran localmente en este dispositivo.','Teammitglieder, Rollen und Berechtigungen können erst nach Serververbindung und Anmeldung vom Eigentümer oder einem autorisierten Administrator verwaltet werden. Berechtigungen werden nicht lokal auf diesem Gerät verwaltet.'],
+        'إعداد اتصال الخادم':['Server connection setup', 'Sunucu bağlantısı kurulumu', 'Configuration de la connexion serveur', 'Configuración de conexión al servidor', 'Serververbindung einrichten'],
+        'إعداد آمن خطوة بخطوة — لا تضع مفاتيح سرية هنا':['Secure setup, step by step — never enter secret keys here', 'Güvenli kurulum adım adım — gizli anahtarları buraya girmeyin', 'Configuration sécurisée étape par étape — ne saisissez jamais de clés secrètes ici', 'Configuración segura paso a paso: no introduzcas claves secretas aquí', 'Sichere Einrichtung Schritt für Schritt — geben Sie hier niemals geheime Schlüssel ein'],
+        'أنشئ مشروع Supabase خاصاً بمساحة عملك.':['Create a Supabase project for your workspace.', 'Çalışma alanınız için bir Supabase projesi oluşturun.', 'Créez un projet Supabase pour votre espace de travail.', 'Crea un proyecto de Supabase para tu espacio de trabajo.', 'Erstellen Sie ein Supabase-Projekt für Ihren Arbeitsbereich.'],
+        'شغّل ملف':['Run the file', 'Dateyı çalıştırın', 'Exécutez le fichier', 'Ejecuta el archivo', 'Führen Sie die Datei aus'],
+        'في SQL Editor.':['in the SQL Editor.', 'SQL Editor’da.', 'dans l’éditeur SQL.', 'en el editor SQL.', 'im SQL-Editor.'],
+        'أدخل رابط المشروع ومفتاح':['Enter the project URL and', 'Proje URL’sini ve', 'Saisissez l’URL du projet et la clé', 'Introduce la URL del proyecto y la clave', 'Geben Sie die Projekt-URL und den Schlüssel ein'],
+        'فقط.':['only.', 'yalnızca.', 'uniquement.', 'únicamente.', 'nur.'],
+        'رابط مشروع Supabase':['Supabase project URL', 'Supabase proje URL’si', 'URL du projet Supabase', 'URL del proyecto de Supabase', 'Supabase-Projekt-URL'],
+        'مفتاح Publishable / anon فقط':['Publishable / anon key only', 'Yalnızca Publishable / anon anahtarı', 'Clé Publishable / anon uniquement', 'Solo clave Publishable / anon', 'Nur Publishable-/anon-Schlüssel'],
+        'إظهار المفتاح':['Show key', 'Anahtarı göster', 'Afficher la clé', 'Mostrar clave', 'Schlüssel anzeigen'],
+        'لا تستخدم':['Never use', 'Asla kullanmayın', 'N’utilisez jamais', 'No uses nunca', 'Verwenden Sie niemals'],
+        'أو Secret key. المفتاح العام يُحفظ على هذا الجهاز فقط. اختبار الاتصال لا يفعّل تسجيل الدخول أو حفظ بيانات الأعمال.':['or a Secret key. The public key is stored on this device only. A connection test does not enable sign-in or business-data storage.', 'veya Secret key. Genel anahtar yalnızca bu cihazda saklanır. Bağlantı testi oturum açmayı veya iş verilerinin kaydedilmesini etkinleştirmez.', 'ou une clé secrète. La clé publique est stockée uniquement sur cet appareil. Le test ne permet ni la connexion ni l’enregistrement des données métier.', 'ni una clave Secret. La clave pública se guarda solo en este dispositivo. La prueba no habilita el inicio de sesión ni el almacenamiento de datos empresariales.', 'oder Secret Key. Der öffentliche Schlüssel wird nur auf diesem Gerät gespeichert. Ein Verbindungstest aktiviert weder Anmeldung noch Speicherung von Geschäftsdaten.'],
+        'حفظ إعداد الاتصال':['Save connection settings', 'Bağlantı ayarlarını kaydet', 'Enregistrer les paramètres de connexion', 'Guardar configuración de conexión', 'Verbindungseinstellungen speichern'],
+        'اختبار الاتصال':['Test connection', 'Bağlantıyı test et', 'Tester la connexion', 'Probar conexión', 'Verbindung testen'],
+        'مسح الإعداد':['Clear setup', 'Kurulumu temizle', 'Effacer la configuration', 'Borrar configuración', 'Einrichtung löschen'],
+        'لم يتم إعداد الخادم بعد. وضع المعاينة ما زال مفعّلاً.':['Server is not configured yet. Preview mode is still active.', 'Sunucu henüz yapılandırılmadı. Önizleme modu hâlâ etkin.', 'Le serveur n’est pas encore configuré. Le mode aperçu reste actif.', 'El servidor aún no está configurado. El modo de vista previa sigue activo.', 'Der Server ist noch nicht eingerichtet. Der Vorschaumodus bleibt aktiv.'],
+        'رابط Supabase غير صالح. استخدم رابط HTTPS ينتهي بـ supabase.co.':['Invalid Supabase URL. Use an HTTPS URL ending in supabase.co.', 'Geçersiz Supabase URL’si. supabase.co ile biten HTTPS URL kullanın.', 'URL Supabase invalide. Utilisez une URL HTTPS se terminant par supabase.co.', 'URL de Supabase no válida. Usa una URL HTTPS que termine en supabase.co.', 'Ungültige Supabase-URL. Verwenden Sie eine HTTPS-URL mit Endung supabase.co.'],
+        'أدخل رابط المشروع والمفتاح العام أولاً.':['Enter the project URL and public key first.', 'Önce proje URL’sini ve genel anahtarı girin.', 'Saisissez d’abord l’URL du projet et la clé publique.', 'Introduce primero la URL del proyecto y la clave pública.', 'Geben Sie zuerst Projekt-URL und öffentlichen Schlüssel ein.'],
+        'يبدو أنك أدخلت مفتاحاً سرياً. لا تحفظه هنا. استخدم Publishable / anon key.':['This appears to be a secret key. Do not save it here. Use a Publishable / anon key.', 'Bu bir gizli anahtar gibi görünüyor. Buraya kaydetmeyin. Publishable / anon anahtarı kullanın.', 'Cela ressemble à une clé secrète. Ne l’enregistrez pas ici. Utilisez une clé Publishable / anon.', 'Parece una clave secreta. No la guardes aquí. Usa una clave Publishable / anon.', 'Dies scheint ein geheimer Schlüssel zu sein. Speichern Sie ihn hier nicht. Verwenden Sie einen Publishable-/anon-Schlüssel.'],
+        'إعداد الاتصال محفوظ على هذا الجهاز. ما زالت عمليات الأعمال مقفلة حتى إكمال المصادقة واختبارات الصلاحيات.':['Connection settings saved on this device. Business actions remain locked until authentication and permission tests are complete.', 'Bağlantı ayarları bu cihaza kaydedildi. Kimlik doğrulama ve izin testleri tamamlanana kadar iş işlemleri kilitli kalır.', 'Paramètres enregistrés sur cet appareil. Les opérations métier restent bloquées jusqu’à la configuration de l’authentification et aux tests d’autorisation.', 'Configuración guardada en este dispositivo. Las operaciones de negocio siguen bloqueadas hasta completar la autenticación y las pruebas de permisos.', 'Verbindungseinstellungen auf diesem Gerät gespeichert. Geschäftsaktionen bleiben gesperrt, bis Authentifizierung und Berechtigungstests abgeschlossen sind.'],
+        'اختبار الاتصال نجح. هذا لا يعني أن المصادقة أو مخطط قاعدة البيانات جاهزان.':['Connection test succeeded. This does not mean authentication or the database schema is ready.', 'Bağlantı testi başarılı. Bu, kimlik doğrulamanın veya veritabanı şemasının hazır olduğu anlamına gelmez.', 'Test de connexion réussi. Cela ne signifie pas que l’authentification ou le schéma de base de données est prêt.', 'La prueba de conexión se realizó correctamente. Esto no significa que la autenticación o el esquema estén listos.', 'Verbindungstest erfolgreich. Authentifizierung und Datenbankschema sind damit noch nicht bereit.'],
+        'تعذر الاتصال. تحقق من الرابط والمفتاح وإعدادات الشبكة.':['Connection failed. Check the URL, key, and network settings.', 'Bağlantı başarısız. URL’yi, anahtarı ve ağ ayarlarını kontrol edin.', 'Échec de connexion. Vérifiez l’URL, la clé et le réseau.', 'No se pudo conectar. Revisa la URL, la clave y la red.', 'Verbindung fehlgeschlagen. Prüfen Sie URL, Schlüssel und Netzwerkeinstellungen.'],
+        'تم مسح إعداد الخادم من هذا الجهاز.':['Server settings cleared from this device.', 'Sunucu ayarları bu cihazdan temizlendi.', 'Paramètres du serveur effacés de cet appareil.', 'Se borró la configuración del servidor de este dispositivo.', 'Servereinstellungen wurden von diesem Gerät gelöscht.'],
         'معلومات الإصدار والجهة المطورة':['Version and developer information','Sürüm ve geliştirici bilgileri','Informations sur la version et le développeur','Información de versión y desarrollador','Versions- und Entwicklerinformationen'],
         'لا توجد عضويات محمّلة':['No memberships loaded','Yüklenmiş üyelik yok','Aucune adhésion chargée','No hay membresías cargadas','Keine Mitgliedschaften geladen'],
 
@@ -1970,6 +2013,50 @@
     /* =====================================================================
        WORKSPACE IDENTITY + TEAM ACCESS EDITOR (local prototype)
        ===================================================================== */
+    const serverSetup = {
+      storageKey: 'aetherium-server-config',
+      init() {
+        const saved = this.load();
+        const urlInput = document.getElementById('server-project-url');
+        const keyInput = document.getElementById('server-publishable-key');
+        if (!urlInput || !keyInput) return;
+        if (saved) { urlInput.value = saved.url || ''; keyInput.value = saved.key || ''; }
+        document.getElementById('save-server-settings')?.addEventListener('click', () => this.save());
+        document.getElementById('test-server-connection')?.addEventListener('click', () => this.test());
+        document.getElementById('clear-server-settings')?.addEventListener('click', () => this.clear());
+        document.getElementById('server-show-key')?.addEventListener('change', event => { keyInput.type = event.target.checked ? 'text' : 'password'; });
+      },
+      load() { try { return JSON.parse(localStorage.getItem(this.storageKey) || 'null'); } catch { return null; } },
+      values() { return { url: document.getElementById('server-project-url')?.value.trim() || '', key: document.getElementById('server-publishable-key')?.value.trim() || '' }; },
+      validUrl(raw) {
+        try { const u = new URL(raw); return u.protocol === 'https:' && (u.hostname.endsWith('.supabase.co') || u.hostname === 'supabase.co') && !u.username && !u.password && !u.search && !u.hash; } catch { return false; }
+      },
+      status(message, kind='') { const el = document.getElementById('server-setup-status'); if (el) { el.textContent = message; el.dataset.state = kind; } },
+      save() {
+        const {url,key} = this.values();
+        if (!this.validUrl(url)) { toast('رابط Supabase غير صالح. استخدم رابط HTTPS ينتهي بـ supabase.co.', 'error'); return; }
+        if (!key || /service[_-]?role|secret/i.test(key)) { toast(key ? 'يبدو أنك أدخلت مفتاحاً سرياً. لا تحفظه هنا. استخدم Publishable / anon key.' : 'أدخل رابط المشروع والمفتاح العام أولاً.', 'error'); return; }
+        try { localStorage.setItem(this.storageKey, JSON.stringify({url:url.replace(/\/$/,''),key})); } catch { toast('تعذر حفظ الإعدادات؛ قد تكون مساحة التخزين ممتلئة.', 'error'); return; }
+        this.status('إعداد الاتصال محفوظ على هذا الجهاز. ما زالت عمليات الأعمال مقفلة حتى إكمال المصادقة واختبارات الصلاحيات.', 'saved');
+        toast('إعداد الاتصال محفوظ على هذا الجهاز. ما زالت عمليات الأعمال مقفلة حتى إكمال المصادقة واختبارات الصلاحيات.', 'success');
+      },
+      async test() {
+        const {url,key} = this.values();
+        if (!this.validUrl(url) || !key || /service[_-]?role|secret/i.test(key)) { toast('أدخل رابط المشروع والمفتاح العام أولاً.', 'error'); return; }
+        const button = document.getElementById('test-server-connection');
+        if (button) button.disabled = true;
+        const controller = new AbortController(); const timer = setTimeout(() => controller.abort(), 8000);
+        try {
+          const response = await fetch(url.replace(/\/$/, '') + '/rest/v1/', {method:'GET',headers:{apikey:key,Authorization:`Bearer ${key}`},signal:controller.signal,cache:'no-store'});
+          if (!response.ok) throw new Error('unavailable');
+          this.status('اختبار الاتصال نجح. هذا لا يعني أن المصادقة أو مخطط قاعدة البيانات جاهزان.', 'success');
+          toast('اختبار الاتصال نجح. هذا لا يعني أن المصادقة أو مخطط قاعدة البيانات جاهزان.', 'success');
+        } catch { this.status('تعذر الاتصال. تحقق من الرابط والمفتاح وإعدادات الشبكة.', 'error'); toast('تعذر الاتصال. تحقق من الرابط والمفتاح وإعدادات الشبكة.', 'error'); }
+        finally { clearTimeout(timer); if (button) button.disabled = false; }
+      },
+      clear() { try { localStorage.removeItem(this.storageKey); } catch {} document.getElementById('server-project-url').value=''; document.getElementById('server-publishable-key').value=''; this.status('تم مسح إعداد الخادم من هذا الجهاز.', ''); }
+    };
+
     const workspaceSettings = {
       defaults: {
         appName: 'Aetherium', appSubtitle: 'For Business Solutions', companyName: '',
@@ -2255,6 +2342,7 @@
       themeSwitch.init();
       languageSettings.init();
       workspaceSettings.init();
+      serverSetup.init();
       globalSearch.init();
       modal.init();
       customers.init();

@@ -899,3 +899,14 @@ blockquote::after { margin-inline-start: 2px; margin-inline-end: 0; }
 @media (max-width: 767px) {
   .toast { inset-inline: 12px; inset-inline-start: 12px; width: auto; }
 }
+
+/* Guided server setup */
+.setup-steps { margin: 0 0 18px; padding-inline-start: 1.5rem; color: var(--text-secondary, #a1a1aa); line-height: 1.9; }
+.setup-steps code, .setup-warning code { direction: ltr; unicode-bidi: isolate; }
+.setup-show-key { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; cursor: pointer; }
+.setup-show-key input { accent-color: var(--accent, #facc15); width: 18px; height: 18px; }
+.setup-warning { border-inline-start: 3px solid #f59e0b; padding-inline-start: 12px; }
+.setup-status { margin: 14px 0 0; padding: 12px 14px; border-radius: 10px; background: rgba(148,163,184,.1); color: var(--text-secondary, #a1a1aa); }
+.setup-status[data-state="success"], .setup-status[data-state="saved"] { color: #15803d; background: rgba(34,197,94,.1); }
+.setup-status[data-state="error"] { color: #b91c1c; background: rgba(239,68,68,.1); }
+#test-server-connection:disabled { opacity: .6; cursor: wait; }
