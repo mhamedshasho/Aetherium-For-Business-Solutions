@@ -275,4 +275,14 @@ mod tests {
         assert_eq!(request.product_id, PRODUCT_ID);
         assert!(!request.request_id.is_empty());
     }
+
+    #[test]
+    fn replaces_an_existing_stored_certificate() {
+        let directory = std::env::temp_dir().join(format!("aetherium-license-test-{}", Uuid::new_v4()));
+        store_certificate(&directory, "first-certificate").unwrap();
+        store_certificate(&directory, "second-certificate").unwrap();
+        let stored = read_stored_certificate(&directory).unwrap().unwrap();
+        assert_eq!(stored, "second-certificate");
+        fs::remove_dir_all(directory).unwrap();
+    }
 }
