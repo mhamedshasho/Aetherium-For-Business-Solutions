@@ -16,6 +16,17 @@ const rustLicense = read("../desktop/src-tauri/src/license_engine.rs");
 
 const required = (condition, message) => assert.ok(condition, message);
 
+const ownerConsole = read("../tools/owner-console/index.html");
+const ownerConsoleReadme = read("../tools/owner-console/README.md");
+required(ownerConsole.includes('id="requestFile"') && ownerConsole.includes('id="paymentVerified"'), "Local owner console must import activation requests and require a manual payment attestation.");
+required(ownerConsole.includes("data.product_id!==PRODUCT") && ownerConsole.includes("hex64(data.device_fingerprint)"), "Local owner console must validate product and device fingerprint structure.");
+required(ownerConsole.includes('id="keyPath"') && ownerConsole.includes('quotePS(keyPath)') && !ownerConsole.includes("secure-owner-usb"), "Local owner console must require an explicit private-key path and must not hardcode an owner secret path.");
+required(ownerConsole.includes("LOCAL / OFFLINE MODE") && ownerConsole.includes("لا يوجد اتصال بخادم الترخيص"), "Local owner console must clearly disclose its offline-only status.");
+required(ownerConsole.includes("scope:\"local-session-only\"") && ownerConsole.includes("لا يعتبر سجلاً مركزياً"), "Local audit entries must be explicitly scoped to the browser session.");
+required(ownerConsole.includes("cargo run --release --manifest-path tools/license-issuer/Cargo.toml -- issue") && ownerConsole.includes("downloadRequest"), "Local owner console must prepare an issuer command and normalized activation request without signing in the browser.");
+required(ownerConsoleReadme.includes("not the hosted Platform Owner Dashboard") && ownerConsoleReadme.includes("Never paste the private key itself"), "Owner console documentation must disclose scope and protect the private signing key.");
+
+
 required(html.includes('<link rel="stylesheet" href="./styles.css" />') && !/<style\b/i.test(html), "Application styles must be maintained in the external stylesheet.");
 required(buildWorkflow.includes("Copy-Item styles.css desktop/dist/styles.css -Force") && buildWorkflow.includes('"styles.css"'), "The portable Windows build must bundle the external stylesheet.");
 required(styles.includes('html[dir="rtl"]') && styles.includes('html[dir="ltr"]'), "External styles must support both RTL and LTR layouts.");
