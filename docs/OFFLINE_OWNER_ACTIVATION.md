@@ -41,3 +41,14 @@ Aetherium is activated in person by the platform owner or an explicitly authoriz
 6. Business-server entitlement verification.
 
 No signing key has been generated or committed in this repository. No customer license can be issued until the owner signing utility and production public key are provisioned.
+
+
+## Native verifier implementation status
+
+The desktop Rust layer now contains an Ed25519 certificate verifier and a Tauri command named `verify_license_certificate`. The verifier checks the typed payload signature, product ID, schema version, lifetime license type, and device fingerprint. It obtains the current device identifier inside Rust and hashes it before comparison.
+
+The verifier reads the **public** Ed25519 key from the build-time environment variable `AETHERIUM_LICENSE_PUBLIC_KEY_HEX`. If that variable is absent, verification fails closed. The production public key has not been provisioned yet. Never put the matching private key in this repository, build logs, frontend code, or the customer executable.
+
+The current milestone verifies an imported certificate string but does not yet implement certificate file import UI, protected local persistence, the owner signing utility, activation request generation, key rotation, revocation synchronization, or server-side entitlement enforcement. Those remain required before activation is operational.
+
+The signature contract is the UTF-8 JSON serialization of the typed `LicensePayload` structure in Rust field order. The owner signing utility must use the exact same schema and serialization contract; do not sign arbitrary re-serialized JSON from untrusted sources.
