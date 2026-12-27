@@ -9,6 +9,7 @@ Last reviewed: 2026-12-27
 - Windows x64 portable executable workflow (WebView2 runtime remains a Windows dependency).
 - Restrictive desktop WebView Content Security Policy.
 - Accurate Open Graph and complete Twitter preview metadata; public descriptions explicitly disclose preview-only status and do not claim unavailable import/export features.
+- Keyboard skip link to the main content, a programmatically focusable main landmark, and CI assertions that preserve visible focus treatment.
 - `LAUNCH_READINESS.md` tracks the 20-point privacy, legal, security, accessibility and launch checklist, including current external dependencies and unverified items.
 - Empty initial business collections; no seeded customer or invoice identities.
 - Preview UI clearly identifies the session as disconnected, removes fabricated staff identities and activity timestamps, hides import/export controls, and locks invoice entry/printing plus server-dependent module actions until server storage exists.
