@@ -94,6 +94,20 @@ create table if not exists public.business_records (
   updated_at timestamptz not null default now()
 );
 
+-- A customer referenced by an invoice must belong to that same organization.
+create unique index if not exists customers_org_id_uidx
+  on public.customers(organization_id, id);
+
+alter table public.invoices
+  drop constraint if exists invoices_customer_id_fkey;
+alter table public.invoices
+  drop constraint if exists invoices_customer_org_fkey;
+alter table public.invoices
+  add constraint invoices_customer_org_fkey
+  foreign key (organization_id, customer_id)
+  references public.customers(organization_id, id)
+  on delete set null (customer_id);
+
 create index if not exists organization_members_user_idx on public.organization_members(user_id, status);
 create index if not exists customers_org_created_idx on public.customers(organization_id, created_at desc);
 create index if not exists invoices_org_date_idx on public.invoices(organization_id, issue_date desc);
