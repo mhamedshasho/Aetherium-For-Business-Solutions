@@ -899,3 +899,49 @@ blockquote::after { margin-inline-start: 2px; margin-inline-end: 0; }
 @media (max-width: 767px) {
   .toast { inset-inline: 12px; inset-inline-start: 12px; width: auto; }
 }
+
+
+/* SETTINGS QUALITY LAYER — density, readable scale and motion preference */
+html[data-ui-font-scale="small"] { font-size: 15px; }
+html[data-ui-font-scale="normal"] { font-size: 16px; }
+html[data-ui-font-scale="large"] { font-size: 18px; }
+html[data-ui-density="compact"] .card,
+html[data-ui-density="compact"] .kpi { padding: clamp(12px, 1.2vw, 18px); }
+html[data-ui-density="compact"] .section { margin-block: 12px; }
+html[data-ui-density="compact"] .settings-stack { gap: 12px; }
+html[data-reduce-motion="true"] *,
+html[data-reduce-motion="true"] *::before,
+html[data-reduce-motion="true"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+.settings-toggle-list { display: grid; gap: 8px; margin-top: 14px; }
+.settings-toggle {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  min-height: 62px; padding: 12px 14px; border: 1px solid var(--surface-3);
+  border-radius: 12px; background: var(--surface-2); cursor: pointer;
+}
+.settings-toggle > span { display: grid; gap: 3px; min-width: 0; }
+.settings-toggle strong { color: var(--text); font-size: 13px; }
+.settings-toggle small { color: var(--text-muted); font-size: 12px; line-height: 1.5; }
+.settings-toggle input {
+  appearance: none; -webkit-appearance: none; flex: 0 0 46px; width: 46px; height: 26px;
+  margin: 0; border: 1px solid var(--surface-3); border-radius: 999px;
+  background: var(--surface-3); cursor: pointer; position: relative;
+  transition: background 180ms ease-out, border-color 180ms ease-out;
+}
+.settings-toggle input::after {
+  content: ""; position: absolute; top: 3px; inset-inline-start: 3px;
+  width: 18px; height: 18px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform 180ms cubic-bezier(.2,.75,.25,1);
+}
+.settings-toggle input:checked { background: var(--accent); border-color: var(--accent); }
+.settings-toggle input:checked::after { transform: translateX(-20px); }
+html[dir="ltr"] .settings-toggle input:checked::after { transform: translateX(20px); }
+.settings-toggle input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 640px) {
+  html[data-ui-font-scale="large"] { font-size: 17px; }
+  .settings-toggle { padding: 11px; }
+}
