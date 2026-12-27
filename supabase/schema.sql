@@ -205,7 +205,8 @@ security definer
 set search_path = ''
 as $function$
 begin
-  if new.owner_id <> (select auth.uid()) then
+  if (select auth.uid()) is null
+     or new.owner_id is distinct from (select auth.uid()) then
     raise exception 'Workspace owner must be the authenticated user';
   end if;
   insert into public.organization_members
