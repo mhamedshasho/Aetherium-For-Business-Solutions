@@ -77,6 +77,9 @@
         </div>
 
         <div class="topbar-right">
+          <button class="icon-btn desktop-sidebar-toggle" id="desktop-sidebar-toggle" type="button" aria-label="طي القائمة الجانبية" aria-expanded="true" title="طي القائمة الجانبية">
+            <i data-lucide="panel-left-close"></i>
+          </button>
           <!-- Export / Import data — core "no external tools" buttons -->
           <div class="topbar-actions">
             <div class="global-search" id="global-search">
@@ -119,6 +122,53 @@
                 <button class="btn-primary" type="button" disabled title="يتطلب ربط الخادم"><i data-lucide="refresh-cw"></i> تحديث البيانات</button>
               </div>
             </div>
+
+            <section class="desktop-command-center" aria-label="مركز العمل السريع">
+              <div class="command-main">
+                <div class="command-heading">
+                  <div>
+                    <span class="command-kicker">AETHERIUM WORKSPACE</span>
+                    <h2>مركز إدارة العمل</h2>
+                    <p>انتقل مباشرة إلى المهام الأساسية وأدر عمليات مساحة العمل من مكان واحد.</p>
+                  </div>
+                  <span class="command-live-state"><i data-lucide="shield-alert"></i> وضع المعاينة</span>
+                </div>
+                <div class="command-actions">
+                  <button class="command-action" type="button" data-jump="invoice">
+                    <span class="command-action-icon"><i data-lucide="file-plus-2"></i></span>
+                    <span><strong>إنشاء فاتورة</strong><small>فتح محرر الفواتير</small></span>
+                    <i class="command-arrow" data-lucide="arrow-up-left"></i>
+                  </button>
+                  <button class="command-action" type="button" data-jump="customers">
+                    <span class="command-action-icon"><i data-lucide="contact-round"></i></span>
+                    <span><strong>حسابات العملاء</strong><small>إدارة سجل العملاء</small></span>
+                    <i class="command-arrow" data-lucide="arrow-up-left"></i>
+                  </button>
+                  <button class="command-action" type="button" data-jump="sales">
+                    <span class="command-action-icon"><i data-lucide="chart-no-axes-combined"></i></span>
+                    <span><strong>متابعة المبيعات</strong><small>عرض مسار الفرص</small></span>
+                    <i class="command-arrow" data-lucide="arrow-up-left"></i>
+                  </button>
+                  <button class="command-action" type="button" data-jump="ops">
+                    <span class="command-action-icon"><i data-lucide="layers-3"></i></span>
+                    <span><strong>العمليات</strong><small>فتح مركز العمليات</small></span>
+                    <i class="command-arrow" data-lucide="arrow-up-left"></i>
+                  </button>
+                </div>
+              </div>
+              <aside class="command-status">
+                <div class="command-status-head">
+                  <div><span class="command-kicker">WORKSPACE STATUS</span><h3>حالة مساحة العمل</h3></div>
+                  <i data-lucide="activity"></i>
+                </div>
+                <div class="command-status-list">
+                  <div class="command-status-row"><span><i data-lucide="server"></i> اتصال الخادم</span><strong class="state-offline">غير متصل</strong></div>
+                  <div class="command-status-row"><span><i data-lucide="user-round"></i> جلسة الحساب</span><strong>غير مسجل</strong></div>
+                  <div class="command-status-row"><span><i data-lucide="database"></i> بيانات مباشرة</span><strong>غير متاحة</strong></div>
+                </div>
+                <p class="command-status-note"><i data-lucide="info"></i> لن تظهر مؤشرات أو معاملات حتى يتم تسجيل الدخول وربط خادم العمل.</p>
+              </aside>
+            </section>
 
             <div class="section">
               <div class="kpi-grid stagger">
@@ -833,9 +883,78 @@
                   <div class="language-note" id="language-note" role="status">اختر لغة الواجهة. ستتغير التسميات واتجاه الصفحة تلقائياً، ويُحفظ اختيارك على هذا الجهاز.</div>
                   <div class="language-meta"><span class="language-status-dot"></span><span>يُحفظ اختيار اللغة على هذا الجهاز</span></div>
                 </div>
+                <div class="card preference-card advanced-preferences">
+                  <div class="card-head">
+                    <div>
+                      <div class="card-title">تفضيلات الاستخدام</div>
+                      <div class="card-sub">اضبط كثافة الواجهة وحجم النص والحركة وسلوك التأكيد على هذا الجهاز</div>
+                    </div>
+                    <i data-lucide="sliders-horizontal"></i>
+                  </div>
+                  <div class="settings-form-grid">
+                    <label class="settings-field">
+                      <span>كثافة الواجهة</span>
+                      <select id="setting-ui-density" class="setting-select">
+                        <option value="comfortable">مريحة</option>
+                        <option value="compact">مضغوطة</option>
+                      </select>
+                    </label>
+                    <label class="settings-field">
+                      <span>حجم النص</span>
+                      <select id="setting-font-scale" class="setting-select">
+                        <option value="small">صغير</option>
+                        <option value="normal">متوسط</option>
+                        <option value="large">كبير</option>
+                      </select>
+                    </label>
+                  </div>
+                  <div class="settings-toggle-list">
+                    <label class="settings-toggle" for="setting-reduced-motion">
+                      <span><strong>تقليل الحركة</strong><small>إيقاف الانتقالات والحركات غير الضرورية</small></span>
+                      <input id="setting-reduced-motion" type="checkbox">
+                    </label>
+                    <label class="settings-toggle" for="setting-confirm-actions">
+                      <span><strong>تأكيد العمليات الحساسة</strong><small>تفضيل تأكيد إضافي قبل العمليات غير القابلة للتراجع عند توفرها</small></span>
+                      <input id="setting-confirm-actions" type="checkbox" checked>
+                    </label>
+                  </div>
+                  <div class="settings-actions">
+                    <button class="btn-primary" id="save-app-preferences" type="button"><i data-lucide="save"></i> حفظ التفضيلات</button>
+                    <button class="btn-ghost" id="reset-app-preferences" type="button">إعادة الضبط</button>
+                  </div>
+                  <p class="settings-footnote" id="preferences-storage-note" role="status">تُحفظ هذه التفضيلات محلياً على هذا الجهاز، ولا تغيّر صلاحيات الحساب أو إعدادات الخادم.</p>
+                </div>
               </div>
 
               <div class="settings-stack">
+                <section class="card license-panel" id="license-panel" aria-labelledby="license-panel-title">
+                  <div class="card-head">
+                    <div>
+                      <div class="card-title" id="license-panel-title">ترخيص Aetherium وتفعيل الجهاز</div>
+                      <div class="card-sub">رخصة مدى الحياة تصدر يدوياً بعد التحقق من الدفع الحضوري</div>
+                    </div>
+                    <i data-lucide="shield-check" aria-hidden="true"></i>
+                  </div>
+                  <div class="license-status-row">
+                    <span class="license-status-dot" id="license-status-dot" aria-hidden="true"></span>
+                    <strong id="license-status-title" role="status" aria-live="polite">جارٍ التحقق من حالة الرخصة…</strong>
+                    <span class="license-status-meta" id="license-status-meta">تفعيل محلي موثّق</span>
+                  </div>
+                  <div class="license-details" id="license-details" hidden>
+                    <div><span>رقم الرخصة</span><strong id="license-id-value">—</strong></div>
+                    <div><span>معرّف العميل</span><strong id="license-customer-value">—</strong></div>
+                    <div><span>الإصدار</span><strong id="license-edition-value">—</strong></div>
+                    <div><span>النوع</span><strong id="license-type-value">—</strong></div>
+                  </div>
+                  <p class="license-help" id="license-help">أنشئ طلب تفعيل لهذا الجهاز وأرسل ملف الطلب إلى الجهة المطوّرة. بعد التحقق من الدفع، ستحصل على ملف رخصة مرتبط بهذا الجهاز.</p>
+                  <div class="license-actions">
+                    <button class="btn-primary" id="create-activation-request" type="button"><i data-lucide="file-down"></i> إنشاء طلب تفعيل</button>
+                    <label class="btn-ghost license-import-label" for="license-certificate-file"><i data-lucide="file-up"></i> استيراد ملف الرخصة</label>
+                    <input id="license-certificate-file" type="file" accept=".aetherium,.json,application/json" hidden>
+                  </div>
+                  <p class="license-feedback" id="license-feedback" role="status" aria-live="polite"></p>
+                  <p class="settings-footnote">ملف الرخصة يُحفظ داخل بيانات التطبيق بعد التحقق من التوقيع وربطه ببصمة هذا الجهاز. يمكنك إزالة وسيط USB أو الهاتف بعد الاستيراد. الرخصة غير قابلة للنقل تلقائياً إلى جهاز آخر.</p>
+                </section>
                 <div class="card">
                   <div class="card-head"><div><div class="card-title">هوية التطبيق ومساحة العمل</div><div class="card-sub">اسم Aetherium ثابت؛ يمكنك تخصيص مساحة العمل والشعار وبيانات حسابك</div></div><i data-lucide="building-2"></i></div>
                   <div class="identity-preview"><div class="identity-logo" id="identity-logo-preview">A</div><div><strong id="identity-name-preview">Aetherium</strong><div class="card-sub" id="identity-subtitle-preview">For Business Solutions</div></div></div>
@@ -992,6 +1111,48 @@
       },
       // Source Arabic label -> localized equivalent. Product names and customer data remain unchanged.
       words: {
+        'مركز العمل السريع':['Workspace Quick Center','Hızlı Çalışma Merkezi','Centre d’accès rapide','Centro de acceso rápido','Schnellzugriff Arbeitsbereich'],
+        'مركز إدارة العمل':['Workspace Command Center','Çalışma Alanı Kontrol Merkezi','Centre de pilotage de l’espace','Centro de control del espacio','Arbeitsbereich-Zentrale'],
+        'انتقل مباشرة إلى المهام الأساسية وأدر عمليات مساحة العمل من مكان واحد.':['Jump directly to key tasks and manage workspace operations from one place.','Temel görevlere doğrudan geçin ve çalışma alanı işlemlerini tek yerden yönetin.','Accédez directement aux tâches clés et gérez l’espace depuis un seul endroit.','Accede directamente a las tareas clave y gestiona el espacio desde un solo lugar.','Greifen Sie direkt auf wichtige Aufgaben zu und verwalten Sie den Arbeitsbereich zentral.'],
+        'إنشاء فاتورة':['Create Invoice','Fatura Oluştur','Créer une facture','Crear factura','Rechnung erstellen'],
+        'فتح محرر الفواتير':['Open invoice editor','Fatura düzenleyicisini aç','Ouvrir l’éditeur de factures','Abrir editor de facturas','Rechnungseditor öffnen'],
+        'حسابات العملاء':['Customer Accounts','Müşteri Hesapları','Comptes clients','Cuentas de clientes','Kundenkonten'],
+        'إدارة سجل العملاء':['Manage customer records','Müşteri kayıtlarını yönet','Gérer les fiches clients','Gestionar registros de clientes','Kundendatensätze verwalten'],
+        'متابعة المبيعات':['Sales Pipeline','Satış Takibi','Suivi des ventes','Seguimiento de ventas','Vertriebspipeline'],
+        'عرض مسار الفرص':['View opportunity pipeline','Fırsat akışını görüntüle','Voir le pipeline commercial','Ver el embudo de oportunidades','Vertriebsmöglichkeiten anzeigen'],
+        'العمليات':['Operations','Operasyonlar','Opérations','Operaciones','Betrieb'],
+        'فتح مركز العمليات':['Open operations center','Operasyon merkezini aç','Ouvrir le centre des opérations','Abrir centro de operaciones','Betriebszentrale öffnen'],
+        'حالة مساحة العمل':['Workspace Status','Çalışma Alanı Durumu','État de l’espace','Estado del espacio','Arbeitsbereich-Status'],
+        'اتصال الخادم':['Server Connection','Sunucu Bağlantısı','Connexion au serveur','Conexión del servidor','Serververbindung'],
+        'غير متصل':['Disconnected','Bağlı değil','Déconnecté','Desconectado','Nicht verbunden'],
+        'جلسة الحساب':['Account Session','Hesap Oturumu','Session du compte','Sesión de cuenta','Kontositzung'],
+        'غير مسجل':['Signed out','Oturum açılmadı','Déconnecté','Sesión cerrada','Abgemeldet'],
+        'بيانات مباشرة':['Live Data','Canlı Veriler','Données en direct','Datos en directo','Live-Daten'],
+        'غير متاحة':['Unavailable','Kullanılamıyor','Indisponibles','No disponibles','Nicht verfügbar'],
+        'لن تظهر مؤشرات أو معاملات حتى يتم تسجيل الدخول وربط خادم العمل.':['Metrics and transactions will remain unavailable until you sign in and connect a business server.','Oturum açıp bir iş sunucusuna bağlanana kadar ölçümler ve işlemler kullanılamaz.','Les indicateurs et transactions resteront indisponibles jusqu’à la connexion au compte et au serveur métier.','Los indicadores y las transacciones no estarán disponibles hasta iniciar sesión y conectar un servidor empresarial.','Kennzahlen und Transaktionen sind erst nach Anmeldung und Verbindung mit einem Geschäftsserver verfügbar.'],
+        'طي القائمة الجانبية':['Collapse sidebar','Kenar çubuğunu daralt','Réduire la barre latérale','Contraer barra lateral','Seitenleiste einklappen'],
+        'توسيع القائمة الجانبية':['Expand sidebar','Kenar çubuğunu genişlet','Développer la barre latérale','Expandir barra lateral','Seitenleiste erweitern'],
+        'تفضيلات الاستخدام':['Usage Preferences','Kullanım Tercihleri','Préférences d’utilisation','Preferencias de uso','Nutzungseinstellungen'],
+        'اضبط كثافة الواجهة وحجم النص والحركة وسلوك التأكيد على هذا الجهاز':['Adjust interface density, text size, motion, and confirmation behavior on this device','Bu cihazda arayüz yoğunluğunu, metin boyutunu, hareketi ve onay davranışını ayarlayın','Réglez la densité de l’interface, la taille du texte, les animations et les confirmations sur cet appareil','Ajusta la densidad de la interfaz, el tamaño del texto, el movimiento y las confirmaciones en este dispositivo','Passen Sie auf diesem Gerät Oberflächendichte, Textgröße, Bewegung und Bestätigungen an'],
+        'كثافة الواجهة':['Interface Density','Arayüz Yoğunluğu','Densité de l’interface','Densidad de la interfaz','Oberflächendichte'],
+        'مريحة':['Comfortable','Rahat','Confortable','Cómoda','Komfortabel'],
+        'مضغوطة':['Compact','Kompakt','Compacte','Compacta','Kompakt'],
+        'حجم النص':['Text Size','Metin Boyutu','Taille du texte','Tamaño del texto','Textgröße'],
+        'صغير':['Small','Küçük','Petit','Pequeño','Klein'],
+        'متوسط':['Medium','Orta','Moyen','Mediano','Mittel'],
+        'كبير':['Large','Büyük','Grand','Grande','Groß'],
+        'تقليل الحركة':['Reduce Motion','Hareketi Azalt','Réduire les animations','Reducir movimiento','Bewegung reduzieren'],
+        'إيقاف الانتقالات والحركات غير الضرورية':['Reduce non-essential transitions and animations','Gereksiz geçişleri ve animasyonları azaltın','Réduisez les transitions et animations non essentielles','Reduce las transiciones y animaciones no esenciales','Reduzieren Sie unnötige Übergänge und Animationen'],
+        'تأكيد العمليات الحساسة':['Confirm Sensitive Actions','Hassas İşlemleri Onayla','Confirmer les actions sensibles','Confirmar acciones sensibles','Sensible Aktionen bestätigen'],
+        'تفضيل تأكيد إضافي قبل العمليات غير القابلة للتراجع عند توفرها':['Prefer an extra confirmation before irreversible actions when available','Mümkün olduğunda geri alınamayan işlemlerden önce ek onay iste','Préférer une confirmation supplémentaire avant les actions irréversibles, lorsqu’elle est disponible','Preferir una confirmación adicional antes de acciones irreversibles cuando esté disponible','Wenn verfügbar, vor nicht rückgängig zu machenden Aktionen eine zusätzliche Bestätigung verlangen'],
+        'حفظ التفضيلات':['Save Preferences','Tercihleri Kaydet','Enregistrer les préférences','Guardar preferencias','Einstellungen speichern'],
+        'إعادة الضبط':['Reset','Sıfırla','Réinitialiser','Restablecer','Zurücksetzen'],
+        'تُحفظ هذه التفضيلات محلياً على هذا الجهاز، ولا تغيّر صلاحيات الحساب أو إعدادات الخادم.':['These preferences are stored locally on this device and do not change account permissions or server settings.','Bu tercihler bu cihazda yerel olarak saklanır; hesap izinlerini veya sunucu ayarlarını değiştirmez.','Ces préférences sont stockées localement sur cet appareil et ne modifient ni les autorisations du compte ni les paramètres du serveur.','Estas preferencias se guardan localmente en este dispositivo y no cambian los permisos de la cuenta ni la configuración del servidor.','Diese Einstellungen werden lokal auf diesem Gerät gespeichert und ändern weder Kontoberechtigungen noch Servereinstellungen.'],
+        'تم حفظ تفضيلات التطبيق':['Application preferences saved','Uygulama tercihleri kaydedildi','Préférences de l’application enregistrées','Preferencias de la aplicación guardadas','App-Einstellungen gespeichert'],
+        'تمت استعادة تفضيلات التطبيق':['Application preferences restored','Uygulama tercihleri geri yüklendi','Préférences de l’application réinitialisées','Preferencias de la aplicación restablecidas','App-Einstellungen zurückgesetzt'],
+        'قيمة إعدادات غير صالحة':['Invalid preference value','Geçersiz tercih değeri','Valeur de préférence invalide','Valor de preferencia no válido','Ungültiger Einstellungswert'],
+        'تعذر حفظ التفضيلات على هذا الجهاز':['Could not save preferences on this device','Tercihler bu cihaza kaydedilemedi','Impossible d’enregistrer les préférences sur cet appareil','No se pudieron guardar las preferencias en este dispositivo','Einstellungen konnten auf diesem Gerät nicht gespeichert werden'],
+        'تعذر إعادة ضبط التفضيلات':['Could not reset preferences','Tercihler sıfırlanamadı','Impossible de réinitialiser les préférences','No se pudieron restablecer las preferencias','Einstellungen konnten nicht zurückgesetzt werden'],
         'نظرة عامة':['Overview','Genel Bakış','Vue d’ensemble','Resumen','Übersicht'],
         'نظرة عامة على العمليات':['Operations Overview','Operasyonlara Genel Bakış','Vue d’ensemble des opérations','Resumen de operaciones','Betriebsübersicht'],
         'مدرج النقدية':['Cash Runway','Nakit Kullanım Süresi','Trésorerie disponible','Autonomía de caja','Liquiditätsreichweite'],
@@ -1242,7 +1403,30 @@
         'وضع المعاينة — الخادم وتسجيل الدخول غير متصلين. لا تستخدم بيانات حقيقية؛ عمليات الحفظ والتعديل محظورة حتى إكمال الربط الآمن.':['Preview mode — server and sign-in are unavailable. Do not use real data; saving and editing are blocked until secure setup is complete.','Önizleme modu — sunucu ve oturum açma kullanılamıyor. Gerçek veri kullanmayın; güvenli kurulum tamamlanana kadar kaydetme ve düzenleme engellidir.','Mode aperçu — serveur et connexion indisponibles. N’utilisez pas de données réelles ; l’enregistrement et la modification sont bloqués jusqu’à la configuration sécurisée.','Modo de vista previa: el servidor y el inicio de sesión no están disponibles. No uses datos reales; guardar y editar están bloqueados hasta completar la configuración segura.','Vorschaumodus — Server und Anmeldung sind nicht verfügbar. Verwenden Sie keine echten Daten; Speichern und Bearbeiten sind bis zum Abschluss der sicheren Einrichtung gesperrt.'],
         'يتطلب ربط الخادم وتسجيل الدخول':['Server connection and sign-in required','Sunucu bağlantısı ve oturum açma gerekli','Connexion au serveur et authentification requises','Se requiere conexión al servidor e inicio de sesión','Serververbindung und Anmeldung erforderlich'],
         'جاري التحديث':['Refreshing…','Yenileniyor…','Actualisation…','Actualizando…','Wird aktualisiert…'],
-        'التحديث المباشر غير متاح: لم يتم ربط الخادم بعد.':['Live refresh is unavailable: the server has not been connected yet.','Canlı yenileme kullanılamıyor: sunucu henüz bağlanmadı.','Actualisation en direct indisponible : le serveur n’est pas encore connecté.','La actualización en directo no está disponible: el servidor aún no está conectado.','Live-Aktualisierung nicht verfügbar: Der Server ist noch nicht verbunden.']
+        'التحديث المباشر غير متاح: لم يتم ربط الخادم بعد.':['Live refresh is unavailable: the server has not been connected yet.','Canlı yenileme kullanılamıyor: sunucu henüz bağlanmadı.','Actualisation en direct indisponible : le serveur n’est pas encore connecté.','La actualización en directo no está disponible: el servidor aún no está conectado.','Live-Aktualisierung nicht verfügbar: Der Server ist noch nicht verbunden.'],
+        'يلزم تفعيل رخصة Aetherium صالحة قبل استخدام وظائف الأعمال.':['A valid Aetherium license is required before using business features.','İş özelliklerini kullanmadan önce geçerli bir Aetherium lisansı gerekir.','Une licence Aetherium valide est requise avant d’utiliser les fonctions métier.','Se requiere una licencia Aetherium válida antes de usar las funciones empresariales.','Vor der Nutzung der Geschäftsfunktionen ist eine gültige Aetherium-Lizenz erforderlich.'],
+        'ترخيص Aetherium وتفعيل الجهاز':['Aetherium License & Device Activation','Aetherium Lisansı ve Cihaz Etkinleştirme','Licence Aetherium et activation de l’appareil','Licencia Aetherium y activación del dispositivo','Aetherium-Lizenz und Geräteaktivierung'],
+        'رخصة مدى الحياة تصدر يدوياً بعد التحقق من الدفع الحضوري':['A lifetime license issued manually after in-person payment verification','Yüz yüze ödeme doğrulamasından sonra manuel verilen ömür boyu lisans','Licence à vie délivrée manuellement après vérification du paiement en personne','Licencia de por vida emitida manualmente tras verificar el pago presencial','Lebenslange Lizenz, manuell nach Prüfung der Zahlung vor Ort ausgestellt'],
+        'جارٍ التحقق من حالة الرخصة…':['Checking license status…','Lisans durumu kontrol ediliyor…','Vérification de la licence…','Comprobando el estado de la licencia…','Lizenzstatus wird geprüft…'],
+        'تفعيل محلي موثّق':['Verified local activation','Doğrulanmış yerel etkinleştirme','Activation locale vérifiée','Activación local verificada','Verifizierte lokale Aktivierung'],
+        'لا توجد رخصة مفعّلة':['No active license','Etkin lisans yok','Aucune licence active','No hay licencia activa','Keine aktive Lizenz'],
+        'بانتظار ملف رخصة صالح':['Waiting for a valid license file','Geçerli lisans dosyası bekleniyor','En attente d’un fichier de licence valide','Esperando un archivo de licencia válido','Warten auf eine gültige Lizenzdatei'],
+        'رقم الرخصة':['License ID','Lisans Kimliği','Identifiant de licence','ID de licencia','Lizenz-ID'],
+        'معرّف العميل':['Customer ID','Müşteri Kimliği','Identifiant client','ID de cliente','Kunden-ID'],
+        'الإصدار':['Edition','Sürüm','Édition','Edición','Edition'],
+        'النوع':['Type','Tür','Type','Tipo','Typ'],
+        'أنشئ طلب تفعيل لهذا الجهاز وأرسل ملف الطلب إلى الجهة المطوّرة. بعد التحقق من الدفع، ستحصل على ملف رخصة مرتبط بهذا الجهاز.':['Create an activation request for this device and send it to the developer. After payment is verified, you will receive a license file bound to this device.','Bu cihaz için etkinleştirme isteği oluşturup geliştiriciye gönderin. Ödeme doğrulandıktan sonra bu cihaza bağlı bir lisans dosyası alırsınız.','Créez une demande d’activation pour cet appareil et envoyez-la au développeur. Après vérification du paiement, vous recevrez un fichier de licence lié à cet appareil.','Crea una solicitud de activación para este dispositivo y envíala al desarrollador. Tras verificar el pago, recibirás un archivo de licencia vinculado a este dispositivo.','Erstellen Sie eine Aktivierungsanfrage für dieses Gerät und senden Sie sie an den Entwickler. Nach Zahlungsprüfung erhalten Sie eine an dieses Gerät gebundene Lizenzdatei.'],
+        'إنشاء طلب تفعيل':['Create Activation Request','Etkinleştirme İsteği Oluştur','Créer une demande d’activation','Crear solicitud de activación','Aktivierungsanfrage erstellen'],
+        'استيراد ملف الرخصة':['Import License File','Lisans Dosyasını İçe Aktar','Importer le fichier de licence','Importar archivo de licencia','Lizenzdatei importieren'],
+        'ملف الرخصة يُحفظ داخل بيانات التطبيق بعد التحقق من التوقيع وربطه ببصمة هذا الجهاز. يمكنك إزالة وسيط USB أو الهاتف بعد الاستيراد. الرخصة غير قابلة للنقل تلقائياً إلى جهاز آخر.':['After signature and device verification, the license file is stored in application data. You can remove the USB drive or phone after import. The license does not automatically transfer to another device.','İmza ve cihaz doğrulamasından sonra lisans dosyası uygulama verilerine kaydedilir. İçe aktardıktan sonra USB sürücüsünü veya telefonu çıkarabilirsiniz. Lisans başka bir cihaza otomatik olarak aktarılamaz.','Après vérification de la signature et de l’appareil, le fichier de licence est stocké dans les données de l’application. Vous pouvez retirer la clé USB ou le téléphone après l’importation. La licence n’est pas transférable automatiquement à un autre appareil.','Tras verificar la firma y el dispositivo, el archivo de licencia se guarda en los datos de la aplicación. Puedes retirar la memoria USB o el teléfono después de importarlo. La licencia no se transfiere automáticamente a otro dispositivo.','Nach Prüfung der Signatur und des Geräts wird die Lizenzdatei in den Anwendungsdaten gespeichert. Danach können Sie USB-Stick oder Telefon entfernen. Die Lizenz wird nicht automatisch auf ein anderes Gerät übertragen.'],
+        'الرخصة مفعّلة — مدى الحياة':['License active — Lifetime','Lisans etkin — Ömür boyu','Licence active — à vie','Licencia activa — de por vida','Lizenz aktiv — lebenslang'],
+        'تم التحقق من التوقيع وبصمة الجهاز':['Signature and device fingerprint verified','İmza ve cihaz parmak izi doğrulandı','Signature et empreinte de l’appareil vérifiées','Firma y huella del dispositivo verificadas','Signatur und Geräte-Fingerabdruck verifiziert'],
+        'هذه النسخة تحمل رخصة محلية موثّقة. اتصال خادم الأعمال حالة مستقلة، ولا يعني تفعيل الرخصة أن مزامنة البيانات أصبحت متاحة.':['This installation has a verified local license. Business-server connectivity is separate; activation does not mean data synchronization is available.','Bu kurulum doğrulanmış yerel bir lisansa sahiptir. İş sunucusu bağlantısı ayrıdır; etkinleştirme veri eşitlemesinin kullanılabilir olduğu anlamına gelmez.','Cette installation possède une licence locale vérifiée. La connexion au serveur métier est indépendante ; l’activation ne signifie pas que la synchronisation des données est disponible.','Esta instalación tiene una licencia local verificada. La conexión al servidor empresarial es independiente; la activación no significa que la sincronización de datos esté disponible.','Diese Installation verfügt über eine verifizierte lokale Lizenz. Die Verbindung zum Geschäftsserver ist unabhängig; die Aktivierung bedeutet nicht, dass die Datensynchronisierung verfügbar ist.'],
+        'تم إنشاء ملف طلب التفعيل. أرسله إلى الجهة المطوّرة لإصدار رخصتك.':['Activation request file created. Send it to the developer to issue your license.','Etkinleştirme isteği dosyası oluşturuldu. Lisansınızın düzenlenmesi için geliştiriciye gönderin.','Fichier de demande d’activation créé. Envoyez-le au développeur pour obtenir votre licence.','Archivo de solicitud de activación creado. Envíalo al desarrollador para emitir tu licencia.','Aktivierungsanforderung erstellt. Senden Sie sie an den Entwickler, um Ihre Lizenz ausstellen zu lassen.'],
+        'تم التحقق من الرخصة وتثبيتها على هذا الجهاز.':['License verified and installed on this device.','Lisans doğrulandı ve bu cihaza yüklendi.','Licence vérifiée et installée sur cet appareil.','Licencia verificada e instalada en este dispositivo.','Lizenz auf diesem Gerät überprüft und installiert.'],
+        'حجم ملف الرخصة يتجاوز الحد المسموح (64 كيلوبايت).':['License file exceeds the allowed size (64 KB).','Lisans dosyası izin verilen boyutu (64 KB) aşıyor.','Le fichier de licence dépasse la taille autorisée (64 Ko).','El archivo de licencia supera el tamaño permitido (64 KB).','Die Lizenzdatei überschreitet die zulässige Größe (64 KB).'],
+        'تعذر إنشاء طلب التفعيل.':['Could not create activation request.','Etkinleştirme isteği oluşturulamadı.','Impossible de créer la demande d’activation.','No se pudo crear la solicitud de activación.','Aktivierungsanfrage konnte nicht erstellt werden.'],
+        'تعذر تثبيت ملف الرخصة. لم يتم تفعيل البرنامج.':['Could not install the license file. The application was not activated.','Lisans dosyası yüklenemedi. Uygulama etkinleştirilmedi.','Impossible d’installer le fichier de licence. L’application n’a pas été activée.','No se pudo instalar el archivo de licencia. La aplicación no se activó.','Die Lizenzdatei konnte nicht installiert werden. Die Anwendung wurde nicht aktiviert.']
       },
       translateAttributes(element, language) {
         if (!element || element.nodeType !== Node.ELEMENT_NODE) return;
@@ -1293,7 +1477,7 @@
       },
       translateText(node, language) {
         const parent = node.parentElement;
-        if (!parent || parent.closest('script,style,noscript,textarea,input,select,[contenteditable="true"]')) return;
+        if (!parent || parent.closest('script,style,noscript,textarea,input,[contenteditable="true"]')) return;
         let original = this.originalText.get(node);
         if (original === undefined) {
           original = node.nodeValue;
@@ -1968,6 +2152,78 @@
     };
 
     /* =====================================================================
+       DEVICE-LOCAL APPLICATION PREFERENCES
+       These settings affect presentation only; they never grant permissions.
+       ===================================================================== */
+    const appPreferences = {
+      defaults: { density: 'comfortable', fontScale: 'normal', reducedMotion: false, confirmSensitive: true },
+      current: null,
+      init() {
+        let saved = null;
+        try { saved = JSON.parse(localStorage.getItem('aetherium-preferences-v1') || 'null'); } catch (error) {
+          console.warn('Could not read application preferences', error);
+        }
+        this.current = { ...this.defaults, ...(saved && typeof saved === 'object' ? saved : {}) };
+        if (!['comfortable', 'compact'].includes(this.current.density)) this.current.density = this.defaults.density;
+        if (!['small', 'normal', 'large'].includes(this.current.fontScale)) this.current.fontScale = this.defaults.fontScale;
+        this.current.reducedMotion = Boolean(this.current.reducedMotion);
+        this.current.confirmSensitive = this.current.confirmSensitive !== false;
+        this.bind();
+        this.apply();
+        document.getElementById('save-app-preferences')?.addEventListener('click', () => this.save());
+        document.getElementById('reset-app-preferences')?.addEventListener('click', () => this.reset());
+      },
+      bind() {
+        const density = document.getElementById('setting-ui-density');
+        const fontScale = document.getElementById('setting-font-scale');
+        const reducedMotion = document.getElementById('setting-reduced-motion');
+        const confirmSensitive = document.getElementById('setting-confirm-actions');
+        if (density) density.value = this.current.density;
+        if (fontScale) fontScale.value = this.current.fontScale;
+        if (reducedMotion) reducedMotion.checked = this.current.reducedMotion;
+        if (confirmSensitive) confirmSensitive.checked = this.current.confirmSensitive;
+      },
+      read() {
+        return {
+          density: document.getElementById('setting-ui-density')?.value || this.defaults.density,
+          fontScale: document.getElementById('setting-font-scale')?.value || this.defaults.fontScale,
+          reducedMotion: Boolean(document.getElementById('setting-reduced-motion')?.checked),
+          confirmSensitive: Boolean(document.getElementById('setting-confirm-actions')?.checked)
+        };
+      },
+      apply() {
+        const root = document.documentElement;
+        root.dataset.uiDensity = this.current.density;
+        root.dataset.uiFontScale = this.current.fontScale;
+        root.dataset.reduceMotion = String(this.current.reducedMotion);
+      },
+      save() {
+        const next = this.read();
+        if (!['comfortable', 'compact'].includes(next.density) || !['small', 'normal', 'large'].includes(next.fontScale)) {
+          toast('قيمة إعدادات غير صالحة', 'error');
+          return;
+        }
+        try { localStorage.setItem('aetherium-preferences-v1', JSON.stringify(next)); } catch (error) {
+          toast('تعذر حفظ التفضيلات على هذا الجهاز', 'error');
+          return;
+        }
+        this.current = next;
+        this.apply();
+        toast('تم حفظ تفضيلات التطبيق', 'success');
+      },
+      reset() {
+        this.current = { ...this.defaults };
+        try { localStorage.removeItem('aetherium-preferences-v1'); } catch (error) {
+          toast('تعذر إعادة ضبط التفضيلات', 'error');
+          return;
+        }
+        this.bind();
+        this.apply();
+        toast('تمت استعادة تفضيلات التطبيق', 'success');
+      }
+    };
+
+    /* =====================================================================
        WORKSPACE IDENTITY + TEAM ACCESS EDITOR (local prototype)
        ===================================================================== */
     const workspaceSettings = {
@@ -2126,6 +2382,10 @@
        ██ 11. HELPERS  ██
        ===================================================================== */
     function requireServerConnection() {
+      if (!licenseActivation?.status?.is_perpetual) {
+        toast('يلزم تفعيل رخصة Aetherium صالحة قبل استخدام وظائف الأعمال.', 'error');
+        return false;
+      }
       toast('الحفظ متوقف مؤقتاً: لم يتم ربط خادم آمن وتسجيل الدخول بعد. لم تُحفظ أي تغييرات.', 'error');
       return false;
     }
@@ -2245,6 +2505,144 @@
     };
 
     /* =====================================================================
+       DESKTOP WORKSPACE SHELL
+       Persistent, accessible sidebar collapse control for wide screens.
+       ===================================================================== */
+    const desktopShell = {
+      key: 'aetherium-desktop-sidebar-collapsed',
+      init() {
+        const button = document.getElementById('desktop-sidebar-toggle');
+        if (!button) return;
+        let collapsed = false;
+        try { collapsed = localStorage.getItem(this.key) === 'true'; } catch (error) {
+          console.warn('Desktop layout preference unavailable', error);
+        }
+        this.apply(collapsed, false);
+        button.addEventListener('click', () => {
+          this.apply(!document.body.classList.contains('sidebar-collapsed'), true);
+        });
+        document.addEventListener('keydown', event => {
+          if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'b' && window.matchMedia('(min-width: 1024px)').matches) {
+            event.preventDefault();
+            this.apply(!document.body.classList.contains('sidebar-collapsed'), true);
+          }
+        });
+      },
+      apply(collapsed, persist) {
+        document.body.classList.toggle('sidebar-collapsed', collapsed);
+        const button = document.getElementById('desktop-sidebar-toggle');
+        if (!button) return;
+        const label = collapsed ? 'توسيع القائمة الجانبية' : 'طي القائمة الجانبية';
+        button.setAttribute('aria-expanded', String(!collapsed));
+        button.setAttribute('aria-label', label);
+        button.title = label;
+        button.innerHTML = '<i data-lucide="' + (collapsed ? 'panel-left-open' : 'panel-left-close') + '"></i>';
+        if (persist) {
+          try { localStorage.setItem(this.key, String(collapsed)); } catch (error) {
+            console.warn('Could not save desktop layout preference', error);
+          }
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+    };
+
+    /* =====================================================================
+       OFFLINE LICENSE ACTIVATION — Tauri native bridge only
+       The UI never treats a browser preview as an activated installation.
+       ===================================================================== */
+    const licenseActivation = {
+      status: null,
+      invoke() {
+        const invoke = window.__TAURI__?.core?.invoke;
+        if (typeof invoke !== 'function') throw new Error('تفعيل الرخصة متاح من تطبيق سطح المكتب الرسمي فقط.');
+        return invoke;
+      },
+      setFeedback(message, isError = false) {
+        const node = document.getElementById('license-feedback');
+        if (!node) return;
+        node.textContent = message;
+        node.dataset.state = isError ? 'error' : 'success';
+      },
+      render(license) {
+        this.status = license || null;
+        const title = document.getElementById('license-status-title');
+        const dot = document.getElementById('license-status-dot');
+        const meta = document.getElementById('license-status-meta');
+        const details = document.getElementById('license-details');
+        const help = document.getElementById('license-help');
+        const active = Boolean(license && license.is_perpetual);
+        if (title) title.textContent = active ? 'الرخصة مفعّلة — مدى الحياة' : 'لا توجد رخصة مفعّلة';
+        if (dot) dot.dataset.active = String(active);
+        if (meta) meta.textContent = active ? 'تم التحقق من التوقيع وبصمة الجهاز' : 'بانتظار ملف رخصة صالح';
+        if (details) details.hidden = !active;
+        if (help) help.textContent = active
+          ? 'هذه النسخة تحمل رخصة محلية موثّقة. اتصال خادم الأعمال حالة مستقلة، ولا يعني تفعيل الرخصة أن مزامنة البيانات أصبحت متاحة.'
+          : 'أنشئ طلب تفعيل لهذا الجهاز وأرسل ملف الطلب إلى الجهة المطوّرة. بعد التحقق من الدفع، ستحصل على ملف رخصة مرتبط بهذا الجهاز.';
+        if (active) {
+          document.getElementById('license-id-value').textContent = license.license_id || '—';
+          document.getElementById('license-customer-value').textContent = license.customer_id || '—';
+          document.getElementById('license-edition-value').textContent = license.edition || '—';
+          document.getElementById('license-type-value').textContent = license.license_type || 'lifetime';
+        }
+      },
+      async refresh() {
+        try {
+          const license = await this.invoke()('get_license_status');
+          this.render(license);
+        } catch (error) {
+          this.render(null);
+          this.setFeedback(error?.toString() || 'تعذر التحقق من الرخصة. تأكد من استخدام نسخة سطح المكتب المهيأة بمفتاح التحقق.', true);
+        }
+      },
+      async createRequest() {
+        const button = document.getElementById('create-activation-request');
+        if (button) button.disabled = true;
+        try {
+          const request = await this.invoke()('create_activation_request');
+          const blob = new Blob([JSON.stringify(request, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const anchor = document.createElement('a');
+          anchor.href = url;
+          anchor.download = 'aetherium-activation-request.json';
+          document.body.appendChild(anchor);
+          anchor.click();
+          anchor.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          this.setFeedback('تم إنشاء ملف طلب التفعيل. أرسله إلى الجهة المطوّرة لإصدار رخصتك.', false);
+        } catch (error) {
+          this.setFeedback(error?.toString() || 'تعذر إنشاء طلب التفعيل.', true);
+        } finally {
+          if (button) button.disabled = false;
+        }
+      },
+      async importCertificate(file) {
+        if (!file) return;
+        if (file.size > 65536) {
+          this.setFeedback('حجم ملف الرخصة يتجاوز الحد المسموح (64 كيلوبايت).', true);
+          return;
+        }
+        try {
+          const certificate = await file.text();
+          const verified = await this.invoke()('install_license_certificate', { certificateJson: certificate });
+          this.render(verified);
+          this.setFeedback('تم التحقق من الرخصة وتثبيتها على هذا الجهاز.', false);
+        } catch (error) {
+          this.setFeedback(error?.toString() || 'تعذر تثبيت ملف الرخصة. لم يتم تفعيل البرنامج.', true);
+          await this.refresh();
+        }
+      },
+      init() {
+        document.getElementById('create-activation-request')?.addEventListener('click', () => this.createRequest());
+        document.getElementById('license-certificate-file')?.addEventListener('change', event => {
+          const file = event.target.files?.[0];
+          this.importCertificate(file);
+          event.target.value = '';
+        });
+        this.refresh();
+      }
+    };
+
+    /* =====================================================================
        ██ 12. INIT  ██
        ===================================================================== */
     document.addEventListener('DOMContentLoaded', () => {
@@ -2253,8 +2651,11 @@
       if (window.lucide) lucide.createIcons();
 
       themeSwitch.init();
+      desktopShell.init();
+      appPreferences.init();
       languageSettings.init();
       workspaceSettings.init();
+      licenseActivation.init();
       globalSearch.init();
       modal.init();
       customers.init();

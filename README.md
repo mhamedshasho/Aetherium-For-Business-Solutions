@@ -1,48 +1,81 @@
 # Aetherium for Business Solutions
 
-Aetherium is a lightweight business-management application in active development.
+Aetherium is a desktop-first business management application in active development.
 
 ## Product identity
+
 - **Product:** Aetherium for Business Solutions
 - **Developer:** Redro Studio Team
 - **Developer lead:** Mhamed Shasho
 
 ## Current foundation
-- Arabic-first interface with Arabic, English, Turkish, French, Spanish and German language options.
-- External `styles.css` stylesheet separated from `index.html` for maintainable visual styling.
-- Six-language interface translations with automatic RTL for Arabic and LTR for English, Turkish, French, Spanish and German, including dynamically inserted text and accessibility attributes.
-- Responsive dashboard views for customers, invoicing, sales, finance, operations, reports and alerts.
-- Native Rust invoice calculation engine using integer minor units, checked arithmetic, bounded inputs and unit tests.
-- Theme selection and workspace identity controls.
-- Supabase database schema with organization membership, row-level security policies and visitor-first invitation acceptance.
-- Supabase Edge Function source for creating worker invitations, restricted CORS origins and server-side invitation rate limiting.
-- Database guards against membership-role escalation, workspace-owner reassignment, and creator/tenant identity tampering.
-- Invoice-to-customer foreign keys enforce same-organization relationships.
-- Trigger functions use invoker privileges where possible; privileged functions use restricted execution grants and locked search paths.
-- The disconnected preview UI removes fabricated staff identities and timestamps and keeps server-dependent data transfer disabled.
+
+- Arabic-first interface with Arabic, English, Turkish, French, Spanish, and German.
+- Responsive dashboard for customers, invoicing, sales, finance, operations, reports, and settings.
+- External stylesheet and a consistent responsive design system.
+- Native Rust invoice calculation engine using integer minor units, checked arithmetic, bounded inputs, and unit tests.
+- Device-bound offline Lifetime license certificate verification using Ed25519.
+- Separate owner-side Rust license issuer; private signing keys are not embedded in the customer application.
+- Local/offline Platform Owner Console utility for activation-request review and preparation of certificate issuance.
+- Preview mode fails closed: business operations remain blocked until a valid license and a supported live Business Server are connected.
+
+## Two independent server planes
+
+Aetherium is designed around two separate services:
+
+1. **Aetherium Licensing Service** — operated by Redro Studio. It will manage customer registrations, owner approvals, licenses, device records, and licensing audit events.
+2. **Business Server** — selected by each business owner. It will store workspace data and enforce employee permissions through the provider-independent Aetherium Server API v1.
+
+A business may choose a supported provider or self-hosted server. Changing a Business Server must not invalidate the Aetherium product license. A raw database connection without an authenticated API and server-side authorization is not a supported Business Server.
+
+## Offline Lifetime licensing
+
+The current activation foundation supports a signed, device-bound Lifetime certificate. The owner generates the signing key separately and keeps the private key in an encrypted offline location. The customer application contains only the public verification key.
+
+A fully offline installation cannot receive remote revocation or suspension updates until it checks in with a trusted Licensing Service or receives a newer signed status package. Device fingerprinting is practical device binding, not hardware-backed anti-tamper protection.
+
+## Local Platform Owner Console
+
+The first owner utility is deliberately local/offline and does not pretend to be a hosted admin dashboard:
+
+- Open [tools/owner-console/index.html](tools/owner-console/index.html) in a desktop browser.
+- Follow [its README](tools/owner-console/README.md) for activation request review and issuer workflow.
+- Approval/audit records in this utility are session-local and must be exported if a local record is needed.
+- It does not receive remote customer registrations, authenticate platform owners, or manage a central database.
+
+The hosted Platform Owner Dashboard and Licensing Service remain future implementation milestones. Their architecture is described in [PLATFORM_OWNER_CONSOLE_AND_LICENSING_API.md](docs/PLATFORM_OWNER_CONSOLE_AND_LICENSING_API.md).
 
 ## Windows portable direction
-The desktop target is a **portable Windows executable** built with Tauri 2. It is intended to run without a traditional application installation. The executable uses the Microsoft WebView2 runtime provided by Windows; the runtime is a platform dependency and is not embedded in the small application executable. The GitHub Actions workflow builds a Windows x64 executable artifact.
 
-The portable executable is a delivery format, not an offline mode. Aetherium is designed to require a live connection to its configured Supabase server for business operations.
+The desktop target is a portable Windows x64 executable built with Tauri 2. It is intended to run without a traditional application installer. Microsoft WebView2 Runtime is required on Windows and is not embedded in the small application executable.
 
-## Data and access principles
-- A workspace must have a verified server connection and authenticated membership before business views are unlocked.
-- Workers begin with the `visitor` role and no business-data permissions until an owner/admin assigns explicit permissions.
-- The database must enforce access using Supabase Row Level Security; hiding controls in the UI is not authorization.
-- Users may modify or delete only records allowed by their server-enforced role and record ownership rules.
-- If the server becomes unreachable, business actions must be blocked and a visible connection warning shown. No offline write queue or local business-data fallback is allowed.
-- Supabase secret/service-role keys must never be shipped in the executable or exposed to the browser. A browser client may use only a publishable key with correctly configured RLS.
+The latest Windows portable build is produced by [build-portable-windows.yml](.github/workflows/build-portable-windows.yml). Build artifacts are available from GitHub Actions and expire according to the workflow retention policy.
 
-## Build
-The Windows portable build workflow is in `.github/workflows/build-portable-windows.yml`. It compiles the Tauri shell and uploads the resulting executable as a workflow artifact.
+## Security and data principles
+
+- Workers do not need an individual paid Aetherium customer account or Gmail account; they are invited into a business workspace and require secure workspace credentials.
+- Client-side permission hiding is UX only. Every business operation must be authorized server-side by the selected Business Server.
+- Business data must not be presented as live or persisted locally when no server is connected.
+- No fake registrations, customers, activity, server health, or dashboard metrics.
+- Platform Owner access must be provisioned separately, protected by MFA, and never granted through public signup or a client-side role selector.
+- The licensing private key must never be shipped in the customer executable, repository, CI, or Business Server.
+- No payment provider or hosted infrastructure is configured by this repository's current implementation.
+
+## Build and verification
+
+- Windows portable build: `.github/workflows/build-portable-windows.yml`
+- Security and native Rust tests: `.github/workflows/verify-security.yml`
+- Owner license issuer: `tools/license-issuer/`
+- Local owner console: `tools/owner-console/`
 
 ## Launch readiness
 
-See [LAUNCH_READINESS.md](LAUNCH_READINESS.md) for the privacy, security, accessibility, legal, and production release checklist. The application remains preview-only until the listed backend and launch gates are verified.
+See [LAUNCH_READINESS.md](LAUNCH_READINESS.md) and the licensing architecture document for remaining privacy, security, accessibility, legal, backend, and production release gates.
 
-## Important implementation status
-This repository is **not yet production-ready**. The Supabase schema and invitation endpoint are foundations; no dedicated Aetherium Supabase project is currently connected, and the schema has not been applied to a live database. The existing HTML screens still require the full connection wizard, authentication, server health checks, server-backed CRUD migration, permission-aware UI, and end-to-end RLS testing. A release-time security smoke test checks JavaScript syntax, fail-closed UI state, key SQL/Edge Function invariants, and tenant-safe invoice relationships. The portable Windows build is a packaging target and does not imply those backend features are complete. Do not enter real customer or financial information until those stages are implemented and tested.
+## Current implementation status
+
+**This project is not production-ready.** The desktop preview, local activation workflow, and Rust license verification/issuer foundations exist. There is no deployed Aetherium Licensing Service, no authenticated hosted Platform Owner Dashboard, and no provider-independent Business Server API adapter connected to the desktop client. No live customer workspace or production database has been provisioned. Real business data must not be entered until the backend, authorization, integration tests, backups, and end-to-end Windows activation workflow are implemented and verified.
 
 ## License
-No license has been specified yet. All rights remain with the project owner unless a license is added.
+
+No open-source license has been specified. All rights remain with the project owner unless a license is added.

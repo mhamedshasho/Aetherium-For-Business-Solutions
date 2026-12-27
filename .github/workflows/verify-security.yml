@@ -3,12 +3,15 @@ name: Verify Aetherium Security Invariants
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, "feature/offline-owner-activation-settings"]
     paths:
       - "index.html"
+      - "styles.css"
       - "supabase/**"
       - "scripts/**"
-      - "desktop/src-tauri/tauri.conf.json"
+      - "tools/license-issuer/**"
+      - "tools/owner-console/**"
+      - "desktop/src-tauri/**"
       - ".github/workflows/verify-security.yml"
 
 concurrency:
@@ -25,6 +28,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Install Tauri Linux prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential curl wget file libssl-dev \
+            libgtk-3-dev libwebkit2gtk-4.1-dev \
+            libayatana-appindicator3-dev librsvg2-dev
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -32,3 +43,39 @@ jobs:
 
       - name: Verify security invariants
         run: node scripts/verify-security.mjs
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Prepare Tauri frontend assets
+        run: |
+          mkdir -p desktop/dist
+          cp index.html desktop/dist/index.html
+          cp styles.css desktop/dist/styles.css
+
+      - name: Generate Linux test application icon
+        run: |
+          python3 - <<'PY'
+          import struct
+          import zlib
+          from pathlib import Path
+
+          width = height = 256
+          pixel = bytes((12, 14, 18, 255))
+          raw = b"".join(bytes([0]) + pixel * width for _ in range(height))
+          def chunk(kind, data):
+              return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xffffffff)
+          png = bytes([137, 80, 78, 71, 13, 10, 26, 10])
+          png += chunk(b"IHDR", struct.pack(">2I5B", width, height, 8, 6, 0, 0, 0))
+          png += chunk(b"IDAT", zlib.compress(raw, 9))
+          png += chunk(b"IEND", b"")
+          icon = Path("desktop/src-tauri/icons/icon.png")
+          icon.parent.mkdir(parents=True, exist_ok=True)
+          icon.write_bytes(png)
+          PY
+
+      - name: Test native Rust engines
+        run: cargo test --manifest-path desktop/src-tauri/Cargo.toml
+
+      - name: Test owner license issuer
+        run: cargo test --manifest-path tools/license-issuer/Cargo.toml

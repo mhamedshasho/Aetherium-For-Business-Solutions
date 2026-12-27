@@ -3,7 +3,7 @@ name: Build Windows Portable EXE
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, "feature/offline-owner-activation-settings"]
     paths:
       - "index.html"
       - "styles.css"

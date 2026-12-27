@@ -12,8 +12,32 @@ const buildWorkflow = read("../.github/workflows/build-portable-windows.yml");
 const config = read("../desktop/src-tauri/tauri.conf.json");
 const rustMain = read("../desktop/src-tauri/src/main.rs");
 const rustEngine = read("../desktop/src-tauri/src/invoice_engine.rs");
+const rustLicense = read("../desktop/src-tauri/src/license_engine.rs");
 
 const required = (condition, message) => assert.ok(condition, message);
+
+const ownerConsole = read("../tools/owner-console/index.html");
+const ownerConsoleReadme = read("../tools/owner-console/README.md");
+const issuerSource = read("../tools/license-issuer/src/main.rs");
+const issuerCargo = read("../tools/license-issuer/Cargo.toml");
+required(ownerConsole.includes('id="requestFile"') && ownerConsole.includes('id="paymentVerified"'), "Local owner console must import activation requests and require a manual payment attestation.");
+required(ownerConsole.includes("data.product_id!==PRODUCT") && ownerConsole.includes("hex64(data.device_fingerprint)"), "Local owner console must validate product and device fingerprint structure.");
+required(ownerConsole.includes('id="keyPath"') && ownerConsole.includes('quotePS(keyPath)') && !ownerConsole.includes("secure-owner-usb"), "Local owner console must require an explicit private-key path and must not hardcode an owner secret path.");
+required(ownerConsole.includes("LOCAL / OFFLINE MODE") && ownerConsole.includes("لا يوجد اتصال بخادم الترخيص"), "Local owner console must clearly disclose its offline-only status.");
+required(ownerConsole.includes("scope:\"local-session-only\"") && ownerConsole.includes("لا يعتبر سجلاً مركزياً"), "Local audit entries must be explicitly scoped to the browser session.");
+required(ownerConsole.includes("cargo run --release --manifest-path tools/license-issuer/Cargo.toml -- issue") && ownerConsole.includes("downloadRequest"), "Local owner console must prepare an issuer command and normalized activation request without signing in the browser.");
+required(ownerConsoleReadme.includes("not the hosted Platform Owner Dashboard") && ownerConsoleReadme.includes("Never paste the private key itself"), "Owner console documentation must disclose scope and protect the private signing key.");
+const ownerScripts = [...ownerConsole.matchAll(/<script>([\\s\\S]*?)<\\/script>/gi)].map(match => match[1]);
+required(ownerScripts.length === 1, "Local owner console must have one self-contained application script.");
+for (const [index, source] of ownerScripts.entries()) {
+  try { new Function(source); } catch (error) {
+    throw new Error(`Local owner console JavaScript block ${index + 1} has a syntax error: ${error.message}`);
+  }
+}
+required(issuerCargo.includes('features = ["zeroize"]'), "Ed25519 signing keys must enable zeroize support.");
+required(issuerSource.includes("drop(signing_key)") && issuerSource.includes("write_new_certificate") && issuerSource.includes("create_new(true)"), "Issuer must drop signing keys and prevent overwriting public keys or issued certificates.");
+required(issuerSource.includes("certificate_output_never_overwrites_an_existing_file") && issuerSource.includes("public_key_output_never_overwrites_an_existing_file"), "Issuer output overwrite regression tests are required.");
+
 
 required(html.includes('<link rel="stylesheet" href="./styles.css" />') && !/<style\b/i.test(html), "Application styles must be maintained in the external stylesheet.");
 required(buildWorkflow.includes("Copy-Item styles.css desktop/dist/styles.css -Force") && buildWorkflow.includes('"styles.css"'), "The portable Windows build must bundle the external stylesheet.");
@@ -27,6 +51,22 @@ required(html.includes("'اسم Aetherium ثابت؛ يمكنك تخصيص مس�
 required(html.includes("const invoicePrefix = 'تم حفظ الفاتورة في حساب '") && html.includes("invoiceSaved[localeIndex].replace('{name}', customerName)"), "Invoice success messages must localize while preserving customer-entered names.");
 required(html.includes("'الحفظ متوقف مؤقتاً: لم يتم ربط خادم آمن وتسجيل الدخول بعد. لم تُحفظ أي تغييرات.'") && html.includes("'الطلبات متتابعة لتخفيف الضغط على الخادم…'"), "Server safety and request-queue messages must be localized.");
 required(html.includes("'جاري التحديث':['Refreshing…'") && html.includes("'حجم الصورة يجب ألا يتجاوز 1 ميغابايت'"), "Loading and image validation messages must be localized.");
+
+required(html.includes('id="license-panel"') && html.includes('id="create-activation-request"') && html.includes('id="license-certificate-file"'), "Settings must expose the offline license activation panel.");
+required(html.includes("licenseActivation.init();") && html.includes("get_license_status") && html.includes("create_activation_request") && html.includes("install_license_certificate"), "The license UI must call the native activation and status commands.");
+required(html.includes("if (!licenseActivation?.status?.is_perpetual)") && html.includes("يلزم تفعيل رخصة Aetherium صالحة"), "Business actions must fail closed until a valid lifetime license is verified.");
+required(html.includes("file.size > 65536") && html.includes("this.render(verified)"), "License import must enforce the certificate size limit and render only native verification results.");
+required(rustMain.includes("create_activation_request") && rustMain.includes("install_license_certificate") && rustMain.includes("get_license_status"), "Native license activation commands must be registered.");
+required(rustLicense.includes("VerifyingKey") && rustLicense.includes("verify(&canonical_payload, &signature)") && rustLicense.includes("payload.device_fingerprint != expected_device_fingerprint"), "Native license verification must check Ed25519 signature and device binding.");
+required(rustLicense.includes("replaces_an_existing_stored_certificate"), "License storage replacement regression test is required.");
+
+required(html.includes("appPreferences.init();") && html.includes("aetherium-preferences-v1"), "Device-local application preferences must initialize and persist.");
+required(html.includes('id="setting-ui-density"') && html.includes('id="setting-font-scale"'), "Settings must expose density and font-scale controls.");
+required(html.includes('id="setting-reduced-motion"') && html.includes('id="setting-confirm-actions"'), "Settings must expose reduced-motion and sensitive-action confirmation preferences.");
+required(html.includes("These settings affect presentation only") || html.includes("These settings affect presentation only"), "Preferences must not be treated as authorization.");
+required(styles.includes('html[data-ui-density="compact"]') && styles.includes('html[data-ui-font-scale="large"]'), "Settings CSS must implement density and font-size preferences.");
+required(styles.includes('html[data-reduce-motion="true"]'), "The custom reduced-motion preference must disable UI animation.");
+required(html.includes("'تفضيلات الاستخدام':['Usage Preferences'") && html.includes("'تقليل الحركة':['Reduce Motion'"), "New settings labels must be localized.");
 
 required(html.includes("showBackendUnavailableBanner();"), "The app must show the backend-unavailable warning.");
 required(html.includes('class="skip-link" href="#main-content"') && html.includes('id="main-content" tabindex="-1"'), "Keyboard users must have a skip link to the main content.");
@@ -119,6 +159,12 @@ required(rustMain.includes("calculate_invoice_totals") && rustMain.includes("gen
 required(rustEngine.includes("checked_mul") && rustEngine.includes("checked_add"), "Rust invoice calculations must use checked arithmetic.");
 required(rustEngine.includes("MAX_ITEMS") && rustEngine.includes("discount_bps > 10_000"), "Rust invoice engine must enforce input limits.");
 required(rustEngine.includes("#[cfg(test)]") && rustEngine.includes("calculates_subtotal_discount_tax_and_total_in_minor_units"), "Rust invoice engine unit tests are required.");
+
+required(html.includes('id="desktop-sidebar-toggle"') && html.includes("desktopShell.init();"), "Desktop sidebar collapse control must initialize.");
+required(html.includes("desktop-command-center") && html.includes('data-jump="invoice"') && html.includes('data-jump="customers"'), "Overview must expose real quick navigation actions.");
+required(html.includes("بيانات مباشرة") && html.includes("غير متاحة"), "Desktop command center must disclose unavailable live data instead of inventing metrics.");
+required(styles.includes("body.sidebar-collapsed .app-shell") && styles.includes(".desktop-command-center"), "Desktop workspace layout styles must be present.");
+required(html.includes("'مركز إدارة العمل':['Workspace Command Center'") && html.includes("'حالة مساحة العمل':['Workspace Status'"), "Desktop command center labels must be localized.");
 
 console.log("Aetherium security smoke checks: PASS");
 console.log("Verified: fail-closed UI, creator-bound inserts, immutable record identity, protected roles/ownership, strict invitation CORS, desktop CSP.");

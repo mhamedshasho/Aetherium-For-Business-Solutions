@@ -1,6 +1,9 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod invoice_engine;
+mod license_engine;
+
+use tauri::Manager;
 
 #[tauri::command]
 fn calculate_invoice_totals(
@@ -11,9 +14,62 @@ fn calculate_invoice_totals(
     invoice_engine::calculate_invoice_totals(&items, discount_bps, tax_bps)
 }
 
+#[tauri::command]
+fn create_activation_request() -> Result<license_engine::ActivationRequest, String> {
+    license_engine::create_activation_request()
+}
+
+#[tauri::command]
+fn verify_license_certificate(certificate_json: String) -> Result<license_engine::VerifiedLicense, String> {
+    let device_fingerprint = license_engine::current_device_fingerprint()?;
+    let public_key_hex = option_env!("AETHERIUM_LICENSE_PUBLIC_KEY_HEX")
+        .ok_or_else(|| "License verification is not configured for this build".to_string())?;
+    license_engine::verify_certificate(&certificate_json, public_key_hex, &device_fingerprint)
+}
+
+#[tauri::command]
+fn install_license_certificate(
+    app: tauri::AppHandle,
+    certificate_json: String,
+) -> Result<license_engine::VerifiedLicense, String> {
+    let device_fingerprint = license_engine::current_device_fingerprint()?;
+    let public_key_hex = option_env!("AETHERIUM_LICENSE_PUBLIC_KEY_HEX")
+        .ok_or_else(|| "License verification is not configured for this build".to_string())?;
+    let verified = license_engine::verify_certificate(
+        &certificate_json,
+        public_key_hex,
+        &device_fingerprint,
+    )?;
+    let app_data_dir = app.path().app_data_dir()
+        .map_err(|_| "Unable to access application data directory".to_string())?;
+    license_engine::store_certificate(&app_data_dir, &certificate_json)?;
+    Ok(verified)
+}
+
+#[tauri::command]
+fn get_license_status(app: tauri::AppHandle) -> Result<Option<license_engine::VerifiedLicense>, String> {
+    let app_data_dir = app.path().app_data_dir()
+        .map_err(|_| "Unable to access application data directory".to_string())?;
+    let certificate_json = match license_engine::read_stored_certificate(&app_data_dir)? {
+        Some(value) => value,
+        None => return Ok(None),
+    };
+    let device_fingerprint = license_engine::current_device_fingerprint()?;
+    let public_key_hex = option_env!("AETHERIUM_LICENSE_PUBLIC_KEY_HEX")
+        .ok_or_else(|| "License verification is not configured for this build".to_string())?;
+    license_engine::verify_certificate(&certificate_json, public_key_hex, &device_fingerprint)
+        .map(Some)
+}
+
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![calculate_invoice_totals])
+        .invoke_handler(tauri::generate_handler![
+            calculate_invoice_totals,
+            create_activation_request,
+            verify_license_certificate,
+            install_license_certificate,
+            get_license_status
+        ])
         .run(tauri::generate_context!())
         .expect("failed to launch Aetherium");
 }
