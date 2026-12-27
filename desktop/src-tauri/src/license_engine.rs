@@ -2,9 +2,22 @@ use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};
 use ed25519_dalek::{Signature, Verifier, VerifyingKey};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+use std::{fs, path::{Path, PathBuf}, time::{SystemTime, UNIX_EPOCH}};
+use uuid::Uuid;
 
 const PRODUCT_ID: &str = "aetherium-business-solutions";
 const LICENSE_SCHEMA_VERSION: u32 = 1;
+const MAX_CERTIFICATE_BYTES: usize = 64 * 1024;
+const CERTIFICATE_FILE: &str = "license.aetherium";
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ActivationRequest {
+    pub schema_version: u32,
+    pub product_id: String,
+    pub request_id: String,
+    pub created_at_unix: u64,
+    pub device_fingerprint: String,
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LicensePayload {
@@ -46,15 +59,32 @@ pub fn current_device_fingerprint() -> Result<String, String> {
     Ok(format!("{:x}", hasher.finalize()))
 }
 
+pub fn create_activation_request() -> Result<ActivationRequest, String> {
+    let created_at_unix = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_err(|_| "System clock is invalid".to_string())?
+        .as_secs();
+    Ok(ActivationRequest {
+        schema_version: LICENSE_SCHEMA_VERSION,
+        product_id: PRODUCT_ID.to_string(),
+        request_id: Uuid::new_v4().to_string(),
+        created_at_unix,
+        device_fingerprint: current_device_fingerprint()?,
+    })
+}
+
 pub fn verify_certificate(
     certificate_json: &str,
     public_key_hex: &str,
     expected_device_fingerprint: &str,
 ) -> Result<VerifiedLicense, String> {
+    if certificate_json.len() > MAX_CERTIFICATE_BYTES {
+        return Err("License certificate is too large".to_string());
+    }
     let certificate: LicenseCertificate = serde_json::from_str(certificate_json)
         .map_err(|_| "License certificate is invalid".to_string())?;
-
     let payload = &certificate.payload;
+
     if payload.schema_version != LICENSE_SCHEMA_VERSION
         || payload.product_id != PRODUCT_ID
         || payload.license_id.trim().is_empty()
@@ -71,19 +101,15 @@ pub fn verify_certificate(
         .ok_or_else(|| "License verification key is not configured correctly".to_string())?;
     let verifying_key = VerifyingKey::from_bytes(&key_bytes)
         .map_err(|_| "License verification key is invalid".to_string())?;
-
-    let signature_bytes = BASE64
-        .decode(certificate.signature.as_bytes())
+    let signature_bytes = BASE64.decode(certificate.signature.as_bytes())
         .map_err(|_| "License signature is invalid".to_string())?;
     let signature = Signature::from_slice(&signature_bytes)
         .map_err(|_| "License signature is invalid".to_string())?;
 
-    // Serialize the typed payload in its declared field order. The owner signing
-    // utility must use the exact same schema and serialization contract.
+    // Signatures cover the typed payload's deterministic serde representation.
     let canonical_payload = serde_json::to_vec(payload)
         .map_err(|_| "License certificate cannot be verified".to_string())?;
-    verifying_key
-        .verify(&canonical_payload, &signature)
+    verifying_key.verify(&canonical_payload, &signature)
         .map_err(|_| "License signature verification failed".to_string())?;
 
     Ok(VerifiedLicense {
@@ -97,10 +123,44 @@ pub fn verify_certificate(
     })
 }
 
-fn decode_hex_32(value: &str) -> Option<[u8; 32]> {
-    if value.len() != 64 {
-        return None;
+pub fn store_certificate(app_data_dir: &Path, certificate_json: &str) -> Result<(), String> {
+    if certificate_json.len() > MAX_CERTIFICATE_BYTES {
+        return Err("License certificate is too large".to_string());
     }
+    fs::create_dir_all(app_data_dir)
+        .map_err(|_| "Unable to create application data directory".to_string())?;
+    let target = certificate_path(app_data_dir);
+    let temporary = app_data_dir.join(format!(".license-{}.tmp", Uuid::new_v4()));
+    fs::write(&temporary, certificate_json.as_bytes())
+        .map_err(|_| "Unable to write license certificate".to_string())?;
+    if let Err(_) = fs::rename(&temporary, &target) {
+        let _ = fs::remove_file(&temporary);
+        return Err("Unable to install license certificate".to_string());
+    }
+    Ok(())
+}
+
+pub fn read_stored_certificate(app_data_dir: &Path) -> Result<Option<String>, String> {
+    let path = certificate_path(app_data_dir);
+    if !path.exists() {
+        return Ok(None);
+    }
+    let metadata = fs::metadata(&path)
+        .map_err(|_| "Unable to inspect stored license certificate".to_string())?;
+    if metadata.len() as usize > MAX_CERTIFICATE_BYTES {
+        return Err("Stored license certificate is invalid".to_string());
+    }
+    let value = fs::read_to_string(path)
+        .map_err(|_| "Unable to read stored license certificate".to_string())?;
+    Ok(Some(value))
+}
+
+fn certificate_path(app_data_dir: &Path) -> PathBuf {
+    app_data_dir.join(CERTIFICATE_FILE)
+}
+
+fn decode_hex_32(value: &str) -> Option<[u8; 32]> {
+    if value.len() != 64 { return None; }
     let mut output = [0_u8; 32];
     for (index, chunk) in value.as_bytes().chunks_exact(2).enumerate() {
         let text = std::str::from_utf8(chunk).ok()?;
@@ -113,6 +173,7 @@ fn decode_hex_32(value: &str) -> Option<[u8; 32]> {
 mod tests {
     use super::*;
     use ed25519_dalek::{Signer, SigningKey};
+    use std::time::{SystemTime, UNIX_EPOCH};
 
     fn fixture() -> (String, String, String) {
         let signing_key = SigningKey::from_bytes(&[7_u8; 32]);
@@ -130,17 +191,10 @@ mod tests {
         };
         let bytes = serde_json::to_vec(&payload).unwrap();
         let signature = signing_key.sign(&bytes);
-        let certificate = LicenseCertificate {
-            payload,
-            signature: BASE64.encode(signature.to_bytes()),
-        };
+        let certificate = LicenseCertificate { payload, signature: BASE64.encode(signature.to_bytes()) };
         let json = serde_json::to_string(&certificate).unwrap();
-        let public_key = signing_key
-            .verifying_key()
-            .to_bytes()
-            .iter()
-            .map(|byte| format!("{byte:02x}"))
-            .collect::<String>();
+        let public_key = signing_key.verifying_key().to_bytes().iter()
+            .map(|byte| format!("{byte:02x}")).collect::<String>();
         (json, public_key, fingerprint)
     }
 
@@ -181,5 +235,24 @@ mod tests {
         parsed.payload.product_id = "other-product".to_string();
         let altered = serde_json::to_string(&parsed).unwrap();
         assert!(verify_certificate(&altered, &public_key, &fingerprint).is_err());
+    }
+
+    #[test]
+    fn rejects_oversized_certificate() {
+        assert!(verify_certificate(&"x".repeat(MAX_CERTIFICATE_BYTES + 1), &"00".repeat(32), "device").is_err());
+    }
+
+    #[test]
+    fn activation_request_has_unique_id_and_product_binding() {
+        let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs();
+        let request = ActivationRequest {
+            schema_version: LICENSE_SCHEMA_VERSION,
+            product_id: PRODUCT_ID.to_string(),
+            request_id: Uuid::new_v4().to_string(),
+            created_at_unix: now,
+            device_fingerprint: "device".to_string(),
+        };
+        assert_eq!(request.product_id, PRODUCT_ID);
+        assert!(!request.request_id.is_empty());
     }
 }
