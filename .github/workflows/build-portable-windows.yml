@@ -62,6 +62,9 @@ jobs:
           $graphics.Dispose()
           $bitmap.Dispose()
 
+      - name: Test Rust processing engine
+        run: cargo test --manifest-path desktop/src-tauri/Cargo.toml --target x86_64-pc-windows-msvc
+
       - name: Build portable executable
         run: cargo build --release --target x86_64-pc-windows-msvc --manifest-path desktop/src-tauri/Cargo.toml
 
