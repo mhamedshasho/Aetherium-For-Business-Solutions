@@ -1918,7 +1918,7 @@
         'اسم المنتج':['Product Name','Ürün Adı','Nom du produit','Nombre del producto','Produktname'],
         'التطوير':['Developed by','Geliştiren','Développé par','Desarrollado por','Entwicklung'],
         'الفريق':['Team','Ekip','Équipe','Equipo','Team'],
-        'وضع المعاينة · الخادم غير متصل':['Live · Updated 2 minutes ago','Canlı · 2 dakika önce güncellendi','En direct · Mis à jour il y a 2 minutes','En directo · Actualizado hace 2 minutos','Live · Vor 2 Minuten aktualisiert'],
+        'وضع المعاينة · الخادم غير متصل':['Preview mode · Server disconnected','Önizleme modu · Sunucu bağlı değil','Mode aperçu · Serveur déconnecté','Modo de vista previa · Servidor desconectado','Vorschaumodus · Server nicht verbunden'],
         'عنوان':['Title','Başlık','Titre','Título','Titel'],
         'وصف':['Description','Açıklama','Description','Descripción','Beschreibung'],
         'إغلاق':['Close','Kapat','Fermer','Cerrar','Schließen'],
@@ -2554,11 +2554,7 @@
        ===================================================================== */
     const dataIO = {
       init() {
-        document.getElementById('export-btn').addEventListener('click', () => this.export());
-        document.getElementById('import-btn').addEventListener('click', () => {
-          document.getElementById('import-file').click();
-        });
-        document.getElementById('import-file').addEventListener('change', (e) => this.handleFile(e.target.files[0]));
+        // Data transfer controls stay unavailable until authenticated server storage is implemented.
       },
 
       export() {
