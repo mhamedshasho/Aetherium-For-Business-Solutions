@@ -167,7 +167,7 @@
     addAudit("approved","Manual payment and customer review attested by local operator.");
     const entitlements=$("entitlements").value.split(",").map(v=>v.trim()).filter(Boolean).join(",");
     const requestPath="request.json", outputPath=license+".license";
-    const command="$env:AETHERIUM_LICENSE_PRIVATE_KEY_FILE = "+quotePS(keyPath)+"\\n"+
+    const command="$env:AETHERIUM_LICENSE_PRIVATE_KEY_FILE = "+quotePS(keyPath)+"\n"+
       "cargo run --release --manifest-path tools/license-issuer/Cargo.toml -- issue "+quotePS(requestPath)+" "+quotePS(outputPath)+" "+quotePS(license)+" "+quotePS(customer)+" "+quotePS(edition)+" "+quotePS(entitlements);
     $("issueCommand").textContent=command;
     $("commandArea").hidden=false; $("commandEmpty").hidden=true;
