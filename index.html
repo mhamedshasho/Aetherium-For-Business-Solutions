@@ -218,6 +218,10 @@
       transition: background var(--t-slow);
     }
     .user-chip img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; display: block; }
+    .user-avatar { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-3); color: var(--text-muted); }
+    .user-avatar svg { width: 16px; height: 16px; }
+    .preview-status { display: inline-flex; align-items: center; gap: 7px; padding: 8px 11px; border: 1px solid var(--border); border-radius: var(--radius-pill); color: var(--text-muted); font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .preview-status svg { width: 15px; height: 15px; }
     .user-meta { display: flex; flex-direction: column; line-height: 1.25; }
     .user-name { font-size: 13px; font-weight: 600; white-space: nowrap; }
     .user-role { font-size: 13px; color: var(--text-muted); white-space: nowrap; }
@@ -901,24 +905,19 @@
               <button class="icon-btn search-toggle" id="global-search-toggle" type="button" aria-label="فتح البحث" aria-expanded="false" aria-controls="global-search-input"><i data-lucide="search"></i></button>
               <input id="global-search-input" class="global-search-input" type="search" placeholder="ابحث في أقسام المنصة..." autocomplete="off" aria-label="ابحث في أقسام المنصة" tabindex="-1" />
             </div>
-            <button class="btn-ghost data-btn" id="export-btn" title="تصدير البيانات">
-              <i data-lucide="download"></i>
-              <span>تصدير</span>
-            </button>
-            <button class="btn-ghost data-btn" id="import-btn" title="استيراد البيانات">
-              <i data-lucide="upload"></i>
-              <span>استيراد</span>
-            </button>
-            <input type="file" id="import-file" accept=".json,.csv" hidden />
+            <span class="preview-status" role="status" title="تصدير واستيراد البيانات متاحان بعد ربط الخادم">
+              <i data-lucide="cloud-off"></i>
+              <span>وضع المعاينة</span>
+            </span>
           </div>
 
           <button class="icon-btn hide-sm" aria-label="الإشعارات"><i data-lucide="bell"></i></button>
 
-          <div class="user-chip">
-            <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&h=80&fit=crop&crop=face&q=80" alt="أليكس مورغان" loading="lazy" />
+          <div class="user-chip" aria-label="غير مسجل الدخول">
+            <div class="user-avatar" aria-hidden="true"><i data-lucide="user-round"></i></div>
             <div class="user-meta">
-              <span class="user-name">أليكس مورغان</span>
-              <span class="user-role">مدير العمليات</span>
+              <span class="user-name">غير مسجل</span>
+              <span class="user-role">وضع المعاينة</span>
             </div>
           </div>
         </div>
@@ -933,13 +932,13 @@
           <section class="view active" id="view-overview">
             <div class="page-header">
               <div>
-                <div class="eyebrow">مباشر · تم التحديث قبل دقيقتين</div>
+                <div class="eyebrow">وضع المعاينة · الخادم غير متصل</div>
                 <h1>نظرة عامة على العمليات</h1>
                 <p class="sub">ملخص مساحة العمل — ستظهر المؤشرات بعد تسجيل بياناتك على الخادم</p>
               </div>
               <div class="actions">
-                <button class="btn-ghost"><i data-lucide="download"></i> تصدير</button>
-                <button class="btn-primary"><i data-lucide="refresh-cw"></i> تحديث البيانات</button>
+                <button class="btn-ghost" type="button" disabled title="يتطلب ربط الخادم"><i data-lucide="download"></i> تصدير</button>
+                <button class="btn-primary" type="button" disabled title="يتطلب ربط الخادم"><i data-lucide="refresh-cw"></i> تحديث البيانات</button>
               </div>
             </div>
 
@@ -2588,6 +2587,7 @@
       },
 
       export() {
+        if (!requireServerConnection()) return;
         const payload = {
           exportedAt: new Date().toISOString(),
           version: 1,
