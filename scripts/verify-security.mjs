@@ -28,6 +28,14 @@ required(html.includes("const invoicePrefix = 'تم حفظ الفاتورة في
 required(html.includes("'الحفظ متوقف مؤقتاً: لم يتم ربط خادم آمن وتسجيل الدخول بعد. لم تُحفظ أي تغييرات.'") && html.includes("'الطلبات متتابعة لتخفيف الضغط على الخادم…'"), "Server safety and request-queue messages must be localized.");
 required(html.includes("'جاري التحديث':['Refreshing…'") && html.includes("'حجم الصورة يجب ألا يتجاوز 1 ميغابايت'"), "Loading and image validation messages must be localized.");
 
+required(html.includes("appPreferences.init();") && html.includes("aetherium-preferences-v1"), "Device-local application preferences must initialize and persist.");
+required(html.includes('id="setting-ui-density"') && html.includes('id="setting-font-scale"'), "Settings must expose density and font-scale controls.");
+required(html.includes('id="setting-reduced-motion"') && html.includes('id="setting-confirm-actions"'), "Settings must expose reduced-motion and sensitive-action confirmation preferences.");
+required(html.includes("These settings affect presentation only") || html.includes("These settings affect presentation only"), "Preferences must not be treated as authorization.");
+required(styles.includes('html[data-ui-density="compact"]') && styles.includes('html[data-ui-font-scale="large"]'), "Settings CSS must implement density and font-size preferences.");
+required(styles.includes('html[data-reduce-motion="true"]'), "The custom reduced-motion preference must disable UI animation.");
+required(html.includes("'تفضيلات الاستخدام':['Usage Preferences'") && html.includes("'تقليل الحركة':['Reduce Motion'"), "New settings labels must be localized.");
+
 required(html.includes("showBackendUnavailableBanner();"), "The app must show the backend-unavailable warning.");
 required(html.includes('class="skip-link" href="#main-content"') && html.includes('id="main-content" tabindex="-1"'), "Keyboard users must have a skip link to the main content.");
 required(styles.includes(".skip-link:focus-visible") && styles.includes(":focus-visible"), "Skip navigation and keyboard focus must remain visible.");
