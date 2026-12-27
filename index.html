@@ -77,6 +77,9 @@
         </div>
 
         <div class="topbar-right">
+          <button class="icon-btn desktop-sidebar-toggle" id="desktop-sidebar-toggle" type="button" aria-label="طي القائمة الجانبية" aria-expanded="true" title="طي القائمة الجانبية">
+            <i data-lucide="panel-left-close"></i>
+          </button>
           <!-- Export / Import data — core "no external tools" buttons -->
           <div class="topbar-actions">
             <div class="global-search" id="global-search">
@@ -119,6 +122,53 @@
                 <button class="btn-primary" type="button" disabled title="يتطلب ربط الخادم"><i data-lucide="refresh-cw"></i> تحديث البيانات</button>
               </div>
             </div>
+
+            <section class="desktop-command-center" aria-label="مركز العمل السريع">
+              <div class="command-main">
+                <div class="command-heading">
+                  <div>
+                    <span class="command-kicker">AETHERIUM WORKSPACE</span>
+                    <h2>مركز إدارة العمل</h2>
+                    <p>انتقل مباشرة إلى المهام الأساسية وأدر عمليات مساحة العمل من مكان واحد.</p>
+                  </div>
+                  <span class="command-live-state"><i data-lucide="shield-alert"></i> وضع المعاينة</span>
+                </div>
+                <div class="command-actions">
+                  <button class="command-action" type="button" data-jump="invoice">
+                    <span class="command-action-icon"><i data-lucide="file-plus-2"></i></span>
+                    <span><strong>إنشاء فاتورة</strong><small>فتح محرر الفواتير</small></span>
+                    <i class="command-arrow" data-lucide="arrow-up-left"></i>
+                  </button>
+                  <button class="command-action" type="button" data-jump="customers">
+                    <span class="command-action-icon"><i data-lucide="contact-round"></i></span>
+                    <span><strong>حسابات العملاء</strong><small>إدارة سجل العملاء</small></span>
+                    <i class="command-arrow" data-lucide="arrow-up-left"></i>
+                  </button>
+                  <button class="command-action" type="button" data-jump="sales">
+                    <span class="command-action-icon"><i data-lucide="chart-no-axes-combined"></i></span>
+                    <span><strong>متابعة المبيعات</strong><small>عرض مسار الفرص</small></span>
+                    <i class="command-arrow" data-lucide="arrow-up-left"></i>
+                  </button>
+                  <button class="command-action" type="button" data-jump="ops">
+                    <span class="command-action-icon"><i data-lucide="layers-3"></i></span>
+                    <span><strong>العمليات</strong><small>فتح مركز العمليات</small></span>
+                    <i class="command-arrow" data-lucide="arrow-up-left"></i>
+                  </button>
+                </div>
+              </div>
+              <aside class="command-status">
+                <div class="command-status-head">
+                  <div><span class="command-kicker">WORKSPACE STATUS</span><h3>حالة مساحة العمل</h3></div>
+                  <i data-lucide="activity"></i>
+                </div>
+                <div class="command-status-list">
+                  <div class="command-status-row"><span><i data-lucide="server"></i> اتصال الخادم</span><strong class="state-offline">غير متصل</strong></div>
+                  <div class="command-status-row"><span><i data-lucide="user-round"></i> جلسة الحساب</span><strong>غير مسجل</strong></div>
+                  <div class="command-status-row"><span><i data-lucide="database"></i> بيانات مباشرة</span><strong>غير متاحة</strong></div>
+                </div>
+                <p class="command-status-note"><i data-lucide="info"></i> لن تظهر مؤشرات أو معاملات حتى يتم تسجيل الدخول وربط خادم العمل.</p>
+              </aside>
+            </section>
 
             <div class="section">
               <div class="kpi-grid stagger">
@@ -1033,6 +1083,27 @@
       },
       // Source Arabic label -> localized equivalent. Product names and customer data remain unchanged.
       words: {
+        'مركز العمل السريع':['Workspace Quick Center','Hızlı Çalışma Merkezi','Centre d’accès rapide','Centro de acceso rápido','Schnellzugriff Arbeitsbereich'],
+        'مركز إدارة العمل':['Workspace Command Center','Çalışma Alanı Kontrol Merkezi','Centre de pilotage de l’espace','Centro de control del espacio','Arbeitsbereich-Zentrale'],
+        'انتقل مباشرة إلى المهام الأساسية وأدر عمليات مساحة العمل من مكان واحد.':['Jump directly to key tasks and manage workspace operations from one place.','Temel görevlere doğrudan geçin ve çalışma alanı işlemlerini tek yerden yönetin.','Accédez directement aux tâches clés et gérez l’espace depuis un seul endroit.','Accede directamente a las tareas clave y gestiona el espacio desde un solo lugar.','Greifen Sie direkt auf wichtige Aufgaben zu und verwalten Sie den Arbeitsbereich zentral.'],
+        'إنشاء فاتورة':['Create Invoice','Fatura Oluştur','Créer une facture','Crear factura','Rechnung erstellen'],
+        'فتح محرر الفواتير':['Open invoice editor','Fatura düzenleyicisini aç','Ouvrir l’éditeur de factures','Abrir editor de facturas','Rechnungseditor öffnen'],
+        'حسابات العملاء':['Customer Accounts','Müşteri Hesapları','Comptes clients','Cuentas de clientes','Kundenkonten'],
+        'إدارة سجل العملاء':['Manage customer records','Müşteri kayıtlarını yönet','Gérer les fiches clients','Gestionar registros de clientes','Kundendatensätze verwalten'],
+        'متابعة المبيعات':['Sales Pipeline','Satış Takibi','Suivi des ventes','Seguimiento de ventas','Vertriebspipeline'],
+        'عرض مسار الفرص':['View opportunity pipeline','Fırsat akışını görüntüle','Voir le pipeline commercial','Ver el embudo de oportunidades','Vertriebsmöglichkeiten anzeigen'],
+        'العمليات':['Operations','Operasyonlar','Opérations','Operaciones','Betrieb'],
+        'فتح مركز العمليات':['Open operations center','Operasyon merkezini aç','Ouvrir le centre des opérations','Abrir centro de operaciones','Betriebszentrale öffnen'],
+        'حالة مساحة العمل':['Workspace Status','Çalışma Alanı Durumu','État de l’espace','Estado del espacio','Arbeitsbereich-Status'],
+        'اتصال الخادم':['Server Connection','Sunucu Bağlantısı','Connexion au serveur','Conexión del servidor','Serververbindung'],
+        'غير متصل':['Disconnected','Bağlı değil','Déconnecté','Desconectado','Nicht verbunden'],
+        'جلسة الحساب':['Account Session','Hesap Oturumu','Session du compte','Sesión de cuenta','Kontositzung'],
+        'غير مسجل':['Signed out','Oturum açılmadı','Déconnecté','Sesión cerrada','Abgemeldet'],
+        'بيانات مباشرة':['Live Data','Canlı Veriler','Données en direct','Datos en directo','Live-Daten'],
+        'غير متاحة':['Unavailable','Kullanılamıyor','Indisponibles','No disponibles','Nicht verfügbar'],
+        'لن تظهر مؤشرات أو معاملات حتى يتم تسجيل الدخول وربط خادم العمل.':['Metrics and transactions will remain unavailable until you sign in and connect a business server.','Oturum açıp bir iş sunucusuna bağlanana kadar ölçümler ve işlemler kullanılamaz.','Les indicateurs et transactions resteront indisponibles jusqu’à la connexion au compte et au serveur métier.','Los indicadores y las transacciones no estarán disponibles hasta iniciar sesión y conectar un servidor empresarial.','Kennzahlen und Transaktionen sind erst nach Anmeldung und Verbindung mit einem Geschäftsserver verfügbar.'],
+        'طي القائمة الجانبية':['Collapse sidebar','Kenar çubuğunu daralt','Réduire la barre latérale','Contraer barra lateral','Seitenleiste einklappen'],
+        'توسيع القائمة الجانبية':['Expand sidebar','Kenar çubuğunu genişlet','Développer la barre latérale','Expandir barra lateral','Seitenleiste erweitern'],
         'تفضيلات الاستخدام':['Usage Preferences','Kullanım Tercihleri','Préférences d’utilisation','Preferencias de uso','Nutzungseinstellungen'],
         'اضبط كثافة الواجهة وحجم النص والحركة وسلوك التأكيد على هذا الجهاز':['Adjust interface density, text size, motion, and confirmation behavior on this device','Bu cihazda arayüz yoğunluğunu, metin boyutunu, hareketi ve onay davranışını ayarlayın','Réglez la densité de l’interface, la taille du texte, les animations et les confirmations sur cet appareil','Ajusta la densidad de la interfaz, el tamaño del texto, el movimiento y las confirmaciones en este dispositivo','Passen Sie auf diesem Gerät Oberflächendichte, Textgröße, Bewegung und Bestätigungen an'],
         'كثافة الواجهة':['Interface Density','Arayüz Yoğunluğu','Densité de l’interface','Densidad de la interfaz','Oberflächendichte'],
@@ -2379,6 +2450,48 @@
     };
 
     /* =====================================================================
+       DESKTOP WORKSPACE SHELL
+       Persistent, accessible sidebar collapse control for wide screens.
+       ===================================================================== */
+    const desktopShell = {
+      key: 'aetherium-desktop-sidebar-collapsed',
+      init() {
+        const button = document.getElementById('desktop-sidebar-toggle');
+        if (!button) return;
+        let collapsed = false;
+        try { collapsed = localStorage.getItem(this.key) === 'true'; } catch (error) {
+          console.warn('Desktop layout preference unavailable', error);
+        }
+        this.apply(collapsed, false);
+        button.addEventListener('click', () => {
+          this.apply(!document.body.classList.contains('sidebar-collapsed'), true);
+        });
+        document.addEventListener('keydown', event => {
+          if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'b' && window.matchMedia('(min-width: 1024px)').matches) {
+            event.preventDefault();
+            this.apply(!document.body.classList.contains('sidebar-collapsed'), true);
+          }
+        });
+      },
+      apply(collapsed, persist) {
+        document.body.classList.toggle('sidebar-collapsed', collapsed);
+        const button = document.getElementById('desktop-sidebar-toggle');
+        if (!button) return;
+        const label = collapsed ? 'توسيع القائمة الجانبية' : 'طي القائمة الجانبية';
+        button.setAttribute('aria-expanded', String(!collapsed));
+        button.setAttribute('aria-label', label);
+        button.title = label;
+        button.innerHTML = '<i data-lucide="' + (collapsed ? 'panel-left-open' : 'panel-left-close') + '"></i>';
+        if (persist) {
+          try { localStorage.setItem(this.key, String(collapsed)); } catch (error) {
+            console.warn('Could not save desktop layout preference', error);
+          }
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+    };
+
+    /* =====================================================================
        ██ 12. INIT  ██
        ===================================================================== */
     document.addEventListener('DOMContentLoaded', () => {
@@ -2387,6 +2500,7 @@
       if (window.lucide) lucide.createIcons();
 
       themeSwitch.init();
+      desktopShell.init();
       appPreferences.init();
       languageSettings.init();
       workspaceSettings.init();
