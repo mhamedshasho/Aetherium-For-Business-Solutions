@@ -18,6 +18,8 @@ const required = (condition, message) => assert.ok(condition, message);
 
 const ownerConsole = read("../tools/owner-console/index.html");
 const ownerConsoleReadme = read("../tools/owner-console/README.md");
+const issuerSource = read("../tools/license-issuer/src/main.rs");
+const issuerCargo = read("../tools/license-issuer/Cargo.toml");
 required(ownerConsole.includes('id="requestFile"') && ownerConsole.includes('id="paymentVerified"'), "Local owner console must import activation requests and require a manual payment attestation.");
 required(ownerConsole.includes("data.product_id!==PRODUCT") && ownerConsole.includes("hex64(data.device_fingerprint)"), "Local owner console must validate product and device fingerprint structure.");
 required(ownerConsole.includes('id="keyPath"') && ownerConsole.includes('quotePS(keyPath)') && !ownerConsole.includes("secure-owner-usb"), "Local owner console must require an explicit private-key path and must not hardcode an owner secret path.");
@@ -25,6 +27,16 @@ required(ownerConsole.includes("LOCAL / OFFLINE MODE") && ownerConsole.includes(
 required(ownerConsole.includes("scope:\"local-session-only\"") && ownerConsole.includes("لا يعتبر سجلاً مركزياً"), "Local audit entries must be explicitly scoped to the browser session.");
 required(ownerConsole.includes("cargo run --release --manifest-path tools/license-issuer/Cargo.toml -- issue") && ownerConsole.includes("downloadRequest"), "Local owner console must prepare an issuer command and normalized activation request without signing in the browser.");
 required(ownerConsoleReadme.includes("not the hosted Platform Owner Dashboard") && ownerConsoleReadme.includes("Never paste the private key itself"), "Owner console documentation must disclose scope and protect the private signing key.");
+const ownerScripts = [...ownerConsole.matchAll(/<script>([\\s\\S]*?)<\\/script>/gi)].map(match => match[1]);
+required(ownerScripts.length === 1, "Local owner console must have one self-contained application script.");
+for (const [index, source] of ownerScripts.entries()) {
+  try { new Function(source); } catch (error) {
+    throw new Error(`Local owner console JavaScript block ${index + 1} has a syntax error: ${error.message}`);
+  }
+}
+required(issuerCargo.includes('features = ["zeroize"]'), "Ed25519 signing keys must enable zeroize support.");
+required(issuerSource.includes("drop(signing_key)") && issuerSource.includes("write_new_certificate") && issuerSource.includes("create_new(true)"), "Issuer must drop signing keys and prevent overwriting public keys or issued certificates.");
+required(issuerSource.includes("certificate_output_never_overwrites_an_existing_file") && issuerSource.includes("public_key_output_never_overwrites_an_existing_file"), "Issuer output overwrite regression tests are required.");
 
 
 required(html.includes('<link rel="stylesheet" href="./styles.css" />') && !/<style\b/i.test(html), "Application styles must be maintained in the external stylesheet.");
