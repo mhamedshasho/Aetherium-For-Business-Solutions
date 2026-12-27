@@ -1404,6 +1404,7 @@
         'يتطلب ربط الخادم وتسجيل الدخول':['Server connection and sign-in required','Sunucu bağlantısı ve oturum açma gerekli','Connexion au serveur et authentification requises','Se requiere conexión al servidor e inicio de sesión','Serververbindung und Anmeldung erforderlich'],
         'جاري التحديث':['Refreshing…','Yenileniyor…','Actualisation…','Actualizando…','Wird aktualisiert…'],
         'التحديث المباشر غير متاح: لم يتم ربط الخادم بعد.':['Live refresh is unavailable: the server has not been connected yet.','Canlı yenileme kullanılamıyor: sunucu henüz bağlanmadı.','Actualisation en direct indisponible : le serveur n’est pas encore connecté.','La actualización en directo no está disponible: el servidor aún no está conectado.','Live-Aktualisierung nicht verfügbar: Der Server ist noch nicht verbunden.'],
+        'يلزم تفعيل رخصة Aetherium صالحة قبل استخدام وظائف الأعمال.':['A valid Aetherium license is required before using business features.','İş özelliklerini kullanmadan önce geçerli bir Aetherium lisansı gerekir.','Une licence Aetherium valide est requise avant d’utiliser les fonctions métier.','Se requiere una licencia Aetherium válida antes de usar las funciones empresariales.','Vor der Nutzung der Geschäftsfunktionen ist eine gültige Aetherium-Lizenz erforderlich.'],
         'ترخيص Aetherium وتفعيل الجهاز':['Aetherium License & Device Activation','Aetherium Lisansı ve Cihaz Etkinleştirme','Licence Aetherium et activation de l’appareil','Licencia Aetherium y activación del dispositivo','Aetherium-Lizenz und Geräteaktivierung'],
         'رخصة مدى الحياة تصدر يدوياً بعد التحقق من الدفع الحضوري':['A lifetime license issued manually after in-person payment verification','Yüz yüze ödeme doğrulamasından sonra manuel verilen ömür boyu lisans','Licence à vie délivrée manuellement après vérification du paiement en personne','Licencia de por vida emitida manualmente tras verificar el pago presencial','Lebenslange Lizenz, manuell nach Prüfung der Zahlung vor Ort ausgestellt'],
         'جارٍ التحقق من حالة الرخصة…':['Checking license status…','Lisans durumu kontrol ediliyor…','Vérification de la licence…','Comprobando el estado de la licencia…','Lizenzstatus wird geprüft…'],
@@ -2373,6 +2374,10 @@
        ██ 11. HELPERS  ██
        ===================================================================== */
     function requireServerConnection() {
+      if (!licenseActivation?.status?.is_perpetual) {
+        toast('يلزم تفعيل رخصة Aetherium صالحة قبل استخدام وظائف الأعمال.', 'error');
+        return false;
+      }
       toast('الحفظ متوقف مؤقتاً: لم يتم ربط خادم آمن وتسجيل الدخول بعد. لم تُحفظ أي تغييرات.', 'error');
       return false;
     }
