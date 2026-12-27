@@ -10,6 +10,7 @@ Aetherium is a lightweight business-management application in active development
 ## Current foundation
 - Arabic-first interface with Arabic, English, Turkish, French, Spanish and German language options.
 - Responsive dashboard views for customers, invoicing, sales, finance, operations, reports and alerts.
+- Native Rust invoice calculation engine using integer minor units, checked arithmetic, bounded inputs and unit tests.
 - Theme selection and workspace identity controls.
 - Supabase database schema with organization membership, row-level security policies and visitor-first invitation acceptance.
 - Supabase Edge Function source for creating worker invitations, restricted CORS origins and server-side invitation rate limiting.
