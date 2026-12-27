@@ -8,6 +8,8 @@ Last reviewed: 2026-12-27
 - Rust invoice calculation engine exposed through Tauri, using integer minor currency units, checked arithmetic, bounded inputs and automated unit tests; browser preview keeps a JavaScript fallback.
 - Windows x64 portable executable workflow (WebView2 runtime remains a Windows dependency).
 - Restrictive desktop WebView Content Security Policy.
+- Accurate Open Graph and complete Twitter preview metadata; public descriptions explicitly disclose preview-only status and do not claim unavailable import/export features.
+- `LAUNCH_READINESS.md` tracks the 20-point privacy, legal, security, accessibility and launch checklist, including current external dependencies and unverified items.
 - Empty initial business collections; no seeded customer or invoice identities.
 - Preview UI clearly identifies the session as disconnected, removes fabricated staff identities and activity timestamps, hides import/export controls, and locks invoice entry/printing plus server-dependent module actions until server storage exists.
 - Local team-administration editor is removed; team/role management is presented as an owner/admin-only feature for the authenticated server-backed version.
