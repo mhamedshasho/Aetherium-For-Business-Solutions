@@ -2787,12 +2787,12 @@
 
     function lockPreviewBusinessControls() {
       const selectors = [
-        '#view-sales .page-header .actions button',
-        '#view-finance .page-header .actions button',
-        '#view-ops .page-header .actions button',
-        '#view-reports .page-header .actions button',
-        '#view-alerts .page-header .actions button',
-        '#view-customers .page-header .actions button',
+        '#view-sales button:not(.filter-pill):not([data-jump]):not([data-view])',
+        '#view-finance button:not(.filter-pill):not([data-jump]):not([data-view])',
+        '#view-ops button:not(.filter-pill):not([data-jump]):not([data-view])',
+        '#view-reports button:not(.filter-pill):not([data-jump]):not([data-view])',
+        '#view-alerts button:not(.filter-pill):not([data-jump]):not([data-view])',
+        '#view-customers button:not(.filter-pill):not([data-jump]):not([data-view])',
         '#view-invoice input',
         '#view-invoice select',
         '#view-invoice textarea',
