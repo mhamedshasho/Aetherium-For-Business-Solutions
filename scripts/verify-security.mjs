@@ -5,12 +5,6 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const html = read("../index.html");
 
 const styles = read("../styles.css");
-required(html.includes('<link rel="stylesheet" href="./styles.css" />') && !/<style\b/i.test(html), "Application styles must be maintained in the external stylesheet.");
-required(styles.includes('html[dir="rtl"]') && styles.includes('html[dir="ltr"]'), "External styles must support both RTL and LTR layouts.");
-required(html.includes("translateAttributes(element, language)") && html.includes("document.documentElement.dir = rtl ? 'rtl' : 'ltr'"), "Language switching must update page direction and localized attributes.");
-required(html.includes("document.body.dir = rtl ? 'rtl' : 'ltr'") && html.includes("translateTree(root, language)"), "Language direction and dynamic translations must apply to the full interface.");
-required(["ar","en","tr","fr","es","de"].every(language => html.includes(language)), "All six supported interface languages must remain available.");
-required(html.includes("ملخص مساحة العمل — ستظهر المؤشرات بعد تسجيل بياناتك على الخادم") && html.includes("Workspace summary — metrics will appear"), "Long dashboard descriptions must have localized equivalents.");
 
 const sql = read("../supabase/schema.sql");
 const invite = read("../supabase/functions/invite-worker/index.ts");
@@ -19,6 +13,13 @@ const rustMain = read("../desktop/src-tauri/src/main.rs");
 const rustEngine = read("../desktop/src-tauri/src/invoice_engine.rs");
 
 const required = (condition, message) => assert.ok(condition, message);
+
+required(html.includes('<link rel="stylesheet" href="./styles.css" />') && !/<style\b/i.test(html), "Application styles must be maintained in the external stylesheet.");
+required(styles.includes('html[dir="rtl"]') && styles.includes('html[dir="ltr"]'), "External styles must support both RTL and LTR layouts.");
+required(html.includes("translateAttributes(element, language)") && html.includes("document.documentElement.dir = rtl ? 'rtl' : 'ltr'"), "Language switching must update page direction and localized attributes.");
+required(html.includes("document.body.dir = rtl ? 'rtl' : 'ltr'") && html.includes("translateTree(root, language)"), "Language direction and dynamic translations must apply to the full interface.");
+required(["ar","en","tr","fr","es","de"].every(language => html.includes(language)), "All six supported interface languages must remain available.");
+required(html.includes("ملخص مساحة العمل — ستظهر المؤشرات بعد تسجيل بياناتك على الخادم") && html.includes("Workspace summary — metrics will appear"), "Long dashboard descriptions must have localized equivalents.");
 
 required(html.includes("showBackendUnavailableBanner();"), "The app must show the backend-unavailable warning.");
 required(html.includes('class="skip-link" href="#main-content"') && html.includes('id="main-content" tabindex="-1"'), "Keyboard users must have a skip link to the main content.");
