@@ -58,6 +58,16 @@ Deno.serve(async (request) => {
     return json({ error: "Server configuration or authentication is missing" }, 500, origin);
   }
 
+  let configuredAppUrl: URL;
+  try {
+    configuredAppUrl = new URL(appUrl);
+  } catch {
+    return json({ error: "Invitation destination is not configured correctly" }, 500, origin);
+  }
+  if (configuredAppUrl.protocol !== "https:" || !allowedOrigins.includes(configuredAppUrl.origin)) {
+    return json({ error: "Invitation destination must use an allowed HTTPS origin" }, 500, origin);
+  }
+
   try {
     const payload = await request.json();
     const organizationId = String(payload.organization_id || "");
@@ -110,12 +120,16 @@ Deno.serve(async (request) => {
       expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
     });
 
-    if (insertError) return json({ error: insertError.message }, 400, origin);
+    if (insertError) {
+      console.error("Invitation insert failed", insertError.code || "database_error");
+      return json({ error: "Invitation could not be created" }, 400, origin);
+    }
 
     const link = new URL(appUrl);
     link.searchParams.set("invite", token);
     return json({ invitation_url: link.toString(), expires_in_days: 7, initial_role: "visitor" }, 201, origin);
   } catch (error) {
-    return json({ error: error instanceof Error ? error.message : "Unexpected error" }, 500, origin);
+    console.error("Invitation request failed");
+    return json({ error: "Invitation request failed" }, 500, origin);
   }
 });
