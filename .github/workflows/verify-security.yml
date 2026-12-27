@@ -5,7 +5,8 @@ on:
   push:
     branches: [main, "feature/offline-owner-activation-settings"]
     paths:
-      - "index.html"\n      - "styles.css"
+      - "index.html"
+      - "styles.css"
       - "supabase/**"
       - "scripts/**"
       - "desktop/src-tauri/tauri.conf.json"
