@@ -8,7 +8,8 @@ Last reviewed: 2026-12-27
 - Windows x64 portable executable workflow (WebView2 runtime remains a Windows dependency).
 - Restrictive desktop WebView Content Security Policy.
 - Empty initial business collections; no seeded customer or invoice identities.
-- Preview UI clearly identifies the session as disconnected, removes fabricated staff identities and activity timestamps, and hides import/export controls until server storage exists.
+- Preview UI clearly identifies the session as disconnected, removes fabricated staff identities and activity timestamps, hides import/export controls, and locks invoice entry/printing plus server-dependent module actions until server storage exists.
+- Local team-administration editor is removed; team/role management is presented as an owner/admin-only feature for the authenticated server-backed version.
 - Persistent in-app warning while the backend is not configured.
 - Fail-closed guards for customer creation/deletion, invoice saving, and data import while server persistence is unavailable.
 - Supabase schema foundation for organizations, memberships, customers, invoices, workspace settings, invitations and typed business records.
@@ -30,7 +31,7 @@ Last reviewed: 2026-12-27
 3. Authentication, session refresh, sign-out, password recovery and invitation acceptance screens are not yet connected to the UI.
 4. Customer, invoice, sales, finance, operations, alerts and reports must be migrated from local state to authenticated server reads/writes.
 5. All screens need permission-aware navigation and controls, backed by RLS rather than UI-only hiding.
-6. Realtime/server health handling must be connected so loss of connection blocks business operations immediately.
+6. Realtime/server health handling must be connected so loss of connection blocks business operations immediately. Current preview mode is locked; the live connection-state lock still needs implementation.
 7. Generic API rate limiting, audit history, backup/restore and retention rules need implementation before a real business rollout.
 8. Apply and test the SQL against a dedicated disposable Supabase project; verify tenant isolation, role escalation resistance, same-tenant invoice/customer references, owner profile updates, own-record deletion and authorized cross-user deletion with automated database integration tests.
 9. Verify the actual Windows executable on a clean Windows machine, including WebView2 presence, launch, close/reopen and network-loss behavior.
