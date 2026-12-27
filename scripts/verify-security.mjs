@@ -8,6 +8,7 @@ const styles = read("../styles.css");
 
 const sql = read("../supabase/schema.sql");
 const invite = read("../supabase/functions/invite-worker/index.ts");
+const buildWorkflow = read("../.github/workflows/build-portable-windows.yml");
 const config = read("../desktop/src-tauri/tauri.conf.json");
 const rustMain = read("../desktop/src-tauri/src/main.rs");
 const rustEngine = read("../desktop/src-tauri/src/invoice_engine.rs");
@@ -15,6 +16,7 @@ const rustEngine = read("../desktop/src-tauri/src/invoice_engine.rs");
 const required = (condition, message) => assert.ok(condition, message);
 
 required(html.includes('<link rel="stylesheet" href="./styles.css" />') && !/<style\b/i.test(html), "Application styles must be maintained in the external stylesheet.");
+required(buildWorkflow.includes("Copy-Item styles.css desktop/dist/styles.css -Force") && buildWorkflow.includes('"styles.css"'), "The portable Windows build must bundle the external stylesheet.");
 required(styles.includes('html[dir="rtl"]') && styles.includes('html[dir="ltr"]'), "External styles must support both RTL and LTR layouts.");
 required(html.includes("translateAttributes(element, language)") && html.includes("document.documentElement.dir = rtl ? 'rtl' : 'ltr'"), "Language switching must update page direction and localized attributes.");
 required(html.includes("document.body.dir = rtl ? 'rtl' : 'ltr'") && html.includes("translateTree(root, language)"), "Language direction and dynamic translations must apply to the full interface.");
