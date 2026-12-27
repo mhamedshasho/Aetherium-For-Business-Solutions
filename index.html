@@ -1298,6 +1298,7 @@
         this.applying = true;
         document.documentElement.lang = language;
         document.documentElement.dir = rtl ? 'rtl' : 'ltr';
+        document.documentElement.dataset.localeDirection = rtl ? 'rtl' : 'ltr';
         document.documentElement.style.direction = rtl ? 'rtl' : 'ltr';
         document.body.dir = rtl ? 'rtl' : 'ltr';
         this.translateTree(document.body, language);
