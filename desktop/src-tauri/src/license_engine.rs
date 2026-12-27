@@ -133,7 +133,7 @@ pub fn store_certificate(app_data_dir: &Path, certificate_json: &str) -> Result<
     let temporary = app_data_dir.join(format!(".license-{}.tmp", Uuid::new_v4()));
     fs::write(&temporary, certificate_json.as_bytes())
         .map_err(|_| "Unable to write license certificate".to_string())?;
-    if let Err(_) = fs::rename(&temporary, &target) {
+    if fs::rename(&temporary, &target).is_err() {
         let _ = fs::remove_file(&temporary);
         return Err("Unable to install license certificate".to_string());
     }
