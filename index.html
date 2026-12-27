@@ -1308,6 +1308,7 @@
         if (meta) meta.content = ({ ar: 'ar_AR', en: 'en_US', tr: 'tr_TR', fr: 'fr_FR', es: 'es_ES', de: 'de_DE' })[language];
         document.title = 'Aetherium for Business Solutions';
         this.applying = false;
+        if (typeof charts !== 'undefined') charts.renderAll();
       }
     };
 
@@ -1372,10 +1373,13 @@
         };
       },
       base(t) {
+        const rtl = document.documentElement.dir === 'rtl';
         return {
           responsive: true, maintainAspectRatio: false, animation: { duration: 320 },
+          locale: document.documentElement.lang || 'ar',
           plugins: {
             legend: {
+              rtl, textDirection: rtl ? 'rtl' : 'ltr',
               position: 'bottom', align: 'start',
               labels: {
                 color: t.textMuted, boxWidth: 10, boxHeight: 10,
@@ -2132,8 +2136,10 @@
     function formatDate(iso) {
       if (!iso) return '—';
       const d = new Date(iso);
-      const months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-      return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+      if (Number.isNaN(d.getTime())) return '—';
+      return new Intl.DateTimeFormat(state.language || document.documentElement.lang || 'ar', {
+        day: 'numeric', month: 'long', year: 'numeric'
+      }).format(d);
     }
     function escapeHtml(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
