@@ -22,6 +22,11 @@ required(html.includes("translateAttributes(element, language)") && html.include
 required(html.includes("document.body.dir = rtl ? 'rtl' : 'ltr'") && html.includes("translateTree(root, language)"), "Language direction and dynamic translations must apply to the full interface.");
 required(["ar","en","tr","fr","es","de"].every(language => html.includes(language)), "All six supported interface languages must remain available.");
 required(html.includes("ملخص مساحة العمل — ستظهر المؤشرات بعد تسجيل بياناتك على الخادم") && html.includes("Workspace summary — metrics will appear"), "Long dashboard descriptions must have localized equivalents.");
+required(html.includes("'وضع المعاينة':['Preview mode'") && html.includes("'غير مسجل':['Signed out'"), "Preview and signed-out states must be localized.");
+required(html.includes("'اسم Aetherium ثابت؛ يمكنك تخصيص مساحة العمل والشعار وبيانات حسابك'") && html.includes("'التحديث المباشر غير متاح: لم يتم ربط الخادم بعد.'"), "Workspace identity and dynamic server messages must be localized.");
+required(html.includes("const invoicePrefix = 'تم حفظ الفاتورة في حساب '") && html.includes("invoiceSaved[localeIndex].replace('{name}', customerName)"), "Invoice success messages must localize while preserving customer-entered names.");
+required(html.includes("'الحفظ متوقف مؤقتاً: لم يتم ربط خادم آمن وتسجيل الدخول بعد. لم تُحفظ أي تغييرات.'") && html.includes("'الطلبات متتابعة لتخفيف الضغط على الخادم…'"), "Server safety and request-queue messages must be localized.");
+required(html.includes("'جاري التحديث':['Refreshing…'") && html.includes("'حجم الصورة يجب ألا يتجاوز 1 ميغابايت'"), "Loading and image validation messages must be localized.");
 
 required(html.includes("showBackendUnavailableBanner();"), "The app must show the backend-unavailable warning.");
 required(html.includes('class="skip-link" href="#main-content"') && html.includes('id="main-content" tabindex="-1"'), "Keyboard users must have a skip link to the main content.");
