@@ -9,7 +9,7 @@ on:
       - "styles.css"
       - "supabase/**"
       - "scripts/**"
-      - "desktop/src-tauri/tauri.conf.json"
+      - "desktop/src-tauri/**"
       - ".github/workflows/verify-security.yml"
 
 concurrency:
