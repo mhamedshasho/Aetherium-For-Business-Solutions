@@ -128,5 +128,11 @@ required(rustEngine.includes("checked_mul") && rustEngine.includes("checked_add"
 required(rustEngine.includes("MAX_ITEMS") && rustEngine.includes("discount_bps > 10_000"), "Rust invoice engine must enforce input limits.");
 required(rustEngine.includes("#[cfg(test)]") && rustEngine.includes("calculates_subtotal_discount_tax_and_total_in_minor_units"), "Rust invoice engine unit tests are required.");
 
+required(html.includes('id="desktop-sidebar-toggle"') && html.includes("desktopShell.init();"), "Desktop sidebar collapse control must initialize.");
+required(html.includes("desktop-command-center") && html.includes('data-jump="invoice"') && html.includes('data-jump="customers"'), "Overview must expose real quick navigation actions.");
+required(html.includes("بيانات مباشرة") && html.includes("غير متاحة"), "Desktop command center must disclose unavailable live data instead of inventing metrics.");
+required(styles.includes("body.sidebar-collapsed .app-shell") && styles.includes(".desktop-command-center"), "Desktop workspace layout styles must be present.");
+required(html.includes("'مركز إدارة العمل':['Workspace Command Center'") && html.includes("'حالة مساحة العمل':['Workspace Status'"), "Desktop command center labels must be localized.");
+
 console.log("Aetherium security smoke checks: PASS");
 console.log("Verified: fail-closed UI, creator-bound inserts, immutable record identity, protected roles/ownership, strict invitation CORS, desktop CSP.");
