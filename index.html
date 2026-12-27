@@ -833,6 +833,47 @@
                   <div class="language-note" id="language-note" role="status">اختر لغة الواجهة. ستتغير التسميات واتجاه الصفحة تلقائياً، ويُحفظ اختيارك على هذا الجهاز.</div>
                   <div class="language-meta"><span class="language-status-dot"></span><span>يُحفظ اختيار اللغة على هذا الجهاز</span></div>
                 </div>
+                <div class="card preference-card advanced-preferences">
+                  <div class="card-head">
+                    <div>
+                      <div class="card-title">تفضيلات الاستخدام</div>
+                      <div class="card-sub">اضبط كثافة الواجهة وحجم النص والحركة وسلوك التأكيد على هذا الجهاز</div>
+                    </div>
+                    <i data-lucide="sliders-horizontal"></i>
+                  </div>
+                  <div class="settings-form-grid">
+                    <label class="settings-field">
+                      <span>كثافة الواجهة</span>
+                      <select id="setting-ui-density" class="setting-select">
+                        <option value="comfortable">مريحة</option>
+                        <option value="compact">مضغوطة</option>
+                      </select>
+                    </label>
+                    <label class="settings-field">
+                      <span>حجم النص</span>
+                      <select id="setting-font-scale" class="setting-select">
+                        <option value="small">صغير</option>
+                        <option value="normal">متوسط</option>
+                        <option value="large">كبير</option>
+                      </select>
+                    </label>
+                  </div>
+                  <div class="settings-toggle-list">
+                    <label class="settings-toggle" for="setting-reduced-motion">
+                      <span><strong>تقليل الحركة</strong><small>إيقاف الانتقالات والحركات غير الضرورية</small></span>
+                      <input id="setting-reduced-motion" type="checkbox">
+                    </label>
+                    <label class="settings-toggle" for="setting-confirm-actions">
+                      <span><strong>تأكيد العمليات الحساسة</strong><small>تفضيل تأكيد إضافي قبل العمليات غير القابلة للتراجع عند توفرها</small></span>
+                      <input id="setting-confirm-actions" type="checkbox" checked>
+                    </label>
+                  </div>
+                  <div class="settings-actions">
+                    <button class="btn-primary" id="save-app-preferences" type="button"><i data-lucide="save"></i> حفظ التفضيلات</button>
+                    <button class="btn-ghost" id="reset-app-preferences" type="button">إعادة الضبط</button>
+                  </div>
+                  <p class="settings-footnote" id="preferences-storage-note" role="status">تُحفظ هذه التفضيلات محلياً على هذا الجهاز، ولا تغيّر صلاحيات الحساب أو إعدادات الخادم.</p>
+                </div>
               </div>
 
               <div class="settings-stack">
@@ -992,6 +1033,24 @@
       },
       // Source Arabic label -> localized equivalent. Product names and customer data remain unchanged.
       words: {
+        'تفضيلات الاستخدام':['Usage Preferences','Kullanım Tercihleri','Préférences d’utilisation','Preferencias de uso','Nutzungseinstellungen'],
+        'اضبط كثافة الواجهة وحجم النص والحركة وسلوك التأكيد على هذا الجهاز':['Adjust interface density, text size, motion, and confirmation behavior on this device','Bu cihazda arayüz yoğunluğunu, metin boyutunu, hareketi ve onay davranışını ayarlayın','Réglez la densité de l’interface, la taille du texte, les animations et les confirmations sur cet appareil','Ajusta la densidad de la interfaz, el tamaño del texto, el movimiento y las confirmaciones en este dispositivo','Passen Sie auf diesem Gerät Oberflächendichte, Textgröße, Bewegung und Bestätigungen an'],
+        'كثافة الواجهة':['Interface Density','Arayüz Yoğunluğu','Densité de l’interface','Densidad de la interfaz','Oberflächendichte'],
+        'مريحة':['Comfortable','Rahat','Confortable','Cómoda','Komfortabel'],
+        'مضغوطة':['Compact','Kompakt','Compacte','Compacta','Kompakt'],
+        'حجم النص':['Text Size','Metin Boyutu','Taille du texte','Tamaño del texto','Textgröße'],
+        'صغير':['Small','Küçük','Petit','Pequeño','Klein'],
+        'متوسط':['Medium','Orta','Moyen','Mediano','Mittel'],
+        'كبير':['Large','Büyük','Grand','Grande','Groß'],
+        'تقليل الحركة':['Reduce Motion','Hareketi Azalt','Réduire les animations','Reducir movimiento','Bewegung reduzieren'],
+        'إيقاف الانتقالات والحركات غير الضرورية':['Reduce non-essential transitions and animations','Gereksiz geçişleri ve animasyonları azaltın','Réduisez les transitions et animations non essentielles','Reduce las transiciones y animaciones no esenciales','Reduzieren Sie unnötige Übergänge und Animationen'],
+        'تأكيد العمليات الحساسة':['Confirm Sensitive Actions','Hassas İşlemleri Onayla','Confirmer les actions sensibles','Confirmar acciones sensibles','Sensible Aktionen bestätigen'],
+        'تفضيل تأكيد إضافي قبل العمليات غير القابلة للتراجع عند توفرها':['Prefer an extra confirmation before irreversible actions when available','Mümkün olduğunda geri alınamayan işlemlerden önce ek onay iste','Préférer une confirmation supplémentaire avant les actions irréversibles, lorsqu’elle est disponible','Preferir una confirmación adicional antes de acciones irreversibles cuando esté disponible','Wenn verfügbar, vor nicht rückgängig zu machenden Aktionen eine zusätzliche Bestätigung verlangen'],
+        'حفظ التفضيلات':['Save Preferences','Tercihleri Kaydet','Enregistrer les préférences','Guardar preferencias','Einstellungen speichern'],
+        'إعادة الضبط':['Reset','Sıfırla','Réinitialiser','Restablecer','Zurücksetzen'],
+        'تُحفظ هذه التفضيلات محلياً على هذا الجهاز، ولا تغيّر صلاحيات الحساب أو إعدادات الخادم.':['These preferences are stored locally on this device and do not change account permissions or server settings.','Bu tercihler bu cihazda yerel olarak saklanır; hesap izinlerini veya sunucu ayarlarını değiştirmez.','Ces préférences sont stockées localement sur cet appareil et ne modifient ni les autorisations du compte ni les paramètres du serveur.','Estas preferencias se guardan localmente en este dispositivo y no cambian los permisos de la cuenta ni la configuración del servidor.','Diese Einstellungen werden lokal auf diesem Gerät gespeichert und ändern weder Kontoberechtigungen noch Servereinstellungen.'],
+        'تم حفظ تفضيلات التطبيق':['Application preferences saved','Uygulama tercihleri kaydedildi','Préférences de l’application enregistrées','Preferencias de la aplicación guardadas','App-Einstellungen gespeichert'],
+        'تمت استعادة تفضيلات التطبيق':['Application preferences restored','Uygulama tercihleri geri yüklendi','Préférences de l’application réinitialisées','Preferencias de la aplicación restablecidas','App-Einstellungen zurückgesetzt'],
         'نظرة عامة':['Overview','Genel Bakış','Vue d’ensemble','Resumen','Übersicht'],
         'نظرة عامة على العمليات':['Operations Overview','Operasyonlara Genel Bakış','Vue d’ensemble des opérations','Resumen de operaciones','Betriebsübersicht'],
         'مدرج النقدية':['Cash Runway','Nakit Kullanım Süresi','Trésorerie disponible','Autonomía de caja','Liquiditätsreichweite'],
@@ -1293,7 +1352,7 @@
       },
       translateText(node, language) {
         const parent = node.parentElement;
-        if (!parent || parent.closest('script,style,noscript,textarea,input,select,[contenteditable="true"]')) return;
+        if (!parent || parent.closest('script,style,noscript,textarea,input,[contenteditable="true"]')) return;
         let original = this.originalText.get(node);
         if (original === undefined) {
           original = node.nodeValue;
@@ -1968,6 +2027,78 @@
     };
 
     /* =====================================================================
+       DEVICE-LOCAL APPLICATION PREFERENCES
+       These settings affect presentation only; they never grant permissions.
+       ===================================================================== */
+    const appPreferences = {
+      defaults: { density: 'comfortable', fontScale: 'normal', reducedMotion: false, confirmSensitive: true },
+      current: null,
+      init() {
+        let saved = null;
+        try { saved = JSON.parse(localStorage.getItem('aetherium-preferences-v1') || 'null'); } catch (error) {
+          console.warn('Could not read application preferences', error);
+        }
+        this.current = { ...this.defaults, ...(saved && typeof saved === 'object' ? saved : {}) };
+        if (!['comfortable', 'compact'].includes(this.current.density)) this.current.density = this.defaults.density;
+        if (!['small', 'normal', 'large'].includes(this.current.fontScale)) this.current.fontScale = this.defaults.fontScale;
+        this.current.reducedMotion = Boolean(this.current.reducedMotion);
+        this.current.confirmSensitive = this.current.confirmSensitive !== false;
+        this.bind();
+        this.apply();
+        document.getElementById('save-app-preferences')?.addEventListener('click', () => this.save());
+        document.getElementById('reset-app-preferences')?.addEventListener('click', () => this.reset());
+      },
+      bind() {
+        const density = document.getElementById('setting-ui-density');
+        const fontScale = document.getElementById('setting-font-scale');
+        const reducedMotion = document.getElementById('setting-reduced-motion');
+        const confirmSensitive = document.getElementById('setting-confirm-actions');
+        if (density) density.value = this.current.density;
+        if (fontScale) fontScale.value = this.current.fontScale;
+        if (reducedMotion) reducedMotion.checked = this.current.reducedMotion;
+        if (confirmSensitive) confirmSensitive.checked = this.current.confirmSensitive;
+      },
+      read() {
+        return {
+          density: document.getElementById('setting-ui-density')?.value || this.defaults.density,
+          fontScale: document.getElementById('setting-font-scale')?.value || this.defaults.fontScale,
+          reducedMotion: Boolean(document.getElementById('setting-reduced-motion')?.checked),
+          confirmSensitive: Boolean(document.getElementById('setting-confirm-actions')?.checked)
+        };
+      },
+      apply() {
+        const root = document.documentElement;
+        root.dataset.uiDensity = this.current.density;
+        root.dataset.uiFontScale = this.current.fontScale;
+        root.dataset.reduceMotion = String(this.current.reducedMotion);
+      },
+      save() {
+        const next = this.read();
+        if (!['comfortable', 'compact'].includes(next.density) || !['small', 'normal', 'large'].includes(next.fontScale)) {
+          toast('قيمة إعدادات غير صالحة', 'error');
+          return;
+        }
+        try { localStorage.setItem('aetherium-preferences-v1', JSON.stringify(next)); } catch (error) {
+          toast('تعذر حفظ التفضيلات على هذا الجهاز', 'error');
+          return;
+        }
+        this.current = next;
+        this.apply();
+        toast('تم حفظ تفضيلات التطبيق', 'success');
+      },
+      reset() {
+        this.current = { ...this.defaults };
+        try { localStorage.removeItem('aetherium-preferences-v1'); } catch (error) {
+          toast('تعذر إعادة ضبط التفضيلات', 'error');
+          return;
+        }
+        this.bind();
+        this.apply();
+        toast('تمت استعادة تفضيلات التطبيق', 'success');
+      }
+    };
+
+    /* =====================================================================
        WORKSPACE IDENTITY + TEAM ACCESS EDITOR (local prototype)
        ===================================================================== */
     const workspaceSettings = {
@@ -2253,6 +2384,7 @@
       if (window.lucide) lucide.createIcons();
 
       themeSwitch.init();
+      appPreferences.init();
       languageSettings.init();
       workspaceSettings.init();
       globalSearch.init();
