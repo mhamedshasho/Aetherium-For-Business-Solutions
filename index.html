@@ -1603,7 +1603,7 @@
               <div>
                 <div class="eyebrow">الإعدادات</div>
                 <h1>إعدادات مساحة العمل</h1>
-                <p class="sub">التفضيلات، هوية مساحة العمل، وإدارة الفريق</p>
+                <p class="sub">التفضيلات وهوية مساحة العمل</p>
               </div>
               <div class="actions">
                 <button class="btn-primary"><i data-lucide="save"></i> حفظ التغييرات</button>
@@ -1681,10 +1681,14 @@
                 </div>
 
                 <div class="card">
-                  <div class="card-head"><div><div class="card-title">إدارة أعضاء الفريق والصلاحيات</div><div class="card-sub">عدّل أسماء الأعضاء ومسمياتهم وأدوارهم وصلاحياتهم</div></div><i data-lucide="users-round"></i></div>
-                  <div id="team-editor" class="team-editor" aria-live="polite"></div>
-                  <div class="settings-actions"><button class="btn-primary" id="add-team-member-btn" type="button"><i data-lucide="user-plus"></i> إضافة عضو</button><button class="btn-ghost" id="save-team-btn" type="button"><i data-lucide="save"></i> حفظ الفريق والصلاحيات</button></div>
-                  <p class="settings-footnote">هذه واجهة إدارة محلية للنسخة التجريبية فقط؛ لا تنشئ حسابات فعلية ولا تفرض صلاحيات على خادم. يلزم ربطها بمصادقة وقاعدة بيانات مع تحقق صلاحيات من جهة الخادم قبل استخدامها مع فريق حقيقي.</p>
+                  <div class="card-head">
+                    <div>
+                      <div class="card-title">إدارة الفريق والصلاحيات</div>
+                      <div class="card-sub">غير متاحة في وضع المعاينة</div>
+                    </div>
+                    <i data-lucide="lock"></i>
+                  </div>
+                  <p class="settings-footnote">تظهر إدارة الأعضاء والأدوار والصلاحيات للمالك أو المسؤول المخوّل فقط بعد ربط الخادم وتسجيل الدخول. لا تُدار الصلاحيات من هذا الجهاز محلياً.</p>
                 </div>
 
                 <div class="card">
@@ -2612,26 +2616,17 @@
         appName: 'Aetherium', appSubtitle: 'For Business Solutions', companyName: '',
         userName: '', userRole: '', brandImage: '', profilePhoto: ''
       },
-      members: [],
-      permissionLabels: { overview:'Overview', sales:'Sales', finance:'Finance', invoices:'Invoices', customers:'Customers', operations:'Operations', reports:'Reports', alerts:'Alerts', settings:'Settings' },
       init() {
         try {
           const saved = JSON.parse(localStorage.getItem('aetherium-identity') || 'null');
           if (saved) Object.assign(this.defaults, saved);
           this.defaults.appName = 'Aetherium';
-          const members = JSON.parse(localStorage.getItem('aetherium-team') || '[]');
-          const demoNames = new Set(['Alex Morgan','Sarah Chen','Marcus Reed','Priya Nair','David Okafor']);
-          if (Array.isArray(members)) this.members = members.filter(member => !demoNames.has(member.name));
         } catch (e) { console.warn('Could not load local workspace preferences', e); }
-        this.bindIdentity(); this.applyIdentity(); this.renderTeam();
+        this.bindIdentity(); this.applyIdentity();
         document.getElementById('save-identity-btn')?.addEventListener('click', () => this.saveIdentity());
         document.getElementById('reset-identity-btn')?.addEventListener('click', () => this.resetIdentity());
         document.getElementById('setting-brand-image')?.addEventListener('change', e => this.readBrandImage(e.target.files?.[0], 'brandImage'));
         document.getElementById('setting-profile-photo')?.addEventListener('change', e => this.readBrandImage(e.target.files?.[0], 'profilePhoto'));
-        document.getElementById('add-team-member-btn')?.addEventListener('click', () => {
-          toast('ستتم إضافة أعضاء الفريق عبر رابط دعوة آمن بعد إكمال ربط Supabase.', 'info');
-        });
-        document.getElementById('save-team-btn')?.addEventListener('click', () => this.saveTeam());
       },
       bindIdentity() {
         const map = { 'setting-app-subtitle':'appSubtitle', 'setting-company-name':'companyName', 'setting-user-name':'userName', 'setting-user-role':'userRole' };
@@ -2672,30 +2667,6 @@
         try { localStorage.removeItem('aetherium-identity'); } catch(e) {}
         this.bindIdentity(); this.applyIdentity(); toast('تمت استعادة هوية Aetherium الافتراضية', 'success');
       },
-      renderTeam() {
-        const root=document.getElementById('team-editor'); if(!root) return;
-        const roles=['Administrator','Manager','Member','Read only'];
-        root.innerHTML=this.members.map((m,i)=>`<div class="team-member" data-member-index="${i}">
-          <div class="team-member-main"><strong>${escapeHtml(m.name)}</strong><small>Team member ${i+1}</small></div>
-          <label class="settings-field"><span>Name</span><input class="settings-input" data-member-name value="${escapeHtml(m.name)}" maxlength="48"></label>
-          <label class="settings-field"><span>Job title</span><input class="settings-input" data-member-job value="${escapeHtml(m.job)}" maxlength="64"></label>
-          <label class="settings-field"><span>Access role</span><select class="setting-select" data-member-role>${roles.map(r=>`<option ${m.role===r?'selected':''}>${r}</option>`).join('')}</select></label>
-          <div class="permission-list">${Object.entries(this.permissionLabels).map(([key,label])=>`<label><input type="checkbox" data-permission="${key}" ${m.permissions.includes(key)?'checked':''}> ${label}</label>`).join('')}</div>
-          <button class="btn-ghost" type="button" data-remove-member="${i}" aria-label="Remove member"><i data-lucide="trash-2"></i> Remove</button>
-        </div>`).join('');
-        root.querySelectorAll('[data-remove-member]').forEach(btn=>btn.addEventListener('click',()=>{ this.members.splice(Number(btn.dataset.removeMember),1); this.renderTeam(); }));
-        if(window.lucide) lucide.createIcons();
-      },
-      saveTeam() {
-        const rows=[...document.querySelectorAll('#team-editor .team-member')];
-        this.members=rows.map(row=>({
-          name:row.querySelector('[data-member-name]').value.trim() || 'Unnamed member',
-          job:row.querySelector('[data-member-job]').value.trim() || 'Team member',
-          role:row.querySelector('[data-member-role]').value,
-          permissions:[...row.querySelectorAll('[data-permission]:checked')].map(el=>el.dataset.permission)
-        }));
-        this.renderTeam(); toast('إدارة صلاحيات الفريق ستتم على الخادم بعد إكمال ربط Supabase.', 'info');
-      }
     };
 
     /* =====================================================================
@@ -2817,6 +2788,27 @@
       document.body.style.paddingTop = '54px';
     }
 
+    function lockPreviewBusinessControls() {
+      const selectors = [
+        '#view-sales .page-header .actions button',
+        '#view-finance .page-header .actions button',
+        '#view-ops .page-header .actions button',
+        '#view-reports .page-header .actions button',
+        '#view-alerts .page-header .actions button',
+        '#view-customers .page-header .actions button',
+        '#view-invoice input',
+        '#view-invoice select',
+        '#view-invoice textarea',
+        '#view-invoice button',
+        '[id$="-refresh"]'
+      ];
+      document.querySelectorAll(selectors.join(',')).forEach(control => {
+        control.disabled = true;
+        control.setAttribute('aria-disabled', 'true');
+        if (!control.title) control.title = 'يتطلب ربط الخادم وتسجيل الدخول';
+      });
+    }
+
     function formatMoney(v) {
       const sign = v < 0 ? '−' : '';
       const abs = Math.abs(v);
@@ -2896,6 +2888,7 @@
        ===================================================================== */
     document.addEventListener('DOMContentLoaded', () => {
       showBackendUnavailableBanner();
+      lockPreviewBusinessControls();
       if (window.lucide) lucide.createIcons();
 
       themeSwitch.init();
