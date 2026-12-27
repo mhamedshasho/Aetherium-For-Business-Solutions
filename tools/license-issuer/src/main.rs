@@ -141,6 +141,76 @@ fn run() -> Result<(), String> {
     Ok(())
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ed25519_dalek::Verifier;
+
+    #[test]
+    fn decodes_a_32_byte_private_seed() {
+        let decoded = decode_seed(&"07".repeat(32)).unwrap();
+        assert_eq!(decoded, [7_u8; 32]);
+    }
+
+    #[test]
+    fn rejects_invalid_private_seed_encodings() {
+        assert!(decode_seed("07").is_err());
+        assert!(decode_seed(&"zz".repeat(32)).is_err());
+    }
+
+    #[test]
+    fn generated_key_pair_matches_and_private_file_is_restricted() {
+        let unique = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+        let directory = env::temp_dir().join(format!("aetherium-issuer-test-{}-{unique}", std::process::id()));
+        fs::create_dir_all(&directory).unwrap();
+        let private_path = directory.join("owner.key");
+        let public_path = directory.join("owner-public.hex");
+
+        generate_keypair(&private_path, &public_path).unwrap();
+
+        let private_hex = fs::read_to_string(&private_path).unwrap();
+        let public_hex = fs::read_to_string(&public_path).unwrap();
+        let seed = decode_seed(&private_hex).unwrap();
+        let signing_key = SigningKey::from_bytes(&seed);
+        let expected_public = signing_key.verifying_key().to_bytes().iter()
+            .map(|byte| format!("{byte:02x}")).collect::<String>();
+        assert_eq!(public_hex, expected_public);
+        assert_eq!(private_hex.len(), 64);
+
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(fs::metadata(&private_path).unwrap().permissions().mode() & 0o777, 0o600);
+        }
+
+        fs::remove_dir_all(directory).unwrap();
+    }
+
+    #[test]
+    fn issuer_signature_matches_desktop_payload_serialization_contract() {
+        let signing_key = SigningKey::from_bytes(&[11_u8; 32]);
+        let payload = LicensePayload {
+            schema_version: SCHEMA_VERSION,
+            product_id: PRODUCT_ID.to_string(),
+            license_id: "AET-TEST-1".to_string(),
+            customer_id: "CUSTOMER-TEST-1".to_string(),
+            license_type: "lifetime".to_string(),
+            issued_at_unix: 1_798_000_000,
+            device_fingerprint: "ab".repeat(32),
+            edition: "business".to_string(),
+            entitlements: vec!["invoices".to_string(), "customers".to_string()],
+        };
+        let bytes = serde_json::to_vec(&payload).unwrap();
+        let signature = signing_key.sign(&bytes);
+        signing_key.verifying_key().verify(&bytes, &signature).unwrap();
+
+        let serialized = String::from_utf8(bytes).unwrap();
+        for field in ["schema_version", "product_id", "license_id", "customer_id", "license_type", "issued_at_unix", "device_fingerprint", "edition", "entitlements"] {
+            assert!(serialized.contains(&format!("\"{field}\"")));
+        }
+    }
+}
+
 fn main() {
     if let Err(error) = run() {
         eprintln!("License issuance failed: {error}");
