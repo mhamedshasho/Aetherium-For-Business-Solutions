@@ -28,6 +28,17 @@ required(sql.includes("aetherium_guard_organization_owner_before"), "Organizatio
 required(sql.includes("aetherium_guard_customer_identity"), "Customer creator/tenant identity trigger is missing.");
 required(sql.includes("aetherium_guard_invoice_identity"), "Invoice creator/tenant identity trigger is missing.");
 required(sql.includes("aetherium_guard_business_record_identity"), "Business record creator/tenant identity trigger is missing.");
+required(sql.includes("new.role = 'owner' and old.role <> 'owner'"), "The workspace owner must be able to update non-role profile fields.");
+required(!/function public\\.aetherium_guard_membership_update\\(\\)[\\s\\S]*?security definer/i.test(sql), "Membership trigger must not run with definer privileges.");
+required(!/function public\\.aetherium_guard_organization_owner\\(\\)[\\s\\S]*?security definer/i.test(sql), "Organization trigger must not run with definer privileges.");
+required(!/function public\\.aetherium_guard_business_record_identity\\(\\)[\\s\\S]*?security definer/i.test(sql), "Record identity trigger must not run with definer privileges.");
+required(/function public\\.accept_aetherium_invitation\\(p_token text\\)[\\s\\S]*?security definer[\\s\\S]*?set search_path = ''/i.test(sql), "Invitation acceptance must use an empty search_path.");
+required(sql.includes("revoke all on function public.aetherium_has_permission(uuid, text) from public, anon;"), "Permission helper must not be executable by anon or PUBLIC.");
+required(sql.includes("grant execute on function public.aetherium_has_permission(uuid, text) to authenticated;"), "Authenticated RLS policies need permission-helper execution.");
+required(sql.includes("revoke all on function public.accept_aetherium_invitation(text) from public, anon;"), "Invitation acceptance must not be executable by anon or PUBLIC.");
+required(sql.includes("grant execute on function public.accept_aetherium_invitation(text) to authenticated;"), "Signed-in workers must be able to accept invitations.");
+required(!sql.includes("raw_user_meta_data"), "Authorization must not trust user-editable metadata.");
+
 required(!invite.includes('Access-Control-Allow-Origin": "*"'), "Invitation endpoint must not use wildcard CORS.");
 required(invite.includes("AETHERIUM_ALLOWED_ORIGINS"), "Invitation endpoint origin allowlist is missing.");
 required(invite.includes("aetherium_consume_rate_limit"), "Server-side invitation rate limiting is missing.");
