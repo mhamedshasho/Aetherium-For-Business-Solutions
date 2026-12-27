@@ -45,5 +45,14 @@ jobs:
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
 
+      - name: Prepare Tauri frontend assets
+        run: |
+          mkdir -p desktop/dist
+          cp index.html desktop/dist/index.html
+          cp styles.css desktop/dist/styles.css
+
       - name: Test native Rust engines
         run: cargo test --manifest-path desktop/src-tauri/Cargo.toml
+
+      - name: Test owner license issuer
+        run: cargo test --manifest-path tools/license-issuer/Cargo.toml
