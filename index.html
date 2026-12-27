@@ -2282,24 +2282,46 @@
 
       calc() {
         const items = state.invoice.items;
+        const revision = (this.calculationRevision || 0) + 1;
+        this.calculationRevision = revision;
         let subtotal = 0;
-        items.forEach((it, i) => {
-          const total = (it.qty || 0) * (it.price || 0);
-          subtotal += total;
-          const cell = document.querySelector(`[data-row-total="${i}"]`);
-          if (cell) cell.textContent = formatMoney(total);
+        items.forEach((item, index) => {
+          const lineTotal = (Number(item.qty) || 0) * (Number(item.price) || 0);
+          subtotal += lineTotal;
+          const cell = document.querySelector('[data-row-total="' + index + '"]');
+          if (cell) cell.textContent = formatMoney(lineTotal);
         });
         const discount = subtotal * ((state.invoice.discountPct || 0) / 100);
         const taxable = subtotal - discount;
         const vat = taxable * 0.15;
         const total = taxable + vat;
-
+        const renderNativeTotals = values => {
+          if (revision !== this.calculationRevision) return;
+          values.lineTotalsMinor.forEach((minor, index) => {
+            const cell = document.querySelector('[data-row-total="' + index + '"]');
+            if (cell) cell.textContent = formatMoney(minor / 100);
+          });
+          document.getElementById('inv-subtotal').textContent = formatMoney(values.subtotalMinor / 100);
+          document.getElementById('inv-discount').textContent = '−' + formatMoney(values.discountMinor / 100);
+          document.getElementById('inv-vat').textContent = formatMoney(values.taxMinor / 100);
+          document.getElementById('inv-total').textContent = formatMoney(values.totalMinor / 100);
+        };
         document.getElementById('inv-subtotal').textContent = formatMoney(subtotal);
         document.getElementById('inv-discount').textContent = '−' + formatMoney(discount);
         document.getElementById('inv-vat').textContent = formatMoney(vat);
         document.getElementById('inv-total').textContent = formatMoney(total);
+        const invokeNative = window.__TAURI__?.core?.invoke;
+        if (typeof invokeNative === 'function') {
+          invokeNative('calculate_invoice_totals', {
+            items: items.map(item => ({
+              quantityMilli: Math.round((Number(item.qty) || 0) * 1000),
+              unitPriceMinor: Math.round((Number(item.price) || 0) * 100),
+            })),
+            discountBps: Math.round(Math.min(100, Math.max(0, Number(state.invoice.discountPct) || 0)) * 100),
+            taxBps: 1500,
+          }).then(renderNativeTotals).catch(error => console.error('Native invoice calculation failed:', error));
+        }
       },
-
       renderPreview() {
         const inv = state.invoice;
         const cust = state.customers.find(c => c.id === inv.customerId) || null;
