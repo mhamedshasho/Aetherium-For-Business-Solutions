@@ -24,6 +24,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
   <link rel="stylesheet" href="./styles.css" />
@@ -117,6 +118,41 @@
               <div class="actions">
                 <button class="btn-ghost" type="button" disabled title="يتطلب ربط الخادم"><i data-lucide="download"></i> تصدير</button>
                 <button class="btn-primary" type="button" disabled title="يتطلب ربط الخادم"><i data-lucide="refresh-cw"></i> تحديث البيانات</button>
+              </div>
+            </div>
+
+            <div class="section">
+              <div class="card access-card" id="workspace-access-card">
+                <div class="card-head"><div><div class="card-title">إعداد مساحة العمل أو الانضمام إليها</div><div class="card-sub">المالك ينشئ الحساب ومساحة العمل؛ العامل يلصق رابط الدعوة أو رمزها هنا</div></div><i data-lucide="key-round"></i></div>
+                <div class="access-grid">
+                  <section class="access-pane" aria-labelledby="owner-access-title">
+                    <h2 id="owner-access-title">للمالك أو العامل: إنشاء الحساب أو تسجيل الدخول</h2>
+                    <p class="settings-footnote">أنشئ حساب Supabase ومشروعاً من supabase.com أولاً، ثم أدخل رابط المشروع والمفتاح العام في الإعدادات.</p>
+                    <label class="settings-field"><span>البريد الإلكتروني</span><input class="settings-input" id="account-email" type="email" autocomplete="username" inputmode="email" required></label>
+                    <label class="settings-field"><span>كلمة المرور</span><input class="settings-input" id="account-password" type="password" autocomplete="current-password" minlength="8" required></label>
+                    <div class="settings-actions"><button class="btn-primary" id="account-sign-in" type="button">تسجيل الدخول</button><button class="btn-ghost" id="account-sign-up" type="button">إنشاء حساب</button><button class="btn-ghost" id="account-sign-out" type="button" hidden>تسجيل الخروج</button></div>
+                    <label class="settings-field"><span>اسم مساحة العمل الجديدة</span><input class="settings-input" id="workspace-name" maxlength="120" placeholder="اسم شركتك"></label>
+                    <button class="btn-primary" id="create-workspace" type="button" disabled>إنشاء مساحة عمل للمالك</button>
+                    <div class="workspace-membership" id="workspace-membership" aria-live="polite"></div>
+                  </section>
+                  <section class="access-pane" aria-labelledby="worker-join-title">
+                    <h2 id="worker-join-title">للعامل: الانضمام بدعوة</h2>
+                    <p class="settings-footnote">اطلب رابط الدعوة من مالك مساحة العمل، ثم الصقه هنا. سجّل الدخول أولاً؛ تبدأ كزائر بلا وصول إلى بيانات الأعمال.</p>
+                    <label class="settings-field"><span>رابط الدعوة أو الرمز</span><textarea class="settings-input" id="worker-invitation-input" rows="3" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="الصق رابط الدعوة أو الرمز"></textarea></label>
+                    <button class="btn-primary" id="accept-worker-invitation" type="button" disabled>قبول الدعوة والانضمام</button>
+                    <p class="setup-status" id="account-status" role="status" aria-live="polite">إعداد الحساب متاح بعد ربط Supabase في الإعدادات.</p>
+                  </section>
+                </div>
+                <section class="owner-invite" id="owner-invite-panel" hidden aria-labelledby="owner-invite-title">
+                  <h2 id="owner-invite-title">دعوة عامل إلى مساحة العمل</h2>
+                  <div class="settings-actions"><label class="settings-field"><span>بريد العامل الإلكتروني</span><input class="settings-input" id="worker-email" type="email" autocomplete="email" inputmode="email"></label><button class="btn-primary" id="create-worker-invitation" type="button">إنشاء رابط دعوة</button></div>
+                  <label class="settings-field"><span>رابط الدعوة — انسخه وشاركه مع العامل</span><textarea class="settings-input" id="generated-invitation-link" rows="3" readonly></textarea></label>
+                  <button class="btn-ghost" id="copy-worker-invitation" type="button" disabled>نسخ الرابط</button>
+                  <div class="team-permissions" id="team-permissions-panel" hidden>
+                    <div class="card-head"><div><div class="card-title">أعضاء الفريق والصلاحيات</div><div class="card-sub">امنح كل عامل أقل صلاحية يحتاجها. التغييرات تحفظها قاعدة البيانات.</div></div><button class="btn-ghost" id="refresh-team-members" type="button">تحديث القائمة</button></div>
+                    <div id="team-member-list" aria-live="polite"><p class="empty-table-state">اضغط تحديث القائمة لتحميل أعضاء مساحة العمل.</p></div>
+                  </div>
+                </section>
               </div>
             </div>
 
@@ -1089,6 +1125,40 @@
         'يتم حفظ التخصيص محلياً في هذا المتصفح. استخدم شعاراً تملك حق استخدامه.':['Customization is saved locally in this browser. Use a logo you have the right to use.','Özelleştirme bu tarayıcıda yerel olarak kaydedilir. Kullanım hakkına sahip olduğunuz bir logo kullanın.','La personnalisation est enregistrée localement dans ce navigateur. Utilisez un logo que vous êtes autorisé à utiliser.','La personalización se guarda localmente en este navegador. Usa un logotipo que tengas derecho a utilizar.','Die Anpassungen werden lokal in diesem Browser gespeichert. Verwenden Sie ein Logo, für das Sie die Nutzungsrechte besitzen.'],
         'غير متاحة في وضع المعاينة':['Unavailable in preview mode','Önizleme modunda kullanılamaz','Indisponible en mode aperçu','No disponible en modo de vista previa','Im Vorschaumodus nicht verfügbar'],
         'تظهر إدارة الأعضاء والأدوار والصلاحيات للمالك أو المسؤول المخوّل فقط بعد ربط الخادم وتسجيل الدخول. لا تُدار الصلاحيات من هذا الجهاز محلياً.':['Team members, roles, and permissions can only be managed by an owner or authorized administrator after connecting the server and signing in. Permissions are not managed locally on this device.','Ekip üyeleri, roller ve izinler yalnızca sunucuya bağlanıp oturum açıldıktan sonra sahip veya yetkili yönetici tarafından yönetilebilir. İzinler bu cihazda yerel olarak yönetilmez.','Les membres, rôles et autorisations ne peuvent être gérés que par le propriétaire ou un administrateur autorisé après connexion au serveur et authentification. Les autorisations ne sont pas gérées localement sur cet appareil.','Los miembros, roles y permisos solo pueden ser gestionados por el propietario o un administrador autorizado después de conectar el servidor e iniciar sesión. Los permisos no se administran localmente en este dispositivo.','Teammitglieder, Rollen und Berechtigungen können erst nach Serververbindung und Anmeldung vom Eigentümer oder einem autorisierten Administrator verwaltet werden. Berechtigungen werden nicht lokal auf diesem Gerät verwaltet.'],
+        'للمالك أو العامل: إنشاء الحساب أو تسجيل الدخول':['Owner or worker: create an account or sign in', 'Sahip veya çalışan: hesap oluşturun veya giriş yapın', 'Propriétaire ou employé : créer un compte ou se connecter', 'Propietario o trabajador: crear una cuenta o iniciar sesión', 'Eigentümer oder Mitarbeitende: Konto erstellen oder anmelden'],
+        'تم إنشاء مساحة العمل، لكن تعذر تهيئة إعداداتها. اطلب الدعم قبل استخدام بيانات الأعمال.':['Workspace created, but its settings could not be initialized. Contact support before entering business data.', 'Çalışma alanı oluşturuldu ancak ayarları başlatılamadı. İş verisi girmeden önce destek alın.', 'Espace créé, mais ses paramètres n’ont pas pu être initialisés. Contactez le support avant de saisir des données métier.', 'Se creó el espacio, pero no se pudieron inicializar sus ajustes. Contacta con soporte antes de introducir datos empresariales.', 'Arbeitsbereich erstellt, aber Einstellungen konnten nicht initialisiert werden. Wenden Sie sich an den Support, bevor Sie Geschäftsdaten eingeben.'],
+        'لم تُحدّث الصلاحيات. تحقق من دورك وإمكانية الوصول إلى هذا العضو.':['Permissions were not updated. Check your role and access to this member.', 'İzinler güncellenmedi. Rolünüzü ve bu üyeye erişiminizi kontrol edin.', 'Autorisations non mises à jour. Vérifiez votre rôle et l’accès à ce membre.', 'No se actualizaron los permisos. Comprueba tu rol y el acceso a este miembro.', 'Berechtigungen wurden nicht aktualisiert. Prüfen Sie Ihre Rolle und den Zugriff auf dieses Mitglied.'],
+        'خادم Supabase غير متاح الآن. أوقفت العملية ولم تُحفظ تغييرات.':['Supabase is currently unavailable. The operation was stopped and no changes were saved.', 'Supabase şu anda kullanılamıyor. İşlem durduruldu ve değişiklikler kaydedilmedi.', 'Supabase est actuellement indisponible. L’opération a été arrêtée et aucune modification n’a été enregistrée.', 'Supabase no está disponible. La operación se detuvo y no se guardaron cambios.', 'Supabase ist derzeit nicht erreichbar. Der Vorgang wurde gestoppt; es wurden keine Änderungen gespeichert.'],
+        'تعذر الوصول إلى خادم Supabase. أوقفت Aetherium عمليات الخادم حتى عودة الاتصال.':['Cannot reach Supabase. Aetherium has paused server operations until the connection returns.', 'Supabase sunucusuna ulaşılamıyor. Bağlantı geri gelene kadar sunucu işlemleri durduruldu.', 'Impossible de joindre Supabase. Aetherium a suspendu les opérations serveur jusqu’au rétablissement de la connexion.', 'No se puede acceder a Supabase. Aetherium pausó las operaciones del servidor hasta recuperar la conexión.', 'Supabase ist nicht erreichbar. Aetherium hat Serveraktionen bis zur Wiederherstellung der Verbindung angehalten.'],
+        'اتصال Supabase مستقر. تذكير: عمليات بيانات الأعمال لا تزال مقفلة حتى اكتمال اختبارات الإنتاج.':['Supabase is reachable. Reminder: business-data operations remain locked until production tests are complete.', 'Supabase erişilebilir. Hatırlatma: üretim testleri tamamlanana kadar iş verisi işlemleri kilitlidir.', 'Supabase est accessible. Rappel : les opérations métier restent bloquées jusqu’à la fin des tests de production.', 'Supabase está accesible. Recuerda: las operaciones de datos siguen bloqueadas hasta completar las pruebas de producción.', 'Supabase ist erreichbar. Hinweis: Geschäftsdatenaktionen bleiben bis zum Abschluss der Produktionstests gesperrt.'],
+        'إعداد مساحة العمل أو الانضمام إليها':['Set up or join a workspace', 'Çalışma alanı oluşturun veya katılın', 'Configurer ou rejoindre un espace de travail', 'Configurar o unirse a un espacio de trabajo', 'Arbeitsbereich einrichten oder beitreten'],
+        'المالك ينشئ الحساب ومساحة العمل؛ العامل يلصق رابط الدعوة أو رمزها هنا':['Owners create an account and workspace; workers paste their invitation link or code here', 'Sahipler hesap ve çalışma alanı oluşturur; çalışanlar davet bağlantısını veya kodunu buraya yapıştırır', 'Les propriétaires créent un compte et un espace ; les employés collent ici leur lien ou code d’invitation', 'Los propietarios crean una cuenta y un espacio; los trabajadores pegan aquí su enlace o código de invitación', 'Eigentümer erstellen Konto und Arbeitsbereich; Mitarbeitende fügen hier ihren Einladungslink oder -code ein'],
+        'للمالك: إنشاء الحساب أو تسجيل الدخول':['Owner: create an account or sign in', 'Sahip: hesap oluştur veya giriş yap', 'Propriétaire : créer un compte ou se connecter', 'Propietario: crear una cuenta o iniciar sesión', 'Eigentümer: Konto erstellen oder anmelden'],
+        'أنشئ حساب Supabase ومشروعاً من supabase.com أولاً، ثم أدخل رابط المشروع والمفتاح العام في الإعدادات.':['First create a Supabase account and project at supabase.com, then enter the project URL and public key in Settings.', 'Önce supabase.com üzerinden Supabase hesabı ve proje oluşturun, ardından proje URL’sini ve genel anahtarı Ayarlar’a girin.', 'Créez d’abord un compte et un projet Supabase sur supabase.com, puis saisissez l’URL du projet et la clé publique dans les paramètres.', 'Primero crea una cuenta y un proyecto de Supabase en supabase.com; luego introduce la URL del proyecto y la clave pública en Configuración.', 'Erstellen Sie zuerst ein Supabase-Konto und -Projekt auf supabase.com und geben Sie dann Projekt-URL und öffentlichen Schlüssel in den Einstellungen ein.'],
+        'تسجيل الدخول':['Sign in', 'Giriş yap', 'Se connecter', 'Iniciar sesión', 'Anmelden'],
+        'إنشاء حساب':['Create account', 'Hesap oluştur', 'Créer un compte', 'Crear cuenta', 'Konto erstellen'],
+        'تسجيل الخروج':['Sign out', 'Çıkış yap', 'Se déconnecter', 'Cerrar sesión', 'Abmelden'],
+        'اسم مساحة العمل الجديدة':['New workspace name', 'Yeni çalışma alanı adı', 'Nom du nouvel espace de travail', 'Nombre del nuevo espacio de trabajo', 'Name des neuen Arbeitsbereichs'],
+        'اسم شركتك':['Your company name', 'Şirketinizin adı', 'Nom de votre entreprise', 'Nombre de tu empresa', 'Ihr Firmenname'],
+        'إنشاء مساحة عمل للمالك':['Create owner workspace', 'Sahip çalışma alanı oluştur', 'Créer l’espace du propriétaire', 'Crear espacio del propietario', 'Arbeitsbereich des Eigentümers erstellen'],
+        'للعامل: الانضمام بدعوة':['Worker: join with invitation', 'Çalışan: davetle katıl', 'Employé : rejoindre avec une invitation', 'Trabajador: unirse con invitación', 'Mitarbeitende: per Einladung beitreten'],
+        'اطلب رابط الدعوة من مالك مساحة العمل، ثم الصقه هنا. سجّل الدخول أولاً؛ تبدأ كزائر بلا وصول إلى بيانات الأعمال.':['Ask the workspace owner for an invitation link and paste it here. Sign in first; you join as a visitor with no business-data access.', 'Çalışma alanı sahibinden davet bağlantısı isteyip buraya yapıştırın. Önce giriş yapın; iş verilerine erişimi olmayan ziyaretçi olarak katılırsınız.', 'Demandez un lien d’invitation au propriétaire et collez-le ici. Connectez-vous d’abord ; vous rejoignez l’espace comme visiteur sans accès aux données métier.', 'Pide al propietario un enlace de invitación y pégalo aquí. Inicia sesión primero; entras como visitante sin acceso a los datos empresariales.', 'Bitten Sie den Eigentümer um einen Einladungslink und fügen Sie ihn hier ein. Melden Sie sich zuerst an; Sie treten als Besucher ohne Zugriff auf Geschäftsdaten bei.'],
+        'رابط الدعوة أو الرمز':['Invitation link or code', 'Davet bağlantısı veya kodu', 'Lien ou code d’invitation', 'Enlace o código de invitación', 'Einladungslink oder -code'],
+        'الصق رابط الدعوة أو الرمز':['Paste invitation link or code', 'Davet bağlantısını veya kodunu yapıştırın', 'Collez le lien ou le code d’invitation', 'Pega el enlace o código de invitación', 'Einladungslink oder -code einfügen'],
+        'قبول الدعوة والانضمام':['Accept invitation and join', 'Daveti kabul et ve katıl', 'Accepter l’invitation et rejoindre', 'Aceptar invitación y unirse', 'Einladung annehmen und beitreten'],
+        'إعداد الحساب متاح بعد ربط Supabase في الإعدادات.':['Account setup is available after connecting Supabase in Settings.', 'Hesap kurulumu, Ayarlar’dan Supabase bağlandıktan sonra kullanılabilir.', 'La configuration du compte est disponible après connexion de Supabase dans les paramètres.', 'La configuración de la cuenta está disponible después de conectar Supabase en Configuración.', 'Die Kontoeinrichtung ist nach der Verbindung mit Supabase in den Einstellungen verfügbar.'],
+        'دعوة عامل إلى مساحة العمل':['Invite a worker to the workspace', 'Çalışma alanına çalışan davet et', 'Inviter un employé dans l’espace de travail', 'Invitar a un trabajador al espacio de trabajo', 'Mitarbeitende zum Arbeitsbereich einladen'],
+        'بريد العامل الإلكتروني':['Worker email', 'Çalışanın e-postası', 'E-mail de l’employé', 'Correo del trabajador', 'E-Mail der mitarbeitenden Person'],
+        'إنشاء رابط دعوة':['Create invitation link', 'Davet bağlantısı oluştur', 'Créer un lien d’invitation', 'Crear enlace de invitación', 'Einladungslink erstellen'],
+        'رابط الدعوة — انسخه وشاركه مع العامل':['Invitation link — copy and share with the worker', 'Davet bağlantısı — kopyalayıp çalışanla paylaşın', 'Lien d’invitation — copiez-le et partagez-le', 'Enlace de invitación: cópialo y compártelo', 'Einladungslink — kopieren und mit Mitarbeitenden teilen'],
+        'نسخ الرابط':['Copy link', 'Bağlantıyı kopyala', 'Copier le lien', 'Copiar enlace', 'Link kopieren'],
+        'تم تسجيل الدخول.':['Signed in.', 'Giriş yapıldı.', 'Connexion réussie.', 'Sesión iniciada.', 'Angemeldet.'],
+        'تم إنشاء الحساب. أنشئ مساحة العمل للمتابعة.':['Account created. Create a workspace to continue.', 'Hesap oluşturuldu. Devam etmek için bir çalışma alanı oluşturun.', 'Compte créé. Créez un espace de travail pour continuer.', 'Cuenta creada. Crea un espacio de trabajo para continuar.', 'Konto erstellt. Erstellen Sie einen Arbeitsbereich, um fortzufahren.'],
+        'تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيده، ثم سجّل الدخول.':['Account created. Check your email to confirm it, then sign in.', 'Hesap oluşturuldu. E-postanızı doğrulayın ve ardından giriş yapın.', 'Compte créé. Vérifiez votre e-mail pour le confirmer, puis connectez-vous.', 'Cuenta creada. Confirma el correo y luego inicia sesión.', 'Konto erstellt. Bestätigen Sie es per E-Mail und melden Sie sich dann an.'],
+        'تم قبول الدعوة. تبدأ عضويتك كزائر بلا صلاحيات؛ اطلب من المالك منحك الصلاحيات المناسبة.':['Invitation accepted. You join as a visitor with no permissions; ask the owner to grant the access you need.', 'Davet kabul edildi. İzinleri olmayan ziyaretçi olarak katıldınız; gerekli erişimi sahibinden isteyin.', 'Invitation acceptée. Vous rejoignez l’espace comme visiteur sans autorisations ; demandez au propriétaire les accès nécessaires.', 'Invitación aceptada. Entras como visitante sin permisos; pide al propietario el acceso necesario.', 'Einladung angenommen. Sie treten als Besucher ohne Berechtigungen bei; bitten Sie den Eigentümer um die nötigen Zugriffsrechte.'],
+        'تم إنشاء رابط دعوة صالح لمدة 7 أيام. انسخه وشاركه بأمان مع العامل.':['Invitation link created; it is valid for 7 days. Copy it and share it securely with the worker.', 'Davet bağlantısı oluşturuldu; 7 gün geçerlidir. Kopyalayıp çalışanla güvenli biçimde paylaşın.', 'Lien créé, valable 7 jours. Copiez-le et partagez-le de manière sécurisée avec l’employé.', 'Enlace creado; válido durante 7 días. Cópialo y compártelo de forma segura.', 'Einladungslink erstellt; 7 Tage gültig. Kopieren und sicher teilen.'],
+        'تم نسخ رابط الدعوة. شاركه مع العامل فقط.':['Invitation link copied. Share it only with the worker.', 'Davet bağlantısı kopyalandı. Yalnızca çalışanla paylaşın.', 'Lien copié. Partagez-le uniquement avec l’employé.', 'Enlace copiado. Compártelo solo con el trabajador.', 'Einladungslink kopiert. Teilen Sie ihn nur mit der eingeladenen Person.'],
+        'انقطع اتصال الإنترنت — لا يوجد عمل دون اتصال. لم تُرسل أي تغييرات.':['Internet connection lost — offline work is not available. No changes were sent.', 'İnternet bağlantısı kesildi — çevrimdışı çalışma kullanılamaz. Hiçbir değişiklik gönderilmedi.', 'Connexion Internet perdue — le mode hors ligne n’est pas disponible. Aucun changement n’a été envoyé.', 'Se perdió la conexión a Internet: no hay modo sin conexión. No se enviaron cambios.', 'Internetverbindung unterbrochen — Offline-Arbeit ist nicht verfügbar. Es wurden keine Änderungen gesendet.'],
         'إعداد اتصال الخادم':['Server connection setup', 'Sunucu bağlantısı kurulumu', 'Configuration de la connexion serveur', 'Configuración de conexión al servidor', 'Serververbindung einrichten'],
         'إعداد آمن خطوة بخطوة — لا تضع مفاتيح سرية هنا':['Secure setup, step by step — never enter secret keys here', 'Güvenli kurulum adım adım — gizli anahtarları buraya girmeyin', 'Configuration sécurisée étape par étape — ne saisissez jamais de clés secrètes ici', 'Configuración segura paso a paso: no introduzcas claves secretas aquí', 'Sichere Einrichtung Schritt für Schritt — geben Sie hier niemals geheime Schlüssel ein'],
         'أنشئ مشروع Supabase خاصاً بمساحة عملك.':['Create a Supabase project for your workspace.', 'Çalışma alanınız için bir Supabase projesi oluşturun.', 'Créez un projet Supabase pour votre espace de travail.', 'Crea un proyecto de Supabase para tu espacio de trabajo.', 'Erstellen Sie ein Supabase-Projekt für Ihren Arbeitsbereich.'],
@@ -2031,18 +2101,25 @@
       validUrl(raw) {
         try { const u = new URL(raw); return u.protocol === 'https:' && (u.hostname.endsWith('.supabase.co') || u.hostname === 'supabase.co') && !u.username && !u.password && !u.search && !u.hash; } catch { return false; }
       },
+      validPublicKey(key) {
+        if (typeof key !== 'string' || !key || /service[_-]?role|secret/i.test(key)) return false;
+        if (key.startsWith('sb_publishable_')) return true;
+        const parts=key.split('.');if(parts.length!==3)return false;
+        try { const payload=JSON.parse(atob(parts[1].replace(/-/g,'+').replace(/_/g,'/')));return payload.role==='anon'; } catch { return false; }
+      },
       status(message, kind='') { const el = document.getElementById('server-setup-status'); if (el) { el.textContent = message; el.dataset.state = kind; } },
       save() {
         const {url,key} = this.values();
         if (!this.validUrl(url)) { toast('رابط Supabase غير صالح. استخدم رابط HTTPS ينتهي بـ supabase.co.', 'error'); return; }
-        if (!key || /service[_-]?role|secret/i.test(key)) { toast(key ? 'يبدو أنك أدخلت مفتاحاً سرياً. لا تحفظه هنا. استخدم Publishable / anon key.' : 'أدخل رابط المشروع والمفتاح العام أولاً.', 'error'); return; }
+        if (!this.validPublicKey(key)) { toast(key ? 'يبدو أنك أدخلت مفتاحاً سرياً. لا تحفظه هنا. استخدم Publishable / anon key.' : 'أدخل رابط المشروع والمفتاح العام أولاً.', 'error'); return; }
         try { localStorage.setItem(this.storageKey, JSON.stringify({url:url.replace(/\/$/,''),key})); } catch { toast('تعذر حفظ الإعدادات؛ قد تكون مساحة التخزين ممتلئة.', 'error'); return; }
         this.status('إعداد الاتصال محفوظ على هذا الجهاز. ما زالت عمليات الأعمال مقفلة حتى إكمال المصادقة واختبارات الصلاحيات.', 'saved');
+        accountAccess.configure();
         toast('إعداد الاتصال محفوظ على هذا الجهاز. ما زالت عمليات الأعمال مقفلة حتى إكمال المصادقة واختبارات الصلاحيات.', 'success');
       },
       async test() {
         const {url,key} = this.values();
-        if (!this.validUrl(url) || !key || /service[_-]?role|secret/i.test(key)) { toast('أدخل رابط المشروع والمفتاح العام أولاً.', 'error'); return; }
+        if (!this.validUrl(url) || !this.validPublicKey(key)) { toast('أدخل رابط المشروع والمفتاح العام أولاً.', 'error'); return; }
         const button = document.getElementById('test-server-connection');
         if (button) button.disabled = true;
         const controller = new AbortController(); const timer = setTimeout(() => controller.abort(), 8000);
@@ -2051,10 +2128,121 @@
           if (!response.ok) throw new Error('unavailable');
           this.status('اختبار الاتصال نجح. هذا لا يعني أن المصادقة أو مخطط قاعدة البيانات جاهزان.', 'success');
           toast('اختبار الاتصال نجح. هذا لا يعني أن المصادقة أو مخطط قاعدة البيانات جاهزان.', 'success');
-        } catch { this.status('تعذر الاتصال. تحقق من الرابط والمفتاح وإعدادات الشبكة.', 'error'); toast('تعذر الاتصال. تحقق من الرابط والمفتاح وإعدادات الشبكة.', 'error'); }
+        } catch { accountAccess.serverReachable=false;accountAccess.updateConnectionBanner(true);accountAccess.render();this.status('تعذر الاتصال. تحقق من الرابط والمفتاح وإعدادات الشبكة.', 'error'); toast('تعذر الاتصال. تحقق من الرابط والمفتاح وإعدادات الشبكة.', 'error'); }
         finally { clearTimeout(timer); if (button) button.disabled = false; }
       },
-      clear() { try { localStorage.removeItem(this.storageKey); } catch {} document.getElementById('server-project-url').value=''; document.getElementById('server-publishable-key').value=''; this.status('تم مسح إعداد الخادم من هذا الجهاز.', ''); }
+      async clear() { await accountAccess.resetClient(); try { localStorage.removeItem(this.storageKey); } catch {} document.getElementById('server-project-url').value=''; document.getElementById('server-publishable-key').value=''; this.status('تم مسح إعداد الخادم من هذا الجهاز.', ''); accountAccess.updateConnectionBanner(navigator.onLine); accountAccess.render(); }
+    };
+
+    const accountAccess = {
+      client: null, user: null, membership: null, organizationId: null, serverReachable: null, configuredFingerprint: null, healthTimer: null, authSubscription: null, configGeneration: 0,
+      init() {
+        document.getElementById('account-sign-in')?.addEventListener('click', () => this.signIn());
+        document.getElementById('account-sign-up')?.addEventListener('click', () => this.signUp());
+        document.getElementById('account-sign-out')?.addEventListener('click', () => this.signOut());
+        document.getElementById('create-workspace')?.addEventListener('click', () => this.createWorkspace());
+        document.getElementById('accept-worker-invitation')?.addEventListener('click', () => this.acceptInvitation());
+        document.getElementById('create-worker-invitation')?.addEventListener('click', () => this.createInvitation());
+        document.getElementById('copy-worker-invitation')?.addEventListener('click', () => this.copyInvitation());
+        document.getElementById('refresh-team-members')?.addEventListener('click', () => this.loadTeamMembers());
+        document.getElementById('team-member-list')?.addEventListener('click', event => { const button=event.target.closest('[data-save-member]'); if(button)this.saveTeamMember(button.dataset.saveMember); });
+        const invite = new URLSearchParams(location.search).get('invite');
+        if (invite) document.getElementById('worker-invitation-input').value = location.href;
+        addEventListener('online', () => { this.serverReachable=null; this.probeServer(); this.render(); });
+        addEventListener('offline', () => { this.serverReachable=false; this.updateConnectionBanner(false); this.render(); });
+        this.configure();
+        this.healthTimer=setInterval(()=>this.probeServer(),60000);
+      },
+      async configure() {
+        const config=serverSetup.load();
+        if(!config?.url||!config?.key||!window.supabase?.createClient){await this.resetClient();this.render();return;}
+        const fingerprint=config.url+'|'+config.key;if(this.client&&this.configuredFingerprint===fingerprint)return;
+        const generation=++this.configGeneration;
+        this.authSubscription?.unsubscribe();this.authSubscription=null;
+        const previous=this.client;this.client=null;this.user=null;this.membership=null;this.organizationId=null;this.configuredFingerprint=null;
+        if(previous)try{await previous.auth.signOut();}catch{}
+        if(generation!==this.configGeneration)return;
+        const current=serverSetup.load();if(!current||current.url+'|'+current.key!==fingerprint)return;
+        try {
+          this.configuredFingerprint=fingerprint;this.client=window.supabase.createClient(config.url,config.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+          this.probeServer();
+          this.authSubscription=this.client.auth.onAuthStateChange((_event,session)=>{if(generation!==this.configGeneration)return;this.user=session?.user||null;if(!this.user){this.membership=null;this.organizationId=null;const list=document.getElementById('team-member-list');if(list)list.replaceChildren();const invitePanel=document.getElementById('owner-invite-panel');if(invitePanel)invitePanel.hidden=true;const team=document.getElementById('team-permissions-panel');if(team)team.hidden=true;}else setTimeout(()=>{if(generation===this.configGeneration)this.refreshMemberships();},0);this.render();}).data.subscription;
+          const {data,error}=await this.client.auth.getSession();if(error)throw error;if(generation!==this.configGeneration)return;this.user=data.session?.user||null;await this.refreshMemberships();this.render();
+        } catch(error) { if(generation===this.configGeneration){this.client=null;this.fail(error);} }
+      },
+      async resetClient() {
+        this.configGeneration++;this.authSubscription?.unsubscribe();this.authSubscription=null;const previous=this.client;this.client=null;this.user=null;this.membership=null;this.organizationId=null;this.serverReachable=null;this.configuredFingerprint=null;
+        const panel=document.getElementById('owner-invite-panel');if(panel)panel.hidden=true;const team=document.getElementById('team-permissions-panel');if(team)team.hidden=true;const list=document.getElementById('team-member-list');if(list)list.replaceChildren();
+        if(previous)try{await previous.auth.signOut();}catch{}
+      },
+      say(message,type='info') { const el=document.getElementById('account-status');if(el){el.textContent=message;el.dataset.state=type;}if(type==='error')toast(message,'error'); },
+      fail(error) { console.error('Aetherium server operation failed',error?.code||'unknown');this.say(error?.message||'تعذر إكمال العملية. تحقق من الاتصال وإعدادات الخادم ثم حاول مجدداً.','error'); },
+      requireOnline() { if(!navigator.onLine){this.say('انقطع اتصال الإنترنت — لا يوجد عمل دون اتصال. لم تُرسل أي تغييرات.','error');return false;}if(!this.client){this.say('اربط مشروع Supabase ومفتاحه العام في الإعدادات أولاً.','error');return false;}if(this.serverReachable===false){this.say('خادم Supabase غير متاح الآن. أوقفت العملية ولم تُحفظ تغييرات.','error');return false;}return true; },
+      async probeServer() {
+        const config=serverSetup.load();if(!navigator.onLine){this.serverReachable=false;this.updateConnectionBanner(false);return;}if(!this.client||!config?.url||!config?.key){this.serverReachable=null;this.updateConnectionBanner(true);return;}
+        const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),7000);
+        try { const response=await fetch(config.url.replace(/\/$/,'')+'/auth/v1/health',{method:'GET',headers:{apikey:config.key},cache:'no-store',signal:abort.signal});if(!response.ok)throw new Error('health unavailable');this.serverReachable=true;this.updateConnectionBanner(true); }
+        catch { this.serverReachable=false;const banner=document.getElementById('aetherium-backend-warning');if(banner){banner.textContent='تعذر الوصول إلى خادم Supabase. أوقفت Aetherium عمليات الخادم حتى عودة الاتصال.';banner.style.background='#7f1d1d';banner.setAttribute('role','alert');} }
+        finally { clearTimeout(timer);this.render(); }
+      },
+      async signUp() {
+        if(!this.requireOnline())return;const email=document.getElementById('account-email').value.trim();const password=document.getElementById('account-password').value;if(!email||password.length<8)return this.say('أدخل بريداً صحيحاً وكلمة مرور من 8 أحرف على الأقل.','error');
+        const {data,error}=await this.client.auth.signUp({email,password});if(error)return this.fail(error);this.user=data.session?.user||null;if(data.session){this.say('تم إنشاء الحساب. أنشئ مساحة العمل للمتابعة.','success');await this.refreshMemberships();}else this.say('تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيده، ثم سجّل الدخول.','success');this.render();
+      },
+      async signIn() {
+        if(!this.requireOnline())return;const email=document.getElementById('account-email').value.trim();const password=document.getElementById('account-password').value;if(!email||!password)return this.say('أدخل البريد الإلكتروني وكلمة المرور.','error');
+        const {data,error}=await this.client.auth.signInWithPassword({email,password});if(error)return this.fail(error);this.user=data.user;await this.refreshMemberships();this.say('تم تسجيل الدخول.','success');this.render();
+      },
+      async signOut() { if(!this.client)return;const {error}=await this.client.auth.signOut();if(error)return this.fail(error);this.user=null;this.membership=null;this.organizationId=null;this.render();this.say('تم تسجيل الخروج.','success'); },
+      async refreshMemberships() {
+        if(!this.client||!this.user)return;const {data,error}=await this.client.from('organization_members').select('organization_id,role,status,permissions').eq('user_id',this.user.id).eq('status','active');if(error)return this.fail(error);
+        this.membership=data?.[0]||null;this.organizationId=this.membership?.organization_id||null;const panel=document.getElementById('owner-invite-panel');if(panel)panel.hidden=!(this.membership&&['owner','admin'].includes(this.membership.role));
+        const m=document.getElementById('workspace-membership');if(m)m.textContent=this.membership?`مساحة العمل: ${this.membership.organization_id} · الدور: ${this.membership.role}`:'لا توجد مساحة عمل مرتبطة بهذا الحساب بعد.';this.render();if(this.membership&&['owner','admin'].includes(this.membership.role))this.loadTeamMembers();
+      },
+      async createWorkspace() {
+        if(!this.requireOnline())return;if(!this.user)return this.say('أنشئ حساباً وسجّل الدخول قبل إنشاء مساحة العمل.','error');if(this.membership)return this.say('هذا الحساب مرتبط بمساحة عمل بالفعل. استخدم مساحة العمل الحالية أو اختر حساب المالك الصحيح.','error');const name=document.getElementById('workspace-name').value.trim();if(!name)return this.say('أدخل اسم مساحة العمل.','error');
+        const {data,error}=await this.client.from('organizations').insert({name,owner_id:this.user.id}).select('id').single();if(error)return this.fail(error);this.organizationId=data.id;const settingsResult=await this.client.from('workspace_settings').insert({organization_id:data.id,settings:{}});await this.refreshMemberships();if(settingsResult.error){console.warn('Workspace settings row could not be created',settingsResult.error.code);this.say('تم إنشاء مساحة العمل، لكن تعذر تهيئة إعداداتها. اطلب الدعم قبل استخدام بيانات الأعمال.','error');return;}this.say('تم إنشاء مساحة العمل. أنت المالك؛ يمكنك الآن دعوة العاملين.','success');
+      },
+      async acceptInvitation() {
+        if(!this.requireOnline())return;if(!this.user)return this.say('سجّل الدخول أو أنشئ حساباً أولاً، ثم اقبل الدعوة.','error');const raw=document.getElementById('worker-invitation-input').value.trim();if(!raw)return this.say('الصق رابط الدعوة أو الرمز أولاً.','error');
+        let token=raw;try{const url=new URL(raw);token=url.searchParams.get('invite')||raw;}catch{}token=token.trim();if(!/^[A-Za-z0-9_-]{32,128}$/.test(token))return this.say('رابط الدعوة أو الرمز غير صالح.','error');
+        const {data,error}=await this.client.rpc('accept_aetherium_invitation',{p_token:token});if(error)return this.fail(error);this.organizationId=data;history.replaceState({},document.title,location.pathname+location.hash);document.getElementById('worker-invitation-input').value='';await this.refreshMemberships();this.say('تم قبول الدعوة. تبدأ عضويتك كزائر بلا صلاحيات؛ اطلب من المالك منحك الصلاحيات المناسبة.','success');
+      },
+      async createInvitation() {
+        if(!this.requireOnline())return;if(!this.membership||!['owner','admin'].includes(this.membership.role))return this.say('إنشاء الدعوات متاح للمالك أو المسؤول فقط.','error');const email=document.getElementById('worker-email').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return this.say('أدخل بريداً إلكترونياً صحيحاً للعامل.','error');
+        const {data,error}=await this.client.functions.invoke('invite-worker',{body:{organization_id:this.membership.organization_id,email}});if(error)return this.fail(error);document.getElementById('generated-invitation-link').value=data.invitation_url;document.getElementById('copy-worker-invitation').disabled=false;this.say('تم إنشاء رابط دعوة صالح لمدة 7 أيام. انسخه وشاركه بأمان مع العامل.','success');
+      },
+      async copyInvitation() { const value=document.getElementById('generated-invitation-link').value;if(!value)return;try{await navigator.clipboard.writeText(value);this.say('تم نسخ رابط الدعوة. شاركه مع العامل فقط.','success');}catch{this.say('تعذر النسخ تلقائياً. حدّد الرابط وانسخه يدوياً.','error');} },
+      async loadTeamMembers() {
+        const panel=document.getElementById('team-permissions-panel'),list=document.getElementById('team-member-list');
+        if(!panel||!list||!this.client||!this.membership||!['owner','admin'].includes(this.membership.role))return;
+        panel.hidden=false;list.textContent='جارٍ تحميل أعضاء الفريق…';
+        const {data,error}=await this.client.from('organization_members').select('user_id,display_name,job_title,role,status,permissions').eq('organization_id',this.membership.organization_id).order('created_at');
+        if(error){this.fail(error);list.textContent='تعذر تحميل أعضاء الفريق. تحقق من RLS واتصال الخادم.';return;}
+        if(!data?.length){list.textContent='لا يوجد أعضاء بعد.';return;}
+        const modules=[['customers','العملاء'],['invoices','الفواتير'],['sale','المبيعات'],['finance_entry','المالية'],['operation','العمليات'],['alert','التنبيهات'],['report','التقارير'],['inventory_item','المخزون']];
+        list.innerHTML=data.map(member=>{
+          const self=member.user_id===this.user.id,protectedOwner=member.role==='owner';
+          const allowedRoles=this.membership.role==='owner'?['visitor','member','manager','admin']:['visitor','member','manager'];
+          const roleOptions=allowedRoles.map(role=>`<option value="${role}" ${member.role===role?'selected':''}>${role}</option>`).join('');
+          const perms=member.permissions||{};
+          const checks=modules.map(([key,label])=>`<label class="permission-check"><input type="checkbox" data-permission="${key}" ${perms[key]===true?'checked':''} ${protectedOwner||self?'disabled':''}><span>${label}</span></label>`).join('');
+          const deleteChecks=['customers','invoices'].map(key=>`<label class="permission-check"><input type="checkbox" data-permission="${key}.delete" ${perms[key+'.delete']===true?'checked':''} ${protectedOwner||self?'disabled':''}><span>حذف جميع ${key==='customers'?'العملاء':'الفواتير'}</span></label>`).join('');
+          return `<article class="team-member-row" data-user-id="${escapeHtml(member.user_id)}"><div class="team-member-head"><strong>${escapeHtml(member.display_name||'عضو الفريق')}</strong><small>${escapeHtml(member.job_title||member.user_id.slice(0,8))} · ${escapeHtml(member.status)}</small></div><label class="settings-field"><span>الدور</span><select class="settings-input" data-member-role ${protectedOwner||self?'disabled':''}>${protectedOwner?'<option value="owner" selected>owner</option>':roleOptions}</select></label><div class="permission-grid">${checks}${deleteChecks}</div><button class="btn-primary" type="button" data-save-member="${escapeHtml(member.user_id)}" ${protectedOwner||self?'disabled':''}>حفظ صلاحيات العضو</button></article>`;
+        }).join('');
+      },
+      async saveTeamMember(userId) {
+        if(!this.requireOnline()||!this.membership||!['owner','admin'].includes(this.membership.role))return;
+        const row=[...document.querySelectorAll('.team-member-row')].find(el=>el.dataset.userId===userId);if(!row)return;
+        const role=row.querySelector('[data-member-role]')?.value||'visitor';const permissions={};row.querySelectorAll('[data-permission]').forEach(box=>{if(box.checked)permissions[box.dataset.permission]=true;});
+        const {data,error}=await this.client.from('organization_members').update({role,permissions}).eq('organization_id',this.membership.organization_id).eq('user_id',userId).select('user_id');if(error)return this.fail(error);if(!data?.length)return this.say('لم تُحدّث الصلاحيات. تحقق من دورك وإمكانية الوصول إلى هذا العضو.','error');this.say('تم حفظ الدور والصلاحيات على الخادم.','success');await this.loadTeamMembers();
+      },
+      render() {
+        const configured=!!this.client,logged=!!this.user;const si=document.getElementById('account-sign-in'),su=document.getElementById('account-sign-up'),so=document.getElementById('account-sign-out'),cw=document.getElementById('create-workspace'),ai=document.getElementById('accept-worker-invitation');
+        if(si)si.disabled=!configured||!navigator.onLine||logged;if(su)su.disabled=!configured||!navigator.onLine||logged;if(so)so.hidden=!logged;if(cw)cw.disabled=!logged||!navigator.onLine||!!this.membership;if(ai)ai.disabled=!configured||!navigator.onLine;
+        const st=document.getElementById('account-status');if(!configured&&st)st.textContent='إعداد الحساب متاح بعد ربط Supabase في الإعدادات.';
+      },
+      updateConnectionBanner(online) { const banner=document.getElementById('aetherium-backend-warning');if(!banner)return;if(!online){banner.textContent='انقطع اتصال الإنترنت — لا يوجد عمل دون اتصال. أوقفت Aetherium الإجراءات التي تتطلب الخادم.';banner.style.background='#7f1d1d';}else if(this.serverReachable===true){banner.textContent='واجهة مصادقة Supabase تستجيب. لم يتم التحقق من مخطط قاعدة البيانات أو الصلاحيات؛ عمليات بيانات الأعمال مقفلة.';banner.style.background='#854d0e';}else{banner.textContent='وضع المعاينة — لم يكتمل إعداد الخادم أو المصادقة. لا تستخدم بيانات حقيقية؛ عمليات الأعمال مقفلة.';banner.style.background='#854d0e';} }
     };
 
     const workspaceSettings = {
@@ -2223,7 +2411,7 @@
       banner.id = 'aetherium-backend-warning';
       banner.setAttribute('role', 'alert');
       banner.setAttribute('aria-live', 'assertive');
-      banner.textContent = 'وضع المعاينة — الخادم وتسجيل الدخول غير متصلين. لا تستخدم بيانات حقيقية؛ عمليات الحفظ والتعديل محظورة حتى إكمال الربط الآمن.';
+      banner.textContent = navigator.onLine ? 'وضع المعاينة — لم يكتمل إعداد الخادم أو المصادقة. لا تستخدم بيانات حقيقية؛ عمليات الأعمال ما زالت مقفلة.' : 'انقطع اتصال الإنترنت — لا يوجد عمل دون اتصال. أوقفت Aetherium الإجراءات التي تتطلب الخادم.';
       Object.assign(banner.style, {
         position: 'fixed', top: '0', left: '0', right: '0', zIndex: '100000',
         padding: '11px 16px', textAlign: 'center', direction: 'rtl',
@@ -2343,6 +2531,7 @@
       languageSettings.init();
       workspaceSettings.init();
       serverSetup.init();
+      accountAccess.init();
       globalSearch.init();
       modal.init();
       customers.init();
