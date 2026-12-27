@@ -15,6 +15,11 @@ required(!html.includes('id="export-btn"') && !html.includes('id="import-btn"'),
 required(html.includes("const dataIO = {") && html.includes("Data transfer controls stay unavailable"), "Disabled data transfer controls must not cause null-element startup errors.");
 required(!html.includes("أليكس مورغان") && !html.includes("سارة تشين") && !html.includes("12 عضواً"), "Dashboard must not display fabricated team identities or counts.");
 required(!html.includes("Live · Updated 2 minutes ago") && !html.includes("تم التحديث قبل"), "Dashboard must not claim fabricated live refresh times.");
+required(html.includes("function lockPreviewBusinessControls()") && html.includes("lockPreviewBusinessControls();"), "Preview mode must lock server-dependent controls.");
+required(html.includes("'#view-invoice input'") && html.includes("'#view-invoice button'"), "Invoice entry and print actions must remain locked before server setup.");
+required(!html.includes('<div id="team-editor"') && !html.includes("aetherium-team"), "Local team administration must not be exposed or persisted.");
+required(html.includes("تظهر إدارة الأعضاء والأدوار والصلاحيات للمالك"), "Team administration must be reserved for an authenticated owner/admin.");
+
 const inlineScripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].filter(match => !match[0].slice(0, match[0].indexOf(">")).includes("src=")).map(match => match[1]).filter(source => source.trim());
 for (const [index, source] of inlineScripts.entries()) {
   try { new Function(source); } catch (error) {
