@@ -2362,12 +2362,9 @@
        ===================================================================== */
     const customers = {
       init() {
-        try {
-          const saved = JSON.parse(localStorage.getItem('aetherium-customers') || '[]');
-          const demoIds = new Set(['northwind','summit','blueridge','harbor','greenfield']);
-          state.customers = Array.isArray(saved) ? saved.filter(customer => !demoIds.has(customer.id)) : [];
-        } catch (error) { state.customers = []; }
-        document.getElementById('add-customer-btn').addEventListener('click', () => this.openModal());
+        // Business records are never loaded from local storage in preview mode.
+        state.customers = [];
+        document.getElementById('add-customer-btn')?.addEventListener('click', () => this.openModal());
       },
 
       persist() {
