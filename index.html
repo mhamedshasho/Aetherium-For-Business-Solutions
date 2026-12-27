@@ -927,6 +927,34 @@
               </div>
 
               <div class="settings-stack">
+                <section class="card license-panel" id="license-panel" aria-labelledby="license-panel-title">
+                  <div class="card-head">
+                    <div>
+                      <div class="card-title" id="license-panel-title">ترخيص Aetherium وتفعيل الجهاز</div>
+                      <div class="card-sub">رخصة مدى الحياة تصدر يدوياً بعد التحقق من الدفع الحضوري</div>
+                    </div>
+                    <i data-lucide="shield-check" aria-hidden="true"></i>
+                  </div>
+                  <div class="license-status-row">
+                    <span class="license-status-dot" id="license-status-dot" aria-hidden="true"></span>
+                    <strong id="license-status-title" role="status" aria-live="polite">جارٍ التحقق من حالة الرخصة…</strong>
+                    <span class="license-status-meta" id="license-status-meta">تفعيل محلي موثّق</span>
+                  </div>
+                  <div class="license-details" id="license-details" hidden>
+                    <div><span>رقم الرخصة</span><strong id="license-id-value">—</strong></div>
+                    <div><span>معرّف العميل</span><strong id="license-customer-value">—</strong></div>
+                    <div><span>الإصدار</span><strong id="license-edition-value">—</strong></div>
+                    <div><span>النوع</span><strong id="license-type-value">—</strong></div>
+                  </div>
+                  <p class="license-help" id="license-help">أنشئ طلب تفعيل لهذا الجهاز وأرسل ملف الطلب إلى الجهة المطوّرة. بعد التحقق من الدفع، ستحصل على ملف رخصة مرتبط بهذا الجهاز.</p>
+                  <div class="license-actions">
+                    <button class="btn-primary" id="create-activation-request" type="button"><i data-lucide="file-down"></i> إنشاء طلب تفعيل</button>
+                    <label class="btn-ghost license-import-label" for="license-certificate-file"><i data-lucide="file-up"></i> استيراد ملف الرخصة</label>
+                    <input id="license-certificate-file" type="file" accept=".aetherium,.json,application/json" hidden>
+                  </div>
+                  <p class="license-feedback" id="license-feedback" role="status" aria-live="polite"></p>
+                  <p class="settings-footnote">ملف الرخصة يُحفظ داخل بيانات التطبيق بعد التحقق من التوقيع وربطه ببصمة هذا الجهاز. يمكنك إزالة وسيط USB أو الهاتف بعد الاستيراد. الرخصة غير قابلة للنقل تلقائياً إلى جهاز آخر.</p>
+                </section>
                 <div class="card">
                   <div class="card-head"><div><div class="card-title">هوية التطبيق ومساحة العمل</div><div class="card-sub">اسم Aetherium ثابت؛ يمكنك تخصيص مساحة العمل والشعار وبيانات حسابك</div></div><i data-lucide="building-2"></i></div>
                   <div class="identity-preview"><div class="identity-logo" id="identity-logo-preview">A</div><div><strong id="identity-name-preview">Aetherium</strong><div class="card-sub" id="identity-subtitle-preview">For Business Solutions</div></div></div>
@@ -2492,6 +2520,102 @@
     };
 
     /* =====================================================================
+       OFFLINE LICENSE ACTIVATION — Tauri native bridge only
+       The UI never treats a browser preview as an activated installation.
+       ===================================================================== */
+    const licenseActivation = {
+      status: null,
+      invoke() {
+        const invoke = window.__TAURI__?.core?.invoke;
+        if (typeof invoke !== 'function') throw new Error('تفعيل الرخصة متاح من تطبيق سطح المكتب الرسمي فقط.');
+        return invoke;
+      },
+      setFeedback(message, isError = false) {
+        const node = document.getElementById('license-feedback');
+        if (!node) return;
+        node.textContent = message;
+        node.dataset.state = isError ? 'error' : 'success';
+      },
+      render(license) {
+        this.status = license || null;
+        const title = document.getElementById('license-status-title');
+        const dot = document.getElementById('license-status-dot');
+        const meta = document.getElementById('license-status-meta');
+        const details = document.getElementById('license-details');
+        const help = document.getElementById('license-help');
+        const active = Boolean(license && license.is_perpetual);
+        if (title) title.textContent = active ? 'الرخصة مفعّلة — مدى الحياة' : 'لا توجد رخصة مفعّلة';
+        if (dot) dot.dataset.active = String(active);
+        if (meta) meta.textContent = active ? 'تم التحقق من التوقيع وبصمة الجهاز' : 'بانتظار ملف رخصة صالح';
+        if (details) details.hidden = !active;
+        if (help) help.textContent = active
+          ? 'هذه النسخة تحمل رخصة محلية موثّقة. اتصال خادم الأعمال حالة مستقلة، ولا يعني تفعيل الرخصة أن مزامنة البيانات أصبحت متاحة.'
+          : 'أنشئ طلب تفعيل لهذا الجهاز وأرسل ملف الطلب إلى الجهة المطوّرة. بعد التحقق من الدفع، ستحصل على ملف رخصة مرتبط بهذا الجهاز.';
+        if (active) {
+          document.getElementById('license-id-value').textContent = license.license_id || '—';
+          document.getElementById('license-customer-value').textContent = license.customer_id || '—';
+          document.getElementById('license-edition-value').textContent = license.edition || '—';
+          document.getElementById('license-type-value').textContent = license.license_type || 'lifetime';
+        }
+      },
+      async refresh() {
+        try {
+          const license = await this.invoke()('get_license_status');
+          this.render(license);
+        } catch (error) {
+          this.render(null);
+          this.setFeedback(error?.toString() || 'تعذر التحقق من الرخصة. تأكد من استخدام نسخة سطح المكتب المهيأة بمفتاح التحقق.', true);
+        }
+      },
+      async createRequest() {
+        const button = document.getElementById('create-activation-request');
+        if (button) button.disabled = true;
+        try {
+          const request = await this.invoke()('create_activation_request');
+          const blob = new Blob([JSON.stringify(request, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const anchor = document.createElement('a');
+          anchor.href = url;
+          anchor.download = 'aetherium-activation-request.json';
+          document.body.appendChild(anchor);
+          anchor.click();
+          anchor.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          this.setFeedback('تم إنشاء ملف طلب التفعيل. أرسله إلى الجهة المطوّرة لإصدار رخصتك.', false);
+        } catch (error) {
+          this.setFeedback(error?.toString() || 'تعذر إنشاء طلب التفعيل.', true);
+        } finally {
+          if (button) button.disabled = false;
+        }
+      },
+      async importCertificate(file) {
+        if (!file) return;
+        if (file.size > 65536) {
+          this.setFeedback('حجم ملف الرخصة يتجاوز الحد المسموح (64 كيلوبايت).', true);
+          return;
+        }
+        try {
+          const certificate = await file.text();
+          const verified = await this.invoke()('install_license_certificate', { certificateJson: certificate });
+          this.render(verified);
+          this.setFeedback('تم التحقق من الرخصة وتثبيتها على هذا الجهاز.', false);
+        } catch (error) {
+          this.setFeedback(error?.toString() || 'تعذر تثبيت ملف الرخصة. لم يتم تفعيل البرنامج.', true);
+          await this.refresh();
+        }
+      },
+      init() {
+        document.getElementById('create-activation-request')?.addEventListener('click', () => this.createRequest());
+        document.getElementById('license-certificate-file')?.addEventListener('change', event => {
+          const file = event.target.files?.[0];
+          this.importCertificate(file);
+          event.target.value = '';
+        });
+        this.refresh();
+      }
+    };
+
+    /* =====================================================================
        ██ 12. INIT  ██
        ===================================================================== */
     document.addEventListener('DOMContentLoaded', () => {
@@ -2504,6 +2628,7 @@
       appPreferences.init();
       languageSettings.init();
       workspaceSettings.init();
+      licenseActivation.init();
       globalSearch.init();
       modal.init();
       customers.init();
