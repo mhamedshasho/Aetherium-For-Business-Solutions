@@ -214,7 +214,7 @@ for each row execute function public.aetherium_add_workspace_owner();
 create or replace function public.aetherium_guard_membership_update()
 returns trigger
 language plpgsql
-security definer
+security invoker
 set search_path = ''
 as $guard$
 declare
@@ -247,7 +247,7 @@ begin
     raise exception 'Admins cannot modify administrators or grant elevated roles';
   end if;
 
-  if new.role = 'owner' then
+  if new.role = 'owner' and old.role <> 'owner' then
     raise exception 'Ownership transfer must use a dedicated verified process';
   end if;
 
@@ -264,7 +264,7 @@ for each row execute function public.aetherium_guard_membership_update();
 create or replace function public.aetherium_guard_organization_owner()
 returns trigger
 language plpgsql
-security definer
+security invoker
 set search_path = ''
 as $guard$
 begin
@@ -288,7 +288,7 @@ revoke all on function public.aetherium_guard_organization_owner() from public, 
 create or replace function public.aetherium_guard_business_record_identity()
 returns trigger
 language plpgsql
-security definer
+security invoker
 set search_path = ''
 as $guard$
 begin
@@ -448,7 +448,7 @@ create or replace function public.accept_aetherium_invitation(p_token text)
 returns uuid
 language plpgsql
 security definer
-set search_path = public, extensions
+set search_path = ''
 as $$
 declare
   v_invitation public.organization_invitations%rowtype;
