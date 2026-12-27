@@ -67,6 +67,7 @@
             <div class="field"><label for="licenseId">License ID</label><input id="licenseId" maxlength="80" placeholder="مثال: AET-LIFE-001"></div>
             <div class="field"><label for="edition">Edition</label><select id="edition"><option value="business">Business</option><option value="professional">Professional</option><option value="enterprise">Enterprise</option></select></div>
             <div class="field"><label for="entitlements">Entitlements · comma separated</label><input id="entitlements" maxlength="500" value="invoices,customers,reports,workspace"></div>
+            <div class="field" style="grid-column:1/-1"><label for="keyPath">مسار ملف المفتاح الخاص على USB المشفر (المسار فقط)</label><input id="keyPath" maxlength="240" placeholder="E:\\AetheriumSecure\\owner.key" autocomplete="off" spellcheck="false"></div>
           </div>
           <label class="check"><input id="paymentVerified" type="checkbox"><span>أؤكد أنني تحققت بنفسي من الدفع والاستحقاق خارج البرنامج، وأن بيانات العميل والطلب تمت مراجعتها.</span></label>
           <div class="row">
@@ -160,7 +161,9 @@
     const customer=$("customerId").value.trim(), license=$("licenseId").value.trim(), edition=$("edition").value;
     if(!/^[A-Za-z0-9._-]{3,80}$/.test(customer) || !/^[A-Za-z0-9._-]{3,80}$/.test(license)){setStatus("decisionStatus","أدخل Customer ID و License ID صالحين (3–80 حرفاً/رقماً).","error");return;}
     if(!$("paymentVerified").checked){setStatus("decisionStatus","يجب تأكيد التحقق من الدفع والاستحقاق قبل الاعتماد.","error");return;}
-    if(state.audit.some(item=>item.request_id===state.request.request_id && item.decision==="approved")){setStatus("decisionStatus","تم اعتماد هذا الطلب في هذه الجلسة مسبقاً.","error");return;}
+    if(state.audit.some(item=>item.request_id===state.request.request_id)){setStatus("decisionStatus","تم اتخاذ قرار لهذا الطلب في هذه الجلسة مسبقاً.","error");return;}
+    const keyPath=$("keyPath").value.trim();
+    if(!keyPath || /[\r\n]/.test(keyPath)){setStatus("decisionStatus","أدخل مسار ملف المفتاح الخاص على USB المشفر. لا تدخل محتوى المفتاح هنا.","error");return;}
     addAudit("approved","Manual payment and customer review attested by local operator.");
     const entitlements=$("entitlements").value.split(",").map(v=>v.trim()).filter(Boolean).join(",");
     const requestPath="request.json", outputPath=license+".license";
