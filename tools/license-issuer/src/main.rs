@@ -65,8 +65,9 @@ fn generate_keypair(private_path: &Path, public_path: &Path) -> Result<(), Strin
     let signing_key = SigningKey::from_bytes(&seed);
     let public_hex = signing_key.verifying_key().to_bytes().iter()
         .map(|byte| format!("{byte:02x}")).collect::<String>();
-    let private_hex = seed.iter().map(|byte| format!("{byte:02x}")).collect::<String>();
+    let mut private_hex = seed.iter().map(|byte| format!("{byte:02x}")).collect::<String>();
     let result = write_new_private_key(private_path, &private_hex);
+    private_hex.zeroize();
     seed.zeroize();
     result?;
     fs::write(public_path, public_hex).map_err(|_| "Private key was created, but public key could not be written".to_string())?;
