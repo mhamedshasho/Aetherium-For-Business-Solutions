@@ -5,6 +5,7 @@ Last reviewed: 2026-12-27
 ## Implemented in the repository
 
 - Arabic-first responsive business-management interface and Windows Tauri shell.
+- Rust invoice calculation engine exposed through Tauri, using integer minor currency units, checked arithmetic, bounded inputs and automated unit tests; browser preview keeps a JavaScript fallback.
 - Windows x64 portable executable workflow (WebView2 runtime remains a Windows dependency).
 - Restrictive desktop WebView Content Security Policy.
 - Empty initial business collections; no seeded customer or invoice identities.
