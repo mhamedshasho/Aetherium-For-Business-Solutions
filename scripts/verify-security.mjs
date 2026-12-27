@@ -29,10 +29,20 @@ required(sql.includes("aetherium_guard_customer_identity"), "Customer creator/te
 required(sql.includes("aetherium_guard_invoice_identity"), "Invoice creator/tenant identity trigger is missing.");
 required(sql.includes("aetherium_guard_business_record_identity"), "Business record creator/tenant identity trigger is missing.");
 required(sql.includes("new.role = 'owner' and old.role <> 'owner'"), "The workspace owner must be able to update non-role profile fields.");
-required(!/function public\\.aetherium_guard_membership_update\\(\\)[\\s\\S]*?security definer/i.test(sql), "Membership trigger must not run with definer privileges.");
-required(!/function public\\.aetherium_guard_organization_owner\\(\\)[\\s\\S]*?security definer/i.test(sql), "Organization trigger must not run with definer privileges.");
-required(!/function public\\.aetherium_guard_business_record_identity\\(\\)[\\s\\S]*?security definer/i.test(sql), "Record identity trigger must not run with definer privileges.");
-required(/function public\\.accept_aetherium_invitation\\(p_token text\\)[\\s\\S]*?security definer[\\s\\S]*?set search_path = ''/i.test(sql), "Invitation acceptance must use an empty search_path.");
+function sqlFunctionBlock(signature, delimiter) {
+  const start = sql.indexOf(signature);
+  if (start < 0) return "";
+  const end = sql.indexOf(delimiter, start);
+  return end < 0 ? "" : sql.slice(start, end + delimiter.length);
+}
+const membershipGuard = sqlFunctionBlock("create or replace function public.aetherium_guard_membership_update()", "$guard$;");
+const organizationGuard = sqlFunctionBlock("create or replace function public.aetherium_guard_organization_owner()", "$guard$;");
+const recordGuard = sqlFunctionBlock("create or replace function public.aetherium_guard_business_record_identity()", "$guard$;");
+const invitationAcceptance = sqlFunctionBlock("create or replace function public.accept_aetherium_invitation(p_token text)", "$;");
+required(membershipGuard.includes("security invoker"), "Membership trigger must run with invoker privileges.");
+required(organizationGuard.includes("security invoker"), "Organization trigger must run with invoker privileges.");
+required(recordGuard.includes("security invoker"), "Record identity trigger must run with invoker privileges.");
+required(invitationAcceptance.includes("security definer") && invitationAcceptance.includes("set search_path = ''"), "Invitation acceptance must use a definer function with an empty search_path.");
 required(sql.includes("revoke all on function public.aetherium_has_permission(uuid, text) from public, anon;"), "Permission helper must not be executable by anon or PUBLIC.");
 required(sql.includes("grant execute on function public.aetherium_has_permission(uuid, text) to authenticated;"), "Authenticated RLS policies need permission-helper execution.");
 required(sql.includes("revoke all on function public.accept_aetherium_invitation(text) from public, anon;"), "Invitation acceptance must not be executable by anon or PUBLIC.");
