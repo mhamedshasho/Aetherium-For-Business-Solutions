@@ -56,6 +56,15 @@ required(recordGuard.includes("security invoker"), "Record identity trigger must
 required(invitationAcceptance.includes("security definer") && invitationAcceptance.includes("set search_path = ''"), "Invitation acceptance must use a definer function with an empty search_path.");
 required(sql.includes("revoke all on function public.aetherium_has_permission(uuid, text) from public, anon;"), "Permission helper must not be executable by anon or PUBLIC.");
 required(sql.includes("grant execute on function public.aetherium_has_permission(uuid, text) to authenticated;"), "Authenticated RLS policies need permission-helper execution.");
+const permissionHelper = sqlFunctionBlock("create or replace function public.aetherium_has_permission(", "$function$;");
+const ownerCreationTrigger = sqlFunctionBlock("create or replace function public.aetherium_add_workspace_owner()", "$function$;");
+const rateLimitFunction = sqlFunctionBlock("create or replace function public.aetherium_consume_rate_limit(", "$rate$;");
+required(permissionHelper.includes("security definer") && permissionHelper.includes("set search_path = ''"), "RLS permission helper must use a locked search_path.");
+required(ownerCreationTrigger.includes("security definer") && ownerCreationTrigger.includes("set search_path = ''") && ownerCreationTrigger.includes("auth.uid()) is null"), "Workspace owner trigger must require an authenticated creator.");
+required(sql.includes("revoke all on function public.aetherium_add_workspace_owner() from public, anon, authenticated;"), "Workspace owner trigger must not be directly callable by clients.");
+required(rateLimitFunction.includes("security definer") && rateLimitFunction.includes("set search_path = ''"), "Rate-limit function must use a locked search_path.");
+required(sql.includes("revoke all on function public.aetherium_consume_rate_limit(text, integer, integer) from public, anon, authenticated;"), "Rate-limit function must not be callable by browser roles.");
+
 required(sql.includes("revoke all on function public.accept_aetherium_invitation(text) from public, anon;"), "Invitation acceptance must not be executable by anon or PUBLIC.");
 required(sql.includes("grant execute on function public.accept_aetherium_invitation(text) to authenticated;"), "Signed-in workers must be able to accept invitations.");
 required(!sql.includes("raw_user_meta_data"), "Authorization must not trust user-editable metadata.");
