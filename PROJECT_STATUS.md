@@ -4,6 +4,12 @@ Last reviewed: 2026-12-27
 
 ## Implemented in the repository
 
+- Guided Supabase setup and connection check using only a Project URL and public Publishable/anon key.
+- Owner email/password account creation and sign-in; owner-triggered workspace creation.
+- Worker invitation creation through the deployed Edge Function, plus invitation URL/token paste-and-accept flow.
+- Invitations remain single-use and time-limited; workers enter as permissionless visitors.
+- Online/offline notifications and fail-closed behavior; no local business-data fallback or offline write queue.
+
 - Arabic-first responsive business-management interface and Windows Tauri shell.
 - Rust invoice calculation engine exposed through Tauri, using integer minor currency units, checked arithmetic, bounded inputs and automated unit tests; browser preview keeps a JavaScript fallback.
 - Windows x64 portable executable workflow (WebView2 runtime remains a Windows dependency).
@@ -13,8 +19,8 @@ Last reviewed: 2026-12-27
 - `LAUNCH_READINESS.md` tracks the 20-point privacy, legal, security, accessibility and launch checklist, including current external dependencies and unverified items.
 - Empty initial business collections; no seeded customer or invoice identities.
 - Preview UI clearly identifies the session as disconnected, removes fabricated staff identities and activity timestamps, hides import/export controls, and locks invoice entry/printing plus server-dependent module actions until server storage exists.
-- Local team-administration editor is removed; team/role management is presented as an owner/admin-only feature for the authenticated server-backed version.
-- Persistent in-app warning while the backend is not configured.
+- The local-only team editor remains removed; authenticated owners/admins can manage worker roles and module permissions through Supabase-backed membership updates protected by RLS and database triggers.
+- Persistent in-app warnings for missing setup, browser offline state, and Supabase health-check failure; no offline business writes or queue.
 - Fail-closed guards for customer creation/deletion, invoice saving, and data import while server persistence is unavailable.
 - Supabase schema foundation for organizations, memberships, customers, invoices, workspace settings, invitations and typed business records.
 - Row-level security policies scoped to organization membership and explicit module permissions.
@@ -31,11 +37,11 @@ Last reviewed: 2026-12-27
 ## Not production-ready — work still required
 
 1. A dedicated Aetherium Supabase project must be provisioned and the SQL schema applied. No Aetherium project is currently connected, and the schema has not been executed against a database.
-2. The application needs a secure owner-only connection and account setup flow. Staff must never see service keys or server secrets.
-3. Authentication, session refresh, sign-out, password recovery and invitation acceptance screens are not yet connected to the UI.
+2. The guided connection and account/workspace onboarding flows still need live-project verification. Staff must never see service keys or server secrets.
+3. Supabase sign-up/sign-in, sign-out, invitation acceptance, and membership loading are wired into the UI but unverified against a live project; password recovery and email-delivery UX remain outstanding.
 4. Customer, invoice, sales, finance, operations, alerts and reports must be migrated from local state to authenticated server reads/writes.
-5. All screens need permission-aware navigation and controls, backed by RLS rather than UI-only hiding.
-6. Realtime/server health handling must be connected so loss of connection blocks business operations immediately. Current preview mode is locked; the live connection-state lock still needs implementation.
+5. Owner/admin worker-role and module-permission controls are implemented, but business navigation and screens are not yet permission-aware; RLS still requires end-to-end integration tests.
+6. A 60-second Supabase Auth health probe and browser online/offline warning are implemented; verify race conditions, request failures, and recovery on supported devices. Business operations remain fail-closed.
 7. Generic API rate limiting, audit history, backup/restore and retention rules need implementation before a real business rollout.
 8. Apply and test the SQL against a dedicated disposable Supabase project; verify tenant isolation, role escalation resistance, same-tenant invoice/customer references, owner profile updates, own-record deletion and authorized cross-user deletion with automated database integration tests.
 9. Verify the actual Windows executable on a clean Windows machine, including WebView2 presence, launch, close/reopen and network-loss behavior.

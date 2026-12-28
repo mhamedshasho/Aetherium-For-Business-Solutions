@@ -17,6 +17,7 @@ const required = (condition, message) => assert.ok(condition, message);
 
 required(html.includes('<link rel="stylesheet" href="./styles.css" />') && !/<style\b/i.test(html), "Application styles must be maintained in the external stylesheet.");
 required(buildWorkflow.includes("Copy-Item styles.css desktop/dist/styles.css -Force") && buildWorkflow.includes('"styles.css"'), "The portable Windows build must bundle the external stylesheet.");
+required(styles.includes("[hidden] { display: none !important; }"), "Hidden account and owner controls must remain visually hidden despite component styles.");
 required(styles.includes('html[dir="rtl"]') && styles.includes('html[dir="ltr"]'), "External styles must support both RTL and LTR layouts.");
 required(html.includes("translateAttributes(element, language)") && html.includes("document.documentElement.dir = rtl ? 'rtl' : 'ltr'"), "Language switching must update page direction and localized attributes.");
 required(html.includes("document.body.dir = rtl ? 'rtl' : 'ltr'") && html.includes("translateTree(root, language)"), "Language direction and dynamic translations must apply to the full interface.");
@@ -61,6 +62,22 @@ required(/save\(\)\s*\{\s*if \(!requireServerConnection\(\)\) return;/.test(html
 required(/deleteCustomer\(id\)\s*\{\s*if \(!requireServerConnection\(\)\) return;/.test(html), "Customer deletion must fail closed.");
 required(/handleFile\(file\)\s*\{\s*if \(!file\) return;\s*if \(!requireServerConnection\(\)\) return;/.test(html), "Data import must fail closed.");
 required(!html.includes("Business records will be persisted through the connected Supabase workspace."), "A no-op persistence implementation must not claim server persistence.");
+required(html.includes('id="server-project-url"') && html.includes('id="server-publishable-key"'), "Guided setup must collect only the project URL and public API key.");
+required(html.includes("this.validUrl(url)") && html.includes("u.hostname.endsWith('.supabase.co')") && html.includes("u.protocol === 'https:'"), "Guided setup must restrict URLs to HTTPS Supabase project hosts.");
+required(html.includes("validPublicKey(key)") && html.includes("payload.role==='anon'") && html.includes("key.startsWith('sb_publishable_')"), "Browser setup must accept public keys only and reject legacy service-role JWTs.");
+required(html.includes("aetherium-server-config") && html.includes("localStorage.setItem(this.storageKey"), "Server setup may persist the public connection configuration locally.");
+required(html.includes("Business actions remain locked") && html.includes("This does not mean authentication"), "A successful endpoint test must not claim business data or authentication readiness.");
+required(html.includes("serverSetup.init();"), "Guided setup controller must be initialized.");
+required(html.includes("accountAccess.init();") && html.includes("auth.signUp({email,password})") && html.includes("auth.signInWithPassword({email,password})"), "Account sign-up and sign-in must use Supabase Auth.");
+required(html.includes('id="worker-invitation-input"') && html.includes("accept_aetherium_invitation") && html.includes("p_token:token"), "Workers must be able to paste and accept an invitation link or token.");
+required(html.includes("functions.invoke('invite-worker'") && html.includes("['owner','admin'].includes(this.membership.role)"), "Only an owner or admin can create worker invitations.");
+required(html.includes("navigator.onLine") && html.includes("addEventListener('offline'") && html.includes("No changes were sent"), "Offline use must be visibly blocked without queued writes.");
+required(html.includes("supabase.com") && html.includes("زائر بلا وصول"), "Onboarding must distinguish owner setup and permissionless worker entry.");
+required(html.includes("auth/v1/health") && html.includes("setInterval(()=>this.probeServer(),60000)"), "Supabase reachability must be monitored and reported while online.");
+required(html.includes("previous.auth.signOut()") && html.includes("authSubscription?.unsubscribe()") && html.includes("configGeneration"), "Switching or clearing server settings must discard the old auth session and event listener.");
+required(html.includes("واجهة مصادقة Supabase تستجيب") && html.includes("لم يتم التحقق من مخطط قاعدة البيانات"), "Health messaging must not imply that schema or RLS are verified.");
+required(html.includes("loadTeamMembers()") && html.includes("saveTeamMember(userId)") && html.includes("from('organization_members').update({role,permissions})"), "Owner/admin role and permission changes must be saved to the protected server membership table.");
+required(html.includes("member.role==='owner'") && html.includes("protectedOwner||self?'disabled':''"), "The UI must protect owner membership and prevent editing oneself through the team editor.");
 
 for (const table of ["customers", "invoices", "business_records"]) {
   const marker = `on public.${table} for insert to authenticated`;
