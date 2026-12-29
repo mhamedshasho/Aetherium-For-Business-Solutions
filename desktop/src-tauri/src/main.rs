@@ -9,6 +9,8 @@ mod product_catalogue;
 mod purchase_engine;
 mod supplier_ledger;
 mod sales_engine;
+mod customer_ledger;
+mod cashbox_engine;
 mod ledger_engine;
 mod opening_balance_engine;
 mod posting_engine;
@@ -71,6 +73,20 @@ fn build_reversal(
         &reversal_date,
         &reason,
     )
+}
+
+#[tauri::command]
+fn calculate_customer_ledger(
+    events: Vec<customer_ledger::CustomerLedgerEvent>,
+) -> Result<customer_ledger::CustomerLedgerSnapshot, String> {
+    customer_ledger::calculate_customer_ledger(&events)
+}
+
+#[tauri::command]
+fn calculate_cashbox_snapshot(
+    events: Vec<cashbox_engine::CashboxEvent>,
+) -> Result<cashbox_engine::CashboxSnapshot, String> {
+    cashbox_engine::calculate_cashbox_snapshot(&events)
 }
 
 #[tauri::command]
@@ -182,6 +198,8 @@ fn main() {
             calculate_purchase_document,
             calculate_supplier_ledger,
             calculate_sales_document,
+            calculate_customer_ledger,
+            calculate_cashbox_snapshot,
             allocate_landed_cost,
             build_opening_balance_journal,
             validate_posting,
