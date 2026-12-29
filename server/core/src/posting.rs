@@ -47,6 +47,7 @@ pub trait PostingTransaction {
         tenant_id: &str,
         operation: &str,
         key: &str,
+        document_id: &str,
         fingerprint: &str,
     ) -> Result<IdempotencyClaim, PostingError>;
 
@@ -72,6 +73,7 @@ pub trait PostingTransaction {
         tenant_id: &str,
         operation: &str,
         key: &str,
+        document_id: &str,
         fingerprint: &str,
         result: &Value,
     ) -> Result<(), PostingError>;
@@ -101,6 +103,7 @@ pub fn post_document<T: PostingTransaction>(
         &request.tenant_id,
         &request.operation,
         &request.idempotency_key,
+        &request.document_id,
         &request.request_fingerprint,
     )? {
         IdempotencyClaim::Replay(result) => Ok(PostingReceipt {
@@ -122,6 +125,7 @@ pub fn post_document<T: PostingTransaction>(
                 &request.tenant_id,
                 &request.operation,
                 &request.idempotency_key,
+                &request.document_id,
                 &request.request_fingerprint,
                 &result,
             )?;
@@ -162,7 +166,7 @@ mod tests {
     }
 
     impl PostingTransaction for FakeTransaction {
-        fn claim_idempotency(&mut self, _: &str, _: &str, _: &str, _: &str)
+        fn claim_idempotency(&mut self, _: &str, _: &str, _: &str, _: &str, _: &str)
             -> Result<IdempotencyClaim, PostingError> {
             self.step("claim")?;
             if self.conflict { return Err(PostingError::IdempotencyConflict); }
@@ -184,7 +188,7 @@ mod tests {
         fn mark_posted(&mut self, _: &str, _: &str)
             -> Result<(), PostingError> { self.step("mark") }
 
-        fn save_idempotent_result(&mut self, _: &str, _: &str, _: &str, _: &str, _: &Value)
+        fn save_idempotent_result(&mut self, _: &str, _: &str, _: &str, _: &str, _: &str, _: &Value)
             -> Result<(), PostingError> { self.step("save_result") }
 
         fn commit(&mut self) -> Result<(), PostingError> {
