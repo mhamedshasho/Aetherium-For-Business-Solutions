@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use crate::journal::{validate_journal, JournalEntry, JournalLine, JournalValidationError};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 /// Internal command assembled by the trusted HTTP/application layer after\n/// resolving ActorContext. It intentionally does not implement Deserialize.\npub struct PostingRequest {
@@ -39,6 +40,14 @@ pub enum PostingError {
     Forbidden,
     Validation(String),
     Storage(String),
+    Journal(JournalValidationError),
+    JournalIdentityMismatch,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct AppliedPosting {
+    pub result: Value,
+    pub journal: JournalEntry,
 }
 
 pub trait PostingTransaction {
@@ -77,7 +86,7 @@ pub trait PostingTransaction {
     /// Recalculate from persisted data and append inventory, subledger and
     /// balanced journal effects inside this same transaction.
     fn apply_posting(&mut self, tenant_id: &str, document_id: &str)
-        -> Result<Value, PostingError>;
+        -> Result<AppliedPosting, PostingError>;
 
     fn mark_posted(&mut self, tenant_id: &str, document_id: &str)
         -> Result<(), PostingError>;
@@ -175,7 +184,14 @@ pub fn post_document<T: PostingTransaction>(
                 &request.operation,
                 &request.required_permission,
             )?;
-            let result = tx.apply_posting(&request.tenant_id, &request.document_id)?;
+            let applied = tx.apply_posting(&request.tenant_id, &request.document_id)?;
+            if applied.journal.tenant_id != request.tenant_id
+                || applied.journal.document_id != request.document_id
+            {
+                return Err(PostingError::JournalIdentityMismatch);
+            }
+            validate_journal(&applied.journal).map_err(PostingError::Journal)?;
+            let result = applied.result;
             tx.mark_posted(&request.tenant_id, &request.document_id)?;
             tx.save_idempotent_result(
                 &request.tenant_id,
@@ -246,10 +262,20 @@ mod tests {
         fn authorize_and_validate_draft(&mut self, _: &str, _: &str, _: &str, _: &str, _: &str)
             -> Result<(), PostingError> { self.step("authorize") }
 
-        fn apply_posting(&mut self, _: &str, _: &str)
-            -> Result<Value, PostingError> {
+        fn apply_posting(&mut self, tenant_id: &str, document_id: &str)
+            -> Result<AppliedPosting, PostingError> {
             self.step("apply")?;
-            Ok(json!({"journal_id":"journal-1","balanced":true}))
+            Ok(AppliedPosting {
+                result: json!({"journal_id":"journal-1"}),
+                journal: JournalEntry {
+                    tenant_id: tenant_id.into(),
+                    document_id: document_id.into(),
+                    lines: vec![
+                        JournalLine { account_id: "cash".into(), debit_minor: 100, credit_minor: 0 },
+                        JournalLine { account_id: "sales".into(), debit_minor: 0, credit_minor: 100 },
+                    ],
+                },
+            })
         }
 
         fn mark_posted(&mut self, _: &str, _: &str)
