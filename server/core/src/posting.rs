@@ -51,6 +51,16 @@ pub trait PostingTransaction {
         fingerprint: &str,
     ) -> Result<IdempotencyClaim, PostingError>;
 
+    /// Re-read the persisted document and verify the actor may access it.
+    /// This check also runs for replays; the document may already be posted.
+    fn authorize_document_access(
+        &mut self,
+        tenant_id: &str,
+        actor_id: &str,
+        document_id: &str,
+        operation: &str,
+    ) -> Result<(), PostingError>;
+
     /// Re-read the persisted draft and verify it belongs to tenant_id.
     fn authorize_and_validate_draft(
         &mut self,
@@ -106,12 +116,20 @@ pub fn post_document<T: PostingTransaction>(
         &request.document_id,
         &request.request_fingerprint,
     )? {
-        IdempotencyClaim::Replay(result) => Ok(PostingReceipt {
+        IdempotencyClaim::Replay(result) => {
+            tx.authorize_document_access(
+                &request.tenant_id,
+                &request.actor_id,
+                &request.document_id,
+                &request.operation,
+            )?;
+            Ok(PostingReceipt {
             document_id: request.document_id.clone(),
             state: "posted".into(),
             result,
             replayed: true,
-        }),
+        })
+        },
         IdempotencyClaim::New => {
             tx.authorize_and_validate_draft(
                 &request.tenant_id,
@@ -176,6 +194,9 @@ mod tests {
             })
         }
 
+        fn authorize_document_access(&mut self, _: &str, _: &str, _: &str, _: &str)
+            -> Result<(), PostingError> { self.step("replay_authorize") }
+
         fn authorize_and_validate_draft(&mut self, _: &str, _: &str, _: &str, _: &str)
             -> Result<(), PostingError> { self.step("authorize") }
 
@@ -230,8 +251,15 @@ mod tests {
         let receipt = post_document(&mut tx, &request()).unwrap();
         assert!(receipt.replayed);
         assert_eq!(receipt.result, json!({"existing":true}));
-        assert_eq!(tx.events, vec!["claim"]);
+        assert_eq!(tx.events, vec!["claim", "replay_authorize"]);
         assert!(!tx.committed);
+    }
+
+    #[test]
+    fn replay_is_authorized_before_returning_saved_result() {
+        let mut tx = FakeTransaction { fail_at: Some("replay_authorize"), replay: Some(json!({"private":true})), ..Default::default() };
+        assert!(post_document(&mut tx, &request()).is_err());
+        assert_eq!(tx.events, vec!["claim", "replay_authorize"]);
     }
 
     #[test]
