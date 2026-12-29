@@ -232,6 +232,8 @@ mod tests {
         conflict: bool,
         fail_at: Option<&'static str>,
         committed: bool,
+        unbalanced_journal: bool,
+        wrong_journal_identity: bool,
     }
 
     impl FakeTransaction {
@@ -268,11 +270,11 @@ mod tests {
             Ok(AppliedPosting {
                 result: json!({"journal_id":"journal-1"}),
                 journal: JournalEntry {
-                    tenant_id: tenant_id.into(),
+                    tenant_id: if self.wrong_journal_identity { "other-tenant".into() } else { tenant_id.into() },
                     document_id: document_id.into(),
                     lines: vec![
                         JournalLine { account_id: "cash".into(), debit_minor: 100, credit_minor: 0 },
-                        JournalLine { account_id: "sales".into(), debit_minor: 0, credit_minor: 100 },
+                        JournalLine { account_id: "sales".into(), debit_minor: 0, credit_minor: if self.unbalanced_journal { 99 } else { 100 } },
                     ],
                 },
             })
@@ -412,5 +414,21 @@ mod tests {
         invalid.idempotency_key.clear();
         assert!(matches!(post_document(&mut tx, &invalid), Err(PostingError::InvalidRequest(_))));
         assert!(tx.events.is_empty());
+    }
+
+    #[test]
+    fn unbalanced_journal_aborts_before_marking_or_committing() {
+        let mut tx = FakeTransaction { unbalanced_journal: true, ..Default::default() };
+        assert!(matches!(post_document(&mut tx, &request()), Err(PostingError::Journal(JournalValidationError::Unbalanced { .. }))));
+        assert_eq!(tx.events, vec!["claim", "authorize", "apply"]);
+        assert!(!tx.committed);
+    }
+
+    #[test]
+    fn journal_for_another_tenant_is_rejected() {
+        let mut tx = FakeTransaction { wrong_journal_identity: true, ..Default::default() };
+        assert_eq!(post_document(&mut tx, &request()), Err(PostingError::JournalIdentityMismatch));
+        assert_eq!(tx.events, vec!["claim", "authorize", "apply"]);
+        assert!(!tx.committed);
     }
 }
