@@ -105,6 +105,7 @@ pub fn calculate_inventory_snapshot(movements: &[InventoryMovement]) -> Result<I
     let mut serial_locations: HashMap<String, (String, String)> = HashMap::new();
     let mut movement_ids = HashSet::new();
     let mut idempotency_keys = HashSet::new();
+    let mut product_serialization_mode: HashMap<String, bool> = HashMap::new();
 
     for movement in movements {
         validate_shape(movement)?;
@@ -119,6 +120,11 @@ pub fn calculate_inventory_snapshot(movements: &[InventoryMovement]) -> Result<I
         let source = movement.from_warehouse_id.as_deref().map(str::trim).filter(|v| !v.is_empty());
         let destination = movement.to_warehouse_id.as_deref().map(str::trim).filter(|v| !v.is_empty());
         let serialized = !movement.serial_numbers.is_empty();
+        if let Some(previous_mode) = product_serialization_mode.insert(product.clone(), serialized) {
+            if previous_mode != serialized {
+                return Err(format!("Product {} cannot mix serialized and bulk inventory movements", product));
+            }
+        }
 
         if serialized {
             for serial in &movement.serial_numbers {
