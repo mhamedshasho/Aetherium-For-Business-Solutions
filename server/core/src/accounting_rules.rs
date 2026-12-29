@@ -91,6 +91,62 @@ pub fn build_purchase_journal(input: PurchaseAccountingInput<'_>) -> Result<Jour
     finish(input.tenant_id, input.document_id, lines)
 }
 
+
+
+/// Partial or full customer return. Refund amount is revenue returned plus
+/// associated output tax. Restocked goods reverse the original COGS/inventory
+/// amount; non-restockable goods must not set restock_cost_minor.
+pub struct SalesReturnAccountingInput<'a> {
+    pub tenant_id: &'a str, pub document_id: &'a str,
+    pub refund_account_id: &'a str, pub sales_returns_account_id: &'a str,
+    pub tax_payable_account_id: Option<&'a str>, pub inventory_account_id: &'a str,
+    pub cogs_account_id: &'a str, pub gross_refund_minor: u64,
+    pub revenue_return_minor: u64, pub tax_reversal_minor: u64, pub restock_cost_minor: u64,
+}
+
+pub fn build_sales_return_journal(input: SalesReturnAccountingInput<'_>) -> Result<JournalEntry, AccountingRuleError> {
+    if input.gross_refund_minor == 0 { return Err(AccountingRuleError::ZeroGrossAmount); }
+    if input.revenue_return_minor == 0 { return Err(AccountingRuleError::AmountsDoNotReconcile); }
+    let expected = input.revenue_return_minor.checked_add(input.tax_reversal_minor).ok_or(AccountingRuleError::AmountOverflow)?;
+    if expected != input.gross_refund_minor { return Err(AccountingRuleError::AmountsDoNotReconcile); }
+    let mut lines = vec![
+        line(input.sales_returns_account_id, input.revenue_return_minor, 0)?,
+        line(input.refund_account_id, 0, input.gross_refund_minor)?,
+    ];
+    if input.tax_reversal_minor > 0 {
+        lines.push(line(input.tax_payable_account_id.ok_or(AccountingRuleError::MissingAccount)?, input.tax_reversal_minor, 0)?);
+    }
+    if input.restock_cost_minor > 0 {
+        lines.push(line(input.inventory_account_id, input.restock_cost_minor, 0)?);
+        lines.push(line(input.cogs_account_id, 0, input.restock_cost_minor)?);
+    }
+    finish(input.tenant_id, input.document_id, lines)
+}
+
+/// Supplier return reverses payable and exact inventory/tax values allocated
+/// to returned goods. Caller supplies proportional landed-cost reversals.
+pub struct PurchaseReturnAccountingInput<'a> {
+    pub tenant_id: &'a str, pub document_id: &'a str,
+    pub payable_account_id: &'a str, pub inventory_account_id: &'a str,
+    pub recoverable_tax_account_id: Option<&'a str>, pub supplier_credit_minor: u64,
+    pub inventory_cost_reversal_minor: u64, pub recoverable_tax_reversal_minor: u64,
+}
+
+pub fn build_purchase_return_journal(input: PurchaseReturnAccountingInput<'_>) -> Result<JournalEntry, AccountingRuleError> {
+    if input.supplier_credit_minor == 0 { return Err(AccountingRuleError::ZeroGrossAmount); }
+    if input.inventory_cost_reversal_minor == 0 { return Err(AccountingRuleError::AmountsDoNotReconcile); }
+    let expected = input.inventory_cost_reversal_minor.checked_add(input.recoverable_tax_reversal_minor).ok_or(AccountingRuleError::AmountOverflow)?;
+    if expected != input.supplier_credit_minor { return Err(AccountingRuleError::AmountsDoNotReconcile); }
+    let mut lines = vec![
+        line(input.payable_account_id, input.supplier_credit_minor, 0)?,
+        line(input.inventory_account_id, 0, input.inventory_cost_reversal_minor)?,
+    ];
+    if input.recoverable_tax_reversal_minor > 0 {
+        lines.push(line(input.recoverable_tax_account_id.ok_or(AccountingRuleError::MissingAccount)?, 0, input.recoverable_tax_reversal_minor)?);
+    }
+    finish(input.tenant_id, input.document_id, lines)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -127,6 +183,44 @@ mod tests {
             revenue_account_id: "revenue", tax_payable_account_id: None,
             inventory_account_id: "inventory", cogs_account_id: "cogs",
             gross_minor: 100, revenue_minor: 90, tax_minor: 0, cogs_minor: 0,
+        });
+        assert_eq!(result, Err(AccountingRuleError::AmountsDoNotReconcile));
+    }
+
+    #[test]
+    fn sales_return_reverses_revenue_tax_and_restocked_cogs() {
+        let entry = build_sales_return_journal(SalesReturnAccountingInput {
+            tenant_id: "t1", document_id: "return-sale-1", refund_account_id: "cash",
+            sales_returns_account_id: "sales_returns", tax_payable_account_id: Some("tax"),
+            inventory_account_id: "inventory", cogs_account_id: "cogs",
+            gross_refund_minor: 5750, revenue_return_minor: 5000,
+            tax_reversal_minor: 750, restock_cost_minor: 3000,
+        }).unwrap();
+        let totals = validate_journal(&entry).unwrap();
+        assert_eq!(totals.total_debit, 8750);
+        assert_eq!(totals.total_credit, 8750);
+    }
+
+    #[test]
+    fn purchase_return_reverses_payable_inventory_and_tax() {
+        let entry = build_purchase_return_journal(PurchaseReturnAccountingInput {
+            tenant_id: "t1", document_id: "return-purchase-1", payable_account_id: "ap",
+            inventory_account_id: "inventory", recoverable_tax_account_id: Some("input_tax"),
+            supplier_credit_minor: 6250, inventory_cost_reversal_minor: 5000,
+            recoverable_tax_reversal_minor: 1250,
+        }).unwrap();
+        let totals = validate_journal(&entry).unwrap();
+        assert_eq!(totals.total_debit, 6250);
+        assert_eq!(totals.total_credit, 6250);
+    }
+
+    #[test]
+    fn purchase_return_rejects_non_reconciling_amounts() {
+        let result = build_purchase_return_journal(PurchaseReturnAccountingInput {
+            tenant_id: "t1", document_id: "return-purchase-1", payable_account_id: "ap",
+            inventory_account_id: "inventory", recoverable_tax_account_id: None,
+            supplier_credit_minor: 100, inventory_cost_reversal_minor: 90,
+            recoverable_tax_reversal_minor: 0,
         });
         assert_eq!(result, Err(AccountingRuleError::AmountsDoNotReconcile));
     }
