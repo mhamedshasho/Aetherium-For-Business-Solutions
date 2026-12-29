@@ -38,6 +38,8 @@ pub struct VerifiedSession {
     pub tenant_id: String,
     pub user_id: String,
     pub is_active: bool,
+    /// Unix timestamp after which the session is no longer valid.
+    pub expires_at_unix: u64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -66,6 +68,7 @@ pub enum ContextResolutionError {
     InvalidSession,
     SessionNotFound,
     SessionInactive,
+    SessionExpired,
     MembershipNotFound,
     MembershipInactive,
     DirectoryUnavailable(String),
@@ -74,9 +77,10 @@ pub enum ContextResolutionError {
 /// Builds the actor context exclusively from a verified session and the
 /// authoritative membership directory. ActorContext intentionally does not
 /// implement Deserialize, so request JSON cannot directly instantiate it.
-pub fn resolve_actor_context<D: AuthorizationDirectory>(
+pub fn resolve_actor_context_at<D: AuthorizationDirectory>(
     directory: &D,
     opaque_session_id: &str,
+    now_unix: u64,
 ) -> Result<ActorContext, ContextResolutionError> {
     if opaque_session_id.trim().is_empty() {
         return Err(ContextResolutionError::InvalidSession);
@@ -89,6 +93,9 @@ pub fn resolve_actor_context<D: AuthorizationDirectory>(
 
     if !session.is_active {
         return Err(ContextResolutionError::SessionInactive);
+    }
+    if session.expires_at_unix <= now_unix {
+        return Err(ContextResolutionError::SessionExpired);
     }
     if session.tenant_id.trim().is_empty() || session.user_id.trim().is_empty() {
         return Err(ContextResolutionError::InvalidSession);
@@ -229,6 +236,7 @@ mod tests {
                 tenant_id: "tenant-a".into(),
                 user_id: "user-1".into(),
                 is_active: true,
+                expires_at_unix: 100,
             }),
             membership: Some(MembershipRecord {
                 is_active: true,
@@ -240,7 +248,7 @@ mod tests {
 
     #[test]
     fn resolves_actor_from_session_and_membership_store() {
-        let resolved = resolve_actor_context(&directory(), "opaque-session").unwrap();
+        let resolved = resolve_actor_context_at(&directory(), "opaque-session", 1).unwrap();
         assert_eq!(resolved.tenant_id, "tenant-a");
         assert!(resolved.permissions.contains("sales.read"));
     }
@@ -248,7 +256,7 @@ mod tests {
     #[test]
     fn rejects_empty_session_identifier() {
         assert_eq!(
-            resolve_actor_context(&directory(), " "),
+            resolve_actor_context_at(&directory(), " ", 1),
             Err(ContextResolutionError::InvalidSession)
         );
     }
@@ -258,7 +266,7 @@ mod tests {
         let mut source = directory();
         source.session.as_mut().unwrap().is_active = false;
         assert_eq!(
-            resolve_actor_context(&source, "opaque-session"),
+            resolve_actor_context_at(&source, "opaque-session", 1),
             Err(ContextResolutionError::SessionInactive)
         );
     }
