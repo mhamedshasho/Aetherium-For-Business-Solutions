@@ -11,6 +11,8 @@ use serde_json::Value;
     /// The repository must compare this on every key replay.
     pub request_fingerprint: String,
     pub actor_id: String,
+    /// Permission selected by the trusted route, never by client input.
+    pub required_permission: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -59,6 +61,7 @@ pub trait PostingTransaction {
         actor_id: &str,
         document_id: &str,
         operation: &str,
+        required_permission: &str,
     ) -> Result<(), PostingError>;
 
     /// Re-read the persisted draft and verify it belongs to tenant_id.
@@ -105,6 +108,7 @@ pub fn post_document<T: PostingTransaction>(
         || request.idempotency_key.trim().is_empty()
         || request.request_fingerprint.trim().is_empty()
         || request.actor_id.trim().is_empty()
+        || request.required_permission.trim().is_empty()
     {
         return Err(PostingError::InvalidRequest("required posting metadata is missing"));
     }
@@ -122,6 +126,7 @@ pub fn post_document<T: PostingTransaction>(
                 &request.actor_id,
                 &request.document_id,
                 &request.operation,
+                &request.required_permission,
             )?;
             Ok(PostingReceipt {
             document_id: request.document_id.clone(),
@@ -136,6 +141,7 @@ pub fn post_document<T: PostingTransaction>(
                 &request.actor_id,
                 &request.document_id,
                 &request.operation,
+                &request.required_permission,
             )?;
             let result = tx.apply_posting(&request.tenant_id, &request.document_id)?;
             tx.mark_posted(&request.tenant_id, &request.document_id)?;
@@ -194,10 +200,10 @@ mod tests {
             })
         }
 
-        fn authorize_document_access(&mut self, _: &str, _: &str, _: &str, _: &str)
+        fn authorize_document_access(&mut self, _: &str, _: &str, _: &str, _: &str, _: &str)
             -> Result<(), PostingError> { self.step("replay_authorize") }
 
-        fn authorize_and_validate_draft(&mut self, _: &str, _: &str, _: &str, _: &str)
+        fn authorize_and_validate_draft(&mut self, _: &str, _: &str, _: &str, _: &str, _: &str)
             -> Result<(), PostingError> { self.step("authorize") }
 
         fn apply_posting(&mut self, _: &str, _: &str)
@@ -227,6 +233,7 @@ mod tests {
             idempotency_key: "key-1".into(),
             request_fingerprint: "sha256:abc".into(),
             actor_id: "user-1".into(),
+            required_permission: "sales.post".into(),
         }
     }
 
