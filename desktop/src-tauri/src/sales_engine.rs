@@ -278,6 +278,22 @@ mod tests {
         data.document_type = SalesDocumentType::CustomerReturn;
         data.source_sale_id = Some("S-ORIGINAL".into());
         data.lines[0].serial_numbers = vec!["SN-1".into(), "SN-2".into()];
+        let mut serialized_receipt = receipt();
+        serialized_receipt.quantity = 2;
+        serialized_receipt.serial_numbers = vec!["SN-1".into(), "SN-2".into()];
+        let original_sale = InventoryMovement {
+            movement_id: "S-ORIGINAL:L1".into(),
+            idempotency_key: "S-ORIGINAL:L1".into(),
+            product_id: "P1".into(),
+            movement_type: InventoryMovementType::Sale,
+            quantity: 2,
+            from_warehouse_id: Some("WH1".into()),
+            to_warehouse_id: None,
+            serial_numbers: vec!["SN-1".into(), "SN-2".into()],
+            unit_cost_minor: Some(600),
+            reference: Some("S-ORIGINAL".into()),
+        };
+        data.prior_inventory_movements = vec![serialized_receipt, original_sale];
         let result = calculate_sales_document(&data).unwrap();
         assert_eq!(result.stock_movements[0].movement_type, InventoryMovementType::CustomerReturn);
         assert_eq!(result.customer_receivable_minor, -2_000);
