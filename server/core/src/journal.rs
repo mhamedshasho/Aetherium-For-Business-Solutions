@@ -54,11 +54,11 @@ pub fn validate_journal(entry: &JournalEntry) -> Result<JournalTotals, JournalVa
         }
         let has_debit = line.debit_minor > 0;
         let has_credit = line.credit_minor > 0;
-        if has_debit == has_credit {
-            return Err(JournalValidationError::InvalidLineSides { line: index });
-        }
         if !has_debit && !has_credit {
             return Err(JournalValidationError::ZeroAmount { line: index });
+        }
+        if has_debit && has_credit {
+            return Err(JournalValidationError::InvalidLineSides { line: index });
         }
         total_debit = total_debit.checked_add(line.debit_minor)
             .ok_or(JournalValidationError::AmountOverflow)?;
@@ -111,7 +111,7 @@ mod tests {
     fn rejects_zero_value_line() {
         let mut entry = balanced();
         entry.lines[0].debit_minor = 0;
-        assert_eq!(validate_journal(&entry), Err(JournalValidationError::InvalidLineSides { line: 0 }));
+        assert_eq!(validate_journal(&entry), Err(JournalValidationError::ZeroAmount { line: 0 }));
     }
 
     #[test]
