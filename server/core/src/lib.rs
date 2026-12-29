@@ -4,3 +4,4 @@ pub mod application;
 pub mod journal;
 
 pub mod accounting_rules;
+pub mod inventory_costing;
