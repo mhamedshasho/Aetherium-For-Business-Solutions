@@ -71,6 +71,7 @@ pub trait PostingTransaction {
         actor_id: &str,
         document_id: &str,
         operation: &str,
+        required_permission: &str,
     ) -> Result<(), PostingError>;
 
     /// Recalculate from persisted data and append inventory, subledger and
