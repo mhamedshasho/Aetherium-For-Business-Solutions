@@ -4,6 +4,8 @@ mod accounting_engine;
 mod chart_of_accounts;
 mod invoice_engine;
 mod inventory_engine;
+mod landed_cost_engine;
+mod product_catalogue;
 mod ledger_engine;
 mod opening_balance_engine;
 mod posting_engine;
@@ -66,6 +68,20 @@ fn build_reversal(
         &reversal_date,
         &reason,
     )
+}
+
+#[tauri::command]
+fn validate_product_catalogue(
+    products: Vec<product_catalogue::ProductDefinition>,
+) -> Result<product_catalogue::ProductCatalogueValidation, String> {
+    product_catalogue::validate_product_catalogue(&products)
+}
+
+#[tauri::command]
+fn allocate_landed_cost(
+    input: landed_cost_engine::LandedCostAllocationInput,
+) -> Result<landed_cost_engine::LandedCostAllocationResult, String> {
+    landed_cost_engine::allocate_landed_cost(&input)
 }
 
 #[tauri::command]
@@ -138,6 +154,8 @@ fn main() {
             validate_chart_of_accounts,
             calculate_trial_balance,
             calculate_inventory_snapshot,
+            validate_product_catalogue,
+            allocate_landed_cost,
             build_opening_balance_journal,
             validate_posting,
             build_reversal,
