@@ -61,3 +61,28 @@ This is a tested pure calculation primitive, not yet a production inventory valu
 6. Require approved, auditable adjustment documents for count differences, damage, and write-offs.
 
 No database provider or costing policy is selected by this change.
+
+## Inventory-to-general-ledger reconciliation primitive
+
+The Rust core now exposes `inventory_reconciliation`. It compares inventory valuation totals against debit-normal general-ledger balances by inventory control account.
+
+The calculation:
+- Requires tenant and functional-currency identifiers as explicit scope inputs.
+- Requires the inventory and GL account sets to match exactly.
+- Rejects duplicate account rows and credit-normal inventory control balances.
+- Compares integer minor-unit values and reports the signed difference on mismatch.
+- Supports multiple inventory control accounts independently.
+
+This function is deliberately a pure validator. It does not query storage, prove that the supplied values belong to the stated tenant/currency, or guarantee a consistent cutoff. The production server adapter must obtain both sides from the same authorized, transactionally consistent snapshot, validate account ownership and effective dates, and prevent posting while a mismatch exists. It must also account for approved in-transit stock, goods received not invoiced, write-offs, and other explicitly configured reconciliation categories rather than silently netting them.
+
+## Current status
+
+Implemented calculation primitives:
+- FIFO and weighted-average bulk cost consumption.
+- Inventory-to-GL control-account reconciliation.
+
+Not implemented by these primitives:
+- Durable cost-layer persistence and issue allocations.
+- Specific identification of serialized units.
+- Atomic integration with sales, purchases, returns, transfers, and adjustments.
+- A production database adapter or multi-user concurrency controls.
