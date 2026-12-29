@@ -1,8 +1,8 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct PostingRequest {
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+/// Internal command assembled by the trusted HTTP/application layer after\n/// resolving ActorContext. It intentionally does not implement Deserialize.\npub struct PostingRequest {
     pub tenant_id: String,
     pub document_id: String,
     pub operation: String,
@@ -203,6 +203,12 @@ mod tests {
             request_fingerprint: "sha256:abc".into(),
             actor_id: "user-1".into(),
         }
+    }
+
+    #[test]
+    fn posting_request_cannot_be_deserialized_from_client_json() {
+        let payload = r#"{"tenant_id":"tenant-x","document_id":"sale-1","operation":"sales.post","idempotency_key":"k","request_fingerprint":"sha256:x","actor_id":"attacker"}"#;
+        assert!(serde_json::from_str::<PostingRequest>(payload).is_err());
     }
 
     #[test]
