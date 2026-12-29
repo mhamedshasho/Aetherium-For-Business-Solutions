@@ -51,7 +51,8 @@ This matrix describes required effect categories, not account numbers or tax pol
 
 ## 5. Accounting invariants
 
-- Every posted financial document creates a balanced journal in the tenant's functional currency.
+- Every posted financial document creates a balanced journal in the tenant's functional currency. The core posting coordinator validates journal identity against the requested tenant/document and validates line structure, integer totals and debit/credit equality before it permits the document to be marked posted.
+- A journal identity mismatch or validation failure aborts the posting flow before the posted state, idempotency result, success audit event or commit can be written. The adapter must persist the exact validated journal within the same transaction; it must not substitute a different journal after validation.
 - Journal lines use integer minor units; calculations must use checked arithmetic and must not use binary floating point.
 - Foreign currency records retain original currency/amount, transaction rate, functional amount, and settlement differences.
 - Customer and supplier subledger totals reconcile to their general-ledger control accounts.
@@ -82,4 +83,4 @@ A production adapter must demonstrate: each failure point rolls back all earlier
 
 ## 9. Implementation boundary
 
-The Rust posting coordinator currently defines an adapter interface and orchestration order. It does not itself implement a database, inventory transaction, subledger persistence, journal persistence, or production audit store. A concrete adapter and integration tests remain necessary. No database provider, account mapping, costing method, tax jurisdiction, or hosting service is selected by this contract.
+The Rust posting coordinator validates the journal returned by the adapter before marking the document posted. The adapter must persist that same journal within the transaction. The coordinator does not itself implement a database, inventory transaction, subledger persistence, journal persistence, or production audit store. A concrete adapter and integration tests remain necessary. No database provider, account mapping, costing method, tax jurisdiction, or hosting service is selected by this contract.
