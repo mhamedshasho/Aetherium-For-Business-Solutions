@@ -1,9 +1,17 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod accounting_engine;
 mod invoice_engine;
 mod license_engine;
 
 use tauri::Manager;
+
+#[tauri::command]
+fn validate_journal_entry(
+    entry: accounting_engine::JournalEntryInput,
+) -> Result<accounting_engine::JournalValidation, String> {
+    accounting_engine::validate_journal_entry(&entry)
+}
 
 #[tauri::command]
 fn calculate_invoice_totals(
@@ -64,6 +72,7 @@ fn get_license_status(app: tauri::AppHandle) -> Result<Option<license_engine::Ve
 fn main() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
+            validate_journal_entry,
             calculate_invoice_totals,
             create_activation_request,
             verify_license_certificate,
