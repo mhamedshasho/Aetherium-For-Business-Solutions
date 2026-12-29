@@ -30,3 +30,10 @@ Account IDs must be validated for tenant ownership, active status, account type,
 ## Integration status
 
 These are pure journal-building functions, not a production database adapter. They are exported from the server core and include unit tests for balanced sale/purchase examples and amount reconciliation. A production posting adapter must use the generated journal as the exact journal validated by the posting coordinator and persist it atomically with stock, subledger, document, idempotency, and audit effects.
+
+## Returns and credit notes
+
+- Customer returns debit the sales-returns/contra-revenue account and reverse output tax where applicable, crediting the refund or customer settlement account. If returned goods are restocked, the original cost is restored to inventory and the corresponding COGS is reversed. Non-restockable goods must not create an inventory restoration.
+- Supplier returns debit the supplier payable/credit balance and credit inventory for the returned goods' exact cost, including the proportional landed-cost allocation. Recoverable input tax is reversed when applicable.
+- Partial returns are new immutable documents with their own calculated amounts. The original posted invoice is not edited or deleted. The return builder rejects totals that do not reconcile.
+- Full reversal of an existing journal is available through the separate immutable journal reversal helper. It creates a new document identity and swaps debit/credit sides; it is not a substitute for a partial-return calculation.
