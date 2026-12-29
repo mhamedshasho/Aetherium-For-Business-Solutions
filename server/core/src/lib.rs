@@ -2,3 +2,5 @@ pub mod authorization;
 pub mod posting;
 pub mod application;
 pub mod journal;
+
+pub mod accounting_rules;
