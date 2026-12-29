@@ -171,7 +171,7 @@ pub fn post_document<T: PostingTransaction>(
             tx.append_audit_event(
                 &request.tenant_id,
                 &request.actor_id,
-                &format!("{}.posted", request.operation),
+                &request.operation,
                 "business_document",
                 &request.document_id,
                 "success",
