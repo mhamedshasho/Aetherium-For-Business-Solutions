@@ -13,6 +13,7 @@ mod customer_ledger;
 mod cashbox_engine;
 mod financial_activity_engine;
 mod payroll_engine;
+mod service_job_engine;
 mod ledger_engine;
 mod opening_balance_engine;
 mod posting_engine;
@@ -89,6 +90,13 @@ fn calculate_cashbox_snapshot(
     events: Vec<cashbox_engine::CashboxEvent>,
 ) -> Result<cashbox_engine::CashboxSnapshot, String> {
     cashbox_engine::calculate_cashbox_snapshot(&events)
+}
+
+#[tauri::command]
+fn calculate_service_job(
+    input: service_job_engine::ServiceJobInput,
+) -> Result<service_job_engine::ServiceJobResult, String> {
+    service_job_engine::calculate_service_job(&input)
 }
 
 #[tauri::command]
@@ -218,6 +226,7 @@ fn main() {
             calculate_cashbox_snapshot,
             calculate_financial_activity,
             calculate_payroll,
+            calculate_service_job,
             allocate_landed_cost,
             build_opening_balance_journal,
             validate_posting,
