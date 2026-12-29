@@ -1,5 +1,6 @@
 use crate::authorization::{authorize, resolve_actor_context_at, AuthorizationDirectory, AuthorizationDecision, ContextResolutionError, ResourceScope};
-use crate::posting::{post_document, PostingReceipt, PostingRequest, PostingTransaction};
+use crate::posting::{post_document, AppliedPosting, PostingReceipt, PostingRequest, PostingTransaction};
+use crate::journal::{JournalEntry, JournalLine};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ApplicationError { Context(ContextResolutionError), ScopeLookup(String), Storage(String), Authorization(AuthorizationDecision), Posting(crate::posting::PostingError) }
@@ -30,7 +31,7 @@ pub fn post_as_session<S: BusinessStore>(store: &S, opaque_session_id: &str, doc
   fn claim_idempotency(&mut self,_:&str,_:&str,_:&str,_:&str,_:&str)->Result<IdempotencyClaim,PostingError>{self.events.push("claim");Ok(IdempotencyClaim::New)}
   fn authorize_document_access(&mut self,_:&str,_:&str,_:&str,_:&str,_:&str)->Result<(),PostingError>{self.events.push("replay_authorize");Ok(())}
   fn authorize_and_validate_draft(&mut self,_:&str,_:&str,_:&str,_:&str,_:&str)->Result<(),PostingError>{self.events.push("validate");Ok(())}
-  fn apply_posting(&mut self,_:&str,_:&str)->Result<Value,PostingError>{self.events.push("apply");Ok(json!({"posted":true}))}
+  fn apply_posting(&mut self,tenant_id:&str,document_id:&str)->Result<AppliedPosting,PostingError>{self.events.push("apply");Ok(AppliedPosting{result:json!({"posted":true}),journal:JournalEntry{tenant_id:tenant_id.into(),document_id:document_id.into(),lines:vec![JournalLine{account_id:"cash".into(),debit_minor:1,credit_minor:0},JournalLine{account_id:"sales".into(),debit_minor:0,credit_minor:1}]}})}
   fn mark_posted(&mut self,_:&str,_:&str)->Result<(),PostingError>{self.events.push("mark");Ok(())}
   fn save_idempotent_result(&mut self,_:&str,_:&str,_:&str,_:&str,_:&str,_:&Value)->Result<(),PostingError>{self.events.push("save");Ok(())}
   fn append_audit_event(&mut self,_:&str,_:&str,_:&str,_:&str,_:&str,_:&str)->Result<(),PostingError>{self.events.push("audit");Ok(())}
