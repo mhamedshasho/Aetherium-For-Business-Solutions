@@ -2,7 +2,7 @@ use crate::authorization::{authorize, resolve_actor_context, AuthorizationDirect
 use crate::posting::{post_document, PostingReceipt, PostingRequest, PostingTransaction};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum ApplicationError { Context(ContextResolutionError), ScopeLookup(String), Authorization(AuthorizationDecision), Posting(crate::posting::PostingError) }
+pub enum ApplicationError { Context(ContextResolutionError), ScopeLookup(String), Storage(String), Authorization(AuthorizationDecision), Posting(crate::posting::PostingError) }
 
 /// Database adapter contract. Document scope must come from persisted data.
 pub trait BusinessStore: AuthorizationDirectory {
@@ -19,7 +19,7 @@ pub fn post_as_session<S: BusinessStore>(store: &S, opaque_session_id: &str, doc
     let decision = authorize(&actor, &scope, required_permission);
     if !decision.allowed { return Err(ApplicationError::Authorization(decision)); }
     let request = PostingRequest { tenant_id: actor.tenant_id, document_id: document_id.to_string(), operation: operation.to_string(), idempotency_key: idempotency_key.to_string(), request_fingerprint: request_fingerprint.to_string(), actor_id: actor.user_id };
-    let mut transaction = store.begin_posting().map_err(ApplicationError::ScopeLookup)?;
+    let mut transaction = store.begin_posting().map_err(ApplicationError::Storage)?;
     post_document(&mut transaction, &request).map_err(ApplicationError::Posting)
 }
 
