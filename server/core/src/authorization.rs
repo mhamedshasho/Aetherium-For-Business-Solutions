@@ -272,6 +272,14 @@ mod tests {
     }
 
     #[test]
+    fn rejects_expired_session_at_exact_expiry_boundary() {
+        assert_eq!(
+            resolve_actor_context_at(&directory(), "opaque-session", 100),
+            Err(ContextResolutionError::SessionExpired)
+        );
+    }
+
+    #[test]
     fn rejects_inactive_membership() {
         let mut source = directory();
         source.membership.as_mut().unwrap().is_active = false;
