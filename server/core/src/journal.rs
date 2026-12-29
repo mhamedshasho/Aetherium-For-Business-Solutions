@@ -73,6 +73,32 @@ pub fn validate_journal(entry: &JournalEntry) -> Result<JournalTotals, JournalVa
     Ok(JournalTotals { total_debit, total_credit })
 }
 
+
+
+/// Build a full accounting reversal under a new source document identifier.
+/// The original journal is never mutated or deleted. Partial returns must use
+/// a separately calculated credit-note journal rather than this full reversal.
+pub fn reverse_journal(
+    original: &JournalEntry,
+    reversal_document_id: &str,
+) -> Result<JournalEntry, JournalValidationError> {
+    if reversal_document_id.trim().is_empty() {
+        return Err(JournalValidationError::MissingIdentity);
+    }
+    validate_journal(original)?;
+    let reversal = JournalEntry {
+        tenant_id: original.tenant_id.clone(),
+        document_id: reversal_document_id.to_owned(),
+        lines: original.lines.iter().map(|line| JournalLine {
+            account_id: line.account_id.clone(),
+            debit_minor: line.credit_minor,
+            credit_minor: line.debit_minor,
+        }).collect(),
+    };
+    validate_journal(&reversal)?;
+    Ok(reversal)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -146,5 +172,24 @@ mod tests {
         let mut entry = balanced();
         entry.tenant_id.clear();
         assert_eq!(validate_journal(&entry), Err(JournalValidationError::MissingIdentity));
+    }
+
+    #[test]
+    fn reversal_swaps_debits_and_credits_without_mutating_original() {
+        let original = balanced();
+        let reversed = reverse_journal(&original, "credit-note-42").unwrap();
+        assert_eq!(original.lines[0].debit_minor, 12_500);
+        assert_eq!(reversed.document_id, "credit-note-42");
+        assert_eq!(reversed.lines[0].credit_minor, 12_500);
+        assert_eq!(reversed.lines[1].debit_minor, 12_500);
+        assert_eq!(validate_journal(&reversed).unwrap().total_debit, 12_500);
+    }
+
+    #[test]
+    fn reversal_rejects_invalid_original_and_empty_reversal_identity() {
+        let mut invalid = balanced();
+        invalid.lines[1].credit_minor = 1;
+        assert!(reverse_journal(&invalid, "credit-note-1").is_err());
+        assert_eq!(reverse_journal(&balanced(), "  "), Err(JournalValidationError::MissingIdentity));
     }
 }
