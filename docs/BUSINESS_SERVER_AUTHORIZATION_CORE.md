@@ -45,3 +45,7 @@ No HTTP server, session provider, password hashing, MFA, database adapter, migra
 The companion `posting` module defines a storage-adapter contract and orchestrates idempotent posting in a strict order: claim the tenant-scoped idempotency key, re-authorize and revalidate the persisted draft, apply authoritative inventory/subledger/journal effects, mark the document posted, save the replayable result, and commit last. Replays return the saved result without applying effects again. Key reuse with a different request fingerprint is a conflict. The adapter must guarantee rollback when a transaction is dropped without commit and must enforce uniqueness in durable storage.
 
 Eight unit tests cover ordering, replay, idempotency conflicts, authorization failure, posting failure, result persistence failure, commit failure, and missing metadata. This coordinator is not a database adapter; no persistent storage or HTTP endpoint is included yet.
+
+## Trusted actor-context resolution
+
+`ActorContext` no longer implements `Deserialize`. The new `resolve_actor_context` flow accepts only an opaque session identifier, resolves its active tenant/user identity through an `AuthorizationDirectory`, and loads active branch membership and explicit permissions from the authoritative directory. Client JSON therefore cannot directly submit an actor context or self-assign permissions. The directory remains an interface: a production adapter must validate secure, revocable sessions and load membership from trusted storage.
