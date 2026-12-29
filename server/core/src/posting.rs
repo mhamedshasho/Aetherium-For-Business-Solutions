@@ -111,6 +111,20 @@ pub trait PostingTransaction {
     fn commit(&mut self) -> Result<(), PostingError>;
 }
 
+/// Accept only canonical dotted identifiers for operations and permissions.
+/// This keeps audit actions and authorization keys stable and prevents
+/// whitespace, empty segments, or client-shaped labels from entering the core.
+fn is_canonical_identifier(value: &str) -> bool {
+    let mut segments = value.split('.');
+    let Some(first) = segments.next() else { return false; };
+    let valid_segment = |segment: &str| {
+        !segment.is_empty()
+            && segment.as_bytes()[0].is_ascii_lowercase()
+            && segment.bytes().all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'_')
+    };
+    valid_segment(first) && segments.all(valid_segment)
+}
+
 /// Coordinates one posting operation over a transaction supplied by a
 /// database adapter. This function performs no persistence itself.
 pub fn post_document<T: PostingTransaction>(
@@ -119,7 +133,8 @@ pub fn post_document<T: PostingTransaction>(
 ) -> Result<PostingReceipt, PostingError> {
     if request.tenant_id.trim().is_empty()
         || request.document_id.trim().is_empty()
-        || request.operation.trim().is_empty()
+        || !is_canonical_identifier(&request.operation)
+        || !is_canonical_identifier(&request.required_permission)
         || request.idempotency_key.trim().is_empty()
         || request.request_fingerprint.trim().is_empty()
         || request.actor_id.trim().is_empty()
@@ -332,6 +347,33 @@ mod tests {
         let mut tx = FakeTransaction { fail_at: Some("commit"), ..Default::default() };
         assert!(post_document(&mut tx, &request()).is_err());
         assert!(!tx.committed);
+    }
+
+    #[test]
+    fn rejects_noncanonical_operation_and_permission_identifiers() {
+        for (operation, permission) in [
+            ("sales..post", "sales.post"),
+            ("Sales.post", "sales.post"),
+            ("sales.post ", "sales.post"),
+            ("sales.post", "sales..post"),
+            ("sales.post", "sales.Read"),
+        ] {
+            let mut invalid = request();
+            invalid.operation = operation.into();
+            invalid.required_permission = permission.into();
+            let mut tx = FakeTransaction::default();
+            assert!(matches!(post_document(&mut tx, &invalid), Err(PostingError::InvalidRequest(_))));
+            assert!(tx.events.is_empty());
+        }
+    }
+
+    #[test]
+    fn accepts_nested_canonical_operation_identifiers() {
+        let mut valid = request();
+        valid.operation = "inventory.serial.transfer.post".into();
+        valid.required_permission = "inventory.serial.transfer".into();
+        let mut tx = FakeTransaction::default();
+        assert!(post_document(&mut tx, &valid).is_ok());
     }
 
     #[test]
