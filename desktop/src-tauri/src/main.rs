@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod accounting_engine;
+mod chart_of_accounts;
 mod invoice_engine;
 mod license_engine;
 
@@ -11,6 +12,13 @@ fn validate_journal_entry(
     entry: accounting_engine::JournalEntryInput,
 ) -> Result<accounting_engine::JournalValidation, String> {
     accounting_engine::validate_journal_entry(&entry)
+}
+
+#[tauri::command]
+fn validate_chart_of_accounts(
+    accounts: Vec<chart_of_accounts::AccountDefinition>,
+) -> Result<chart_of_accounts::ChartValidation, String> {
+    chart_of_accounts::validate_chart_of_accounts(&accounts)
 }
 
 #[tauri::command]
@@ -73,6 +81,7 @@ fn main() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
             validate_journal_entry,
+            validate_chart_of_accounts,
             calculate_invoice_totals,
             create_activation_request,
             verify_license_certificate,
