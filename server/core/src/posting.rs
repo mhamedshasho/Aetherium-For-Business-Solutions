@@ -122,7 +122,9 @@ fn is_canonical_identifier(value: &str) -> bool {
             && segment.as_bytes()[0].is_ascii_lowercase()
             && segment.bytes().all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'_')
     };
-    valid_segment(first) && segments.all(valid_segment)
+    valid_segment(first)
+        && segments.next().is_some_and(valid_segment)
+        && segments.all(valid_segment)
 }
 
 /// Coordinates one posting operation over a transaction supplied by a
@@ -353,6 +355,7 @@ mod tests {
     fn rejects_noncanonical_operation_and_permission_identifiers() {
         for (operation, permission) in [
             ("sales..post", "sales.post"),
+            ("sales", "sales.post"),
             ("Sales.post", "sales.post"),
             ("sales.post ", "sales.post"),
             ("sales.post", "sales..post"),
