@@ -8,6 +8,7 @@ mod landed_cost_engine;
 mod product_catalogue;
 mod purchase_engine;
 mod supplier_ledger;
+mod sales_engine;
 mod ledger_engine;
 mod opening_balance_engine;
 mod posting_engine;
@@ -70,6 +71,13 @@ fn build_reversal(
         &reversal_date,
         &reason,
     )
+}
+
+#[tauri::command]
+fn calculate_sales_document(
+    input: sales_engine::SalesDocumentInput,
+) -> Result<sales_engine::SalesDocumentResult, String> {
+    sales_engine::calculate_sales_document(&input)
 }
 
 #[tauri::command]
@@ -173,6 +181,7 @@ fn main() {
             validate_product_catalogue,
             calculate_purchase_document,
             calculate_supplier_ledger,
+            calculate_sales_document,
             allocate_landed_cost,
             build_opening_balance_journal,
             validate_posting,
