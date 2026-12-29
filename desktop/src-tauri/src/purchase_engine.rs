@@ -231,6 +231,12 @@ mod tests {
     }
 
     #[test]
+    fn checked_sum_rejects_integer_overflow() {
+        assert!(checked_sum([u64::MAX, 1].into_iter(), "test total").is_err());
+        assert_eq!(checked_sum([12, 30, 8].into_iter(), "test total").unwrap(), 50);
+    }
+
+    #[test]
     fn calculates_purchase_totals_layers_and_supplier_payable() {
         let result = calculate_purchase_document(&sample()).unwrap();
         assert_eq!(result.merchandise_total_minor, 40000);
