@@ -2,6 +2,8 @@
 
 Aetherium is a desktop-first business management application in active development.
 
+- [General Ledger Journal Validation](docs/GENERAL_LEDGER_JOURNAL_VALIDATION.md)
+
 ## Product identity
 
 - **Product:** Aetherium for Business Solutions
