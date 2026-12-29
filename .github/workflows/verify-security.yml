@@ -12,6 +12,8 @@ on:
       - "tools/license-issuer/**"
       - "tools/owner-console/**"
       - "desktop/src-tauri/**"
+      - "server/**"
+      - "scripts/**"
       - ".github/workflows/verify-security.yml"
 
 concurrency:
@@ -76,6 +78,9 @@ jobs:
 
       - name: Test native Rust engines
         run: cargo test --manifest-path desktop/src-tauri/Cargo.toml
+
+      - name: Test Business Server authorization core
+        run: cargo test --manifest-path server/core/Cargo.toml
 
       - name: Test owner license issuer
         run: cargo test --manifest-path tools/license-issuer/Cargo.toml
