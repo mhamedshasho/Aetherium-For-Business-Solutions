@@ -48,7 +48,7 @@ Unit tests cover ordering, replay authorization, idempotency conflicts, authoriz
 
 ## Trusted actor-context resolution
 
-`ActorContext` no longer implements `Deserialize`. The new `resolve_actor_context` flow accepts only an opaque session identifier, resolves its active tenant/user identity through an `AuthorizationDirectory`, and loads active branch membership and explicit permissions from the authoritative directory. Client JSON therefore cannot directly submit an actor context or self-assign permissions. The directory remains an interface: a production adapter must validate secure, revocable sessions and load membership from trusted storage.
+`ActorContext` no longer implements `Deserialize`. The new `resolve_actor_context` flow accepts only an opaque session identifier plus the server's current Unix time, resolves its active and unexpired tenant/user identity through an `AuthorizationDirectory`, and loads active branch membership and explicit permissions from the authoritative directory. Sessions at or past their expiry timestamp are rejected. Client JSON therefore cannot directly submit an actor context or self-assign permissions. The directory remains an interface: a production adapter must validate secure, revocable sessions and load membership from trusted storage.
 
 `PostingRequest` also intentionally does not implement `Deserialize`. The HTTP adapter must construct this internal command only after resolving the trusted `ActorContext`; tenant and actor identifiers must never be copied from untrusted request JSON. The request fingerprint must cover the canonical operation and target document payload.
 
