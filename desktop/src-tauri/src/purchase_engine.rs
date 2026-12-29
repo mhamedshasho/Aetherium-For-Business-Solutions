@@ -62,7 +62,7 @@ pub struct PurchaseDocumentResult {
     pub layers: Vec<PurchaseCostLayer>,
 }
 
-fn checked_sum(values: impl Iterator<Item = u64>, label: &str) -> Result<u64, String> {
+fn checked_sum(mut values: impl Iterator<Item = u64>, label: &str) -> Result<u64, String> {
     values.try_fold(0u64, |sum, value| sum.checked_add(value).ok_or_else(|| format!("{} overflow", label)))
 }
 
