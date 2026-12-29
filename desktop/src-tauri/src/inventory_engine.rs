@@ -164,7 +164,7 @@ pub fn calculate_inventory_snapshot(movements: &[InventoryMovement]) -> Result<I
             }
             InventoryMovementType::Sale | InventoryMovementType::AdjustmentOut => {
                 let key = StockKey { product_id: product, warehouse_id: source.unwrap().to_string() };
-                let current = balances.entry(key).or_default();
+                let current = balances.entry(key.clone()).or_default();
                 *current = current.checked_sub(movement.quantity).ok_or_else(|| format!("Insufficient stock for product {} in warehouse {}", movement.product_id, key.warehouse_id))?;
             }
             InventoryMovementType::Transfer => {
