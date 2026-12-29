@@ -33,6 +33,7 @@ pub fn post_as_session<S: BusinessStore>(store: &S, opaque_session_id: &str, doc
   fn apply_posting(&mut self,_:&str,_:&str)->Result<Value,PostingError>{self.events.push("apply");Ok(json!({"posted":true}))}
   fn mark_posted(&mut self,_:&str,_:&str)->Result<(),PostingError>{self.events.push("mark");Ok(())}
   fn save_idempotent_result(&mut self,_:&str,_:&str,_:&str,_:&str,_:&str,_:&Value)->Result<(),PostingError>{self.events.push("save");Ok(())}
+  fn append_audit_event(&mut self,_:&str,_:&str,_:&str,_:&str,_:&str,_:&str)->Result<(),PostingError>{self.events.push("audit");Ok(())}
   fn commit(&mut self)->Result<(),PostingError>{self.events.push("commit");self.committed=true;Ok(())}
  }
  struct Store { scope: Option<ResourceScope>, tx: RefCell<Tx> }
