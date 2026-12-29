@@ -177,6 +177,10 @@ pub fn calculate_sales_document(input: &SalesDocumentInput) -> Result<SalesDocum
         }
     }
 
+    if input.document_type == SalesDocumentType::CustomerReturn {
+        calculate_inventory_snapshot(&movements)?;
+    }
+
     let totals = calculate_invoice_totals(&invoice_lines, input.discount_bps, input.tax_bps)?;
     let total = totals.total_minor;
     let total_abs = u64::try_from(total).map_err(|_| "Invalid negative invoice total")?;
