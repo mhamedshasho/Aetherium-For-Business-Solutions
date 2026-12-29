@@ -89,9 +89,6 @@ pub fn reconcile_inventory_to_general_ledger(
         let balance = ledger_by_account.get(account_id).ok_or_else(|| {
             ReconciliationError::AccountSetMismatch { account_id: account_id.to_owned() }
         })?;
-        if !inventory_by_account_contains(&ledger_by_account, account_id) {
-            return Err(ReconciliationError::AccountSetMismatch { account_id: account_id.to_owned() });
-        }
         if balance.credit_minor > balance.debit_minor {
             return Err(ReconciliationError::CreditExceedsDebit { account_id: account_id.to_owned() });
         }
@@ -114,12 +111,6 @@ pub fn reconcile_inventory_to_general_ledger(
     Ok(results)
 }
 
-fn inventory_by_account_contains(
-    ledger: &BTreeMap<&str, &GeneralLedgerBalance>,
-    account_id: &str,
-) -> bool {
-    ledger.contains_key(account_id)
-}
 
 #[cfg(test)]
 mod tests {
