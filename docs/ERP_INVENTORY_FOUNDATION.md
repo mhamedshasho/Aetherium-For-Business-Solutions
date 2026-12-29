@@ -86,3 +86,16 @@ Not implemented by these primitives:
 - Specific identification of serialized units.
 - Atomic integration with sales, purchases, returns, transfers, and adjustments.
 - A production database adapter or multi-user concurrency controls.
+
+## Serialized-unit specific identification costing
+
+The new `serialized_inventory_costing` module calculates issue cost from exact persisted unit records. Each requested IMEI/serial must:
+- Exist exactly once in the supplied authoritative unit set.
+- Be currently available.
+- Belong to the requested product.
+- Be located in the requested source warehouse.
+- Appear only once in the issue request, case-insensitively.
+
+The resulting allocation carries the exact serial list, product, source warehouse, quantity, and sum of the stored unit costs. It does not update unit availability itself. A production adapter must lock/revalidate those records and atomically persist the issue allocation, stock movement, journal and audit event; concurrent requests must not both issue the same unit.
+
+The five unit tests cover exact cost aggregation, case-insensitive duplicate prevention, warehouse mismatch, already-issued units, and duplicate stored serials. Test execution is not claimed until CI reports a successful run.
