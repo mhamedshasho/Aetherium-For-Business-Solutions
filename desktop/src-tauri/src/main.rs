@@ -11,6 +11,7 @@ mod supplier_ledger;
 mod sales_engine;
 mod customer_ledger;
 mod cashbox_engine;
+mod financial_activity_engine;
 mod ledger_engine;
 mod opening_balance_engine;
 mod posting_engine;
@@ -87,6 +88,13 @@ fn calculate_cashbox_snapshot(
     events: Vec<cashbox_engine::CashboxEvent>,
 ) -> Result<cashbox_engine::CashboxSnapshot, String> {
     cashbox_engine::calculate_cashbox_snapshot(&events)
+}
+
+#[tauri::command]
+fn calculate_financial_activity(
+    input: financial_activity_engine::FinancialActivityInput,
+) -> Result<financial_activity_engine::FinancialActivityResult, String> {
+    financial_activity_engine::calculate_financial_activity(&input)
 }
 
 #[tauri::command]
@@ -200,6 +208,7 @@ fn main() {
             calculate_sales_document,
             calculate_customer_ledger,
             calculate_cashbox_snapshot,
+            calculate_financial_activity,
             allocate_landed_cost,
             build_opening_balance_journal,
             validate_posting,
