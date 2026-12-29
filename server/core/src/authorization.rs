@@ -1,7 +1,7 @@
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use std::collections::BTreeSet;
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ActorContext {
     pub tenant_id: String,
     pub user_id: String,
@@ -10,13 +10,13 @@ pub struct ActorContext {
     pub is_active: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ResourceScope {
     pub tenant_id: String,
     pub branch_id: Option<String>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SensitiveField {
     PurchaseCost,
@@ -27,10 +27,89 @@ pub enum SensitiveField {
     AccountBalance,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct AuthorizationDecision {
     pub allowed: bool,
     pub reason: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct VerifiedSession {
+    pub tenant_id: String,
+    pub user_id: String,
+    pub is_active: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MembershipRecord {
+    pub is_active: bool,
+    pub branch_ids: BTreeSet<String>,
+    pub permissions: BTreeSet<String>,
+}
+
+/// Implement this interface using the authoritative session and membership
+/// store. Never implement it by trusting tenant/user/permission fields from
+/// an HTTP request body or query string.
+pub trait AuthorizationDirectory {
+    fn resolve_session(&self, opaque_session_id: &str)
+        -> Result<Option<VerifiedSession>, String>;
+
+    fn load_membership(
+        &self,
+        tenant_id: &str,
+        user_id: &str,
+    ) -> Result<Option<MembershipRecord>, String>;
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ContextResolutionError {
+    InvalidSession,
+    SessionNotFound,
+    SessionInactive,
+    MembershipNotFound,
+    MembershipInactive,
+    DirectoryUnavailable(String),
+}
+
+/// Builds the actor context exclusively from a verified session and the
+/// authoritative membership directory. ActorContext intentionally does not
+/// implement Deserialize, so request JSON cannot directly instantiate it.
+pub fn resolve_actor_context<D: AuthorizationDirectory>(
+    directory: &D,
+    opaque_session_id: &str,
+) -> Result<ActorContext, ContextResolutionError> {
+    if opaque_session_id.trim().is_empty() {
+        return Err(ContextResolutionError::InvalidSession);
+    }
+
+    let session = directory
+        .resolve_session(opaque_session_id)
+        .map_err(ContextResolutionError::DirectoryUnavailable)?
+        .ok_or(ContextResolutionError::SessionNotFound)?;
+
+    if !session.is_active {
+        return Err(ContextResolutionError::SessionInactive);
+    }
+    if session.tenant_id.trim().is_empty() || session.user_id.trim().is_empty() {
+        return Err(ContextResolutionError::InvalidSession);
+    }
+
+    let membership = directory
+        .load_membership(&session.tenant_id, &session.user_id)
+        .map_err(ContextResolutionError::DirectoryUnavailable)?
+        .ok_or(ContextResolutionError::MembershipNotFound)?;
+
+    if !membership.is_active {
+        return Err(ContextResolutionError::MembershipInactive);
+    }
+
+    Ok(ActorContext {
+        tenant_id: session.tenant_id,
+        user_id: session.user_id,
+        branch_ids: membership.branch_ids,
+        permissions: membership.permissions,
+        is_active: true,
+    })
 }
 
 fn deny(reason: &str) -> AuthorizationDecision {
@@ -41,8 +120,8 @@ fn allow() -> AuthorizationDecision {
     AuthorizationDecision { allowed: true, reason: "authorized".to_string() }
 }
 
-/// Server-side policy evaluator. Callers must build ActorContext from a verified
-/// server session, never from request JSON or client-supplied role claims.
+/// Server-side policy evaluator. ActorContext must originate from
+/// resolve_actor_context or an equivalent trusted server-side resolver.
 pub fn authorize(
     actor: &ActorContext,
     resource: &ResourceScope,
@@ -71,8 +150,6 @@ pub fn authorize(
     allow()
 }
 
-/// Sensitive fields are independently permission-gated even when the actor
-/// may read the surrounding business document.
 pub fn can_view_sensitive_field(
     actor: &ActorContext,
     resource: &ResourceScope,
@@ -87,9 +164,6 @@ pub fn can_view_sensitive_field(
     authorize(actor, resource, permission)
 }
 
-/// Filters a requested field list against server-authorized permissions.
-/// This returns allowed field names only; API serializers must omit denied
-/// fields rather than returning placeholder values.
 pub fn filter_sensitive_fields(
     actor: &ActorContext,
     resource: &ResourceScope,
@@ -133,6 +207,70 @@ mod tests {
 
     fn scope() -> ResourceScope {
         ResourceScope { tenant_id: "tenant-a".into(), branch_id: Some("branch-1".into()) }
+    }
+
+    struct FakeDirectory {
+        session: Option<VerifiedSession>,
+        membership: Option<MembershipRecord>,
+    }
+
+    impl AuthorizationDirectory for FakeDirectory {
+        fn resolve_session(&self, _: &str) -> Result<Option<VerifiedSession>, String> {
+            Ok(self.session.clone())
+        }
+        fn load_membership(&self, _: &str, _: &str) -> Result<Option<MembershipRecord>, String> {
+            Ok(self.membership.clone())
+        }
+    }
+
+    fn directory() -> FakeDirectory {
+        FakeDirectory {
+            session: Some(VerifiedSession {
+                tenant_id: "tenant-a".into(),
+                user_id: "user-1".into(),
+                is_active: true,
+            }),
+            membership: Some(MembershipRecord {
+                is_active: true,
+                branch_ids: ["branch-1".to_string()].into_iter().collect(),
+                permissions: ["sales.read".to_string()].into_iter().collect(),
+            }),
+        }
+    }
+
+    #[test]
+    fn resolves_actor_from_session_and_membership_store() {
+        let resolved = resolve_actor_context(&directory(), "opaque-session").unwrap();
+        assert_eq!(resolved.tenant_id, "tenant-a");
+        assert!(resolved.permissions.contains("sales.read"));
+    }
+
+    #[test]
+    fn rejects_empty_session_identifier() {
+        assert_eq!(
+            resolve_actor_context(&directory(), " "),
+            Err(ContextResolutionError::InvalidSession)
+        );
+    }
+
+    #[test]
+    fn rejects_inactive_session() {
+        let mut source = directory();
+        source.session.as_mut().unwrap().is_active = false;
+        assert_eq!(
+            resolve_actor_context(&source, "opaque-session"),
+            Err(ContextResolutionError::SessionInactive)
+        );
+    }
+
+    #[test]
+    fn rejects_inactive_membership() {
+        let mut source = directory();
+        source.membership.as_mut().unwrap().is_active = false;
+        assert_eq!(
+            resolve_actor_context(&source, "opaque-session"),
+            Err(ContextResolutionError::MembershipInactive)
+        );
     }
 
     #[test]
@@ -188,6 +326,12 @@ mod tests {
     fn unknown_fields_are_denied_by_default() {
         let requested = vec!["internal_secret".into(), "product_name".into()];
         assert_eq!(filter_sensitive_fields(&actor(), &scope(), &requested), vec!["product_name"]);
+    }
+
+    #[test]
+    fn actor_context_is_not_deserializable_from_client_json() {
+        let payload = r#"{"tenant_id":"tenant-x","user_id":"attacker","branch_ids":[],"permissions":["owner.all"],"is_active":true}"#;
+        assert!(serde_json::from_str::<ActorContext>(payload).is_err());
     }
 
     #[test]
