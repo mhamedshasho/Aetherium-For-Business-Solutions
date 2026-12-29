@@ -3,6 +3,7 @@
 mod accounting_engine;
 mod chart_of_accounts;
 mod invoice_engine;
+mod ledger_engine;
 mod license_engine;
 
 use tauri::Manager;
@@ -19,6 +20,15 @@ fn validate_chart_of_accounts(
     accounts: Vec<chart_of_accounts::AccountDefinition>,
 ) -> Result<chart_of_accounts::ChartValidation, String> {
     chart_of_accounts::validate_chart_of_accounts(&accounts)
+}
+
+#[tauri::command]
+fn calculate_trial_balance(
+    accounts: Vec<chart_of_accounts::AccountDefinition>,
+    journals: Vec<ledger_engine::LedgerJournal>,
+    currency_code: String,
+) -> Result<ledger_engine::TrialBalance, String> {
+    ledger_engine::calculate_trial_balance(&accounts, &journals, &currency_code)
 }
 
 #[tauri::command]
@@ -82,6 +92,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             validate_journal_entry,
             validate_chart_of_accounts,
+            calculate_trial_balance,
             calculate_invoice_totals,
             create_activation_request,
             verify_license_certificate,
