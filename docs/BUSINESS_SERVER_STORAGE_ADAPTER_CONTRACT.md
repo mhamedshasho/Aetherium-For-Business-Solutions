@@ -21,12 +21,13 @@ The adapter must not report success before the database confirms commit.
 
 ## Idempotency
 
-Required uniqueness: tenant_id + operation + idempotency_key.
+Required uniqueness: tenant_id + operation + idempotency_key. Each record must also bind the key to exactly one document_id; a retry that presents a different document must conflict even if its payload fingerprint happens to match.
 
-Store the canonical request fingerprint, processing state, response payload, and created/completed timestamps.
+Store the canonical request fingerprint, document_id, processing state, response payload, and created/completed timestamps.
 
-- Same key and same fingerprint returns the stored response.
-- Same key and different fingerprint returns conflict.
+- Same key, document, and fingerprint returns the stored response only after the current actor is re-authorized to access that document.
+- Same key with a different document or fingerprint returns conflict.
+- Replay authorization must be checked against current tenant/branch membership and permissions; never expose a stored response merely because an idempotency key matches.
 - Concurrent claims must serialize through a database uniqueness constraint or equivalent atomic primitive.
 - A failed transaction must not leave a permanently successful-looking claim.
 - Retention must cover the maximum client retry window.
