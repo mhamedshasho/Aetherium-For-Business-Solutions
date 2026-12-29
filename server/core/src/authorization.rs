@@ -107,7 +107,12 @@ pub fn filter_sensitive_fields(
         };
         match policy {
             Some(sensitive) => can_view_sensitive_field(actor, resource, sensitive).allowed,
-            None => true,
+            None => matches!(
+                field.as_str(),
+                "product_name" | "product_sku" | "product_barcode" |
+                "document_number" | "document_date" | "quantity" |
+                "customer_name" | "supplier_name" | "status"
+            ),
         }
     }).cloned().collect()
 }
@@ -177,6 +182,12 @@ mod tests {
             filter_sensitive_fields(&manager, &scope(), &requested),
             vec!["unit_cost", "net_profit"]
         );
+    }
+
+    #[test]
+    fn unknown_fields_are_denied_by_default() {
+        let requested = vec!["internal_secret".into(), "product_name".into()];
+        assert_eq!(filter_sensitive_fields(&actor(), &scope(), &requested), vec!["product_name"]);
     }
 
     #[test]
