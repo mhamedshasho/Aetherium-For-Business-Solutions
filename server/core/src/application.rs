@@ -18,7 +18,7 @@ pub fn post_as_session<S: BusinessStore>(store: &S, opaque_session_id: &str, doc
     let scope = store.load_document_scope(&actor.tenant_id, document_id).map_err(ApplicationError::ScopeLookup)?.ok_or_else(|| ApplicationError::Posting(crate::posting::PostingError::NotFound))?;
     let decision = authorize(&actor, &scope, required_permission);
     if !decision.allowed { return Err(ApplicationError::Authorization(decision)); }
-    let request = PostingRequest { tenant_id: actor.tenant_id, document_id: document_id.to_string(), operation: operation.to_string(), idempotency_key: idempotency_key.to_string(), request_fingerprint: request_fingerprint.to_string(), actor_id: actor.user_id };
+    let request = PostingRequest { tenant_id: actor.tenant_id, document_id: document_id.to_string(), operation: operation.to_string(), idempotency_key: idempotency_key.to_string(), request_fingerprint: request_fingerprint.to_string(), actor_id: actor.user_id, required_permission: required_permission.to_string() };
     let mut transaction = store.begin_posting().map_err(ApplicationError::Storage)?;
     post_document(&mut transaction, &request).map_err(ApplicationError::Posting)
 }
@@ -28,8 +28,8 @@ pub fn post_as_session<S: BusinessStore>(store: &S, opaque_session_id: &str, doc
  #[derive(Default)] struct Tx { events: Vec<&static str>, committed: bool }
  impl PostingTransaction for Tx {
   fn claim_idempotency(&mut self,_:&str,_:&str,_:&str,_:&str,_:&str)->Result<IdempotencyClaim,PostingError>{self.events.push("claim");Ok(IdempotencyClaim::New)}
-  fn authorize_document_access(&mut self,_:&str,_:&str,_:&str,_:&str)->Result<(),PostingError>{self.events.push("replay_authorize");Ok(())}
-  fn authorize_and_validate_draft(&mut self,_:&str,_:&str,_:&str,_:&str)->Result<(),PostingError>{self.events.push("validate");Ok(())}
+  fn authorize_document_access(&mut self,_:&str,_:&str,_:&str,_:&str,_:&str)->Result<(),PostingError>{self.events.push("replay_authorize");Ok(())}
+  fn authorize_and_validate_draft(&mut self,_:&str,_:&str,_:&str,_:&str,_:&str)->Result<(),PostingError>{self.events.push("validate");Ok(())}
   fn apply_posting(&mut self,_:&str,_:&str)->Result<Value,PostingError>{self.events.push("apply");Ok(json!({"posted":true}))}
   fn mark_posted(&mut self,_:&str,_:&str)->Result<(),PostingError>{self.events.push("mark");Ok(())}
   fn save_idempotent_result(&mut self,_:&str,_:&str,_:&str,_:&str,_:&str,_:&Value)->Result<(),PostingError>{self.events.push("save");Ok(())}
