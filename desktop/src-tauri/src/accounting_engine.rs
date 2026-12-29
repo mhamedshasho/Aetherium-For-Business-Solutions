@@ -1,5 +1,4 @@
 use serde::{Deserialize, Serialize};
-use std::collections::HashSet;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct JournalLineInput {
@@ -30,6 +29,24 @@ pub struct JournalValidation {
     pub balanced: bool,
 }
 
+pub fn is_valid_calendar_date(value: &str) -> bool {
+    let bytes = value.as_bytes();
+    if bytes.len() != 10 || bytes[4] != b'-' || bytes[7] != b'-' { return false; }
+    if !bytes.iter().enumerate().all(|(i, b)| i == 4 || i == 7 || b.is_ascii_digit()) { return false; }
+    let year = match value[0..4].parse::<u32>() { Ok(v) => v, Err(_) => return false };
+    let month = match value[5..7].parse::<u32>() { Ok(v) => v, Err(_) => return false };
+    let day = match value[8..10].parse::<u32>() { Ok(v) => v, Err(_) => return false };
+    let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    let days = match month {
+        1|3|5|7|8|10|12 => 31,
+        4|6|9|11 => 30,
+        2 if leap => 29,
+        2 => 28,
+        _ => return false,
+    };
+    day >= 1 && day <= days
+}
+
 pub fn validate_journal_entry(entry: &JournalEntryInput) -> Result<JournalValidation, String> {
     if entry.entry_id.trim().is_empty() || entry.idempotency_key.trim().is_empty() {
         return Err("Entry ID and idempotency key are required".into());
@@ -40,27 +57,19 @@ pub fn validate_journal_entry(entry: &JournalEntryInput) -> Result<JournalValida
     if entry.currency_code.len() != 3 || !entry.currency_code.chars().all(|c| c.is_ascii_uppercase()) {
         return Err("Currency code must be a three-letter uppercase ISO-style code".into());
     }
-    if entry.transaction_date.len() != 10
-        || !entry.transaction_date.chars().enumerate().all(|(i, c)| {
-            if i == 4 || i == 7 { c == '-' } else { c.is_ascii_digit() }
-        })
-    {
-        return Err("Transaction date must use YYYY-MM-DD format".into());
+    if !is_valid_calendar_date(&entry.transaction_date) {
+        return Err("Transaction date must be a valid calendar date in YYYY-MM-DD format".into());
     }
     if entry.lines.len() < 2 {
         return Err("A journal entry must contain at least two lines".into());
     }
 
-    let mut accounts = HashSet::new();
     let mut total_debit: i64 = 0;
     let mut total_credit: i64 = 0;
 
     for line in &entry.lines {
         if line.account_code.trim().is_empty() {
             return Err("Every journal line must reference an account".into());
-        }
-        if !accounts.insert(line.account_code.trim()) {
-            // Multiple lines for one account can be legitimate, so uniqueness is not required.
         }
         if line.debit_minor < 0 || line.credit_minor < 0 {
             return Err("Journal amounts cannot be negative".into());
@@ -151,6 +160,10 @@ mod tests {
         entry.currency_code = "USD".into();
         entry.transaction_date = "29/12/2026".into();
         assert!(validate_journal_entry(&entry).is_err());
+        entry.transaction_date = "2026-02-30".into();
+        assert!(validate_journal_entry(&entry).is_err());
+        entry.transaction_date = "2024-02-29".into();
+        assert!(validate_journal_entry(&entry).is_ok());
     }
 
     #[test]
