@@ -7,6 +7,7 @@ mod inventory_engine;
 mod landed_cost_engine;
 mod product_catalogue;
 mod purchase_engine;
+mod supplier_ledger;
 mod ledger_engine;
 mod opening_balance_engine;
 mod posting_engine;
@@ -69,6 +70,13 @@ fn build_reversal(
         &reversal_date,
         &reason,
     )
+}
+
+#[tauri::command]
+fn calculate_supplier_ledger(
+    events: Vec<supplier_ledger::SupplierLedgerEvent>,
+) -> Result<supplier_ledger::SupplierLedgerSnapshot, String> {
+    supplier_ledger::calculate_supplier_ledger(&events)
 }
 
 #[tauri::command]
@@ -164,6 +172,7 @@ fn main() {
             calculate_inventory_snapshot,
             validate_product_catalogue,
             calculate_purchase_document,
+            calculate_supplier_ledger,
             allocate_landed_cost,
             build_opening_balance_journal,
             validate_posting,
