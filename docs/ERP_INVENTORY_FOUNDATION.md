@@ -99,3 +99,9 @@ The new `serialized_inventory_costing` module calculates issue cost from exact p
 The resulting allocation carries the exact serial list, product, source warehouse, quantity, and sum of the stored unit costs. It does not update unit availability itself. A production adapter must lock/revalidate those records and atomically persist the issue allocation, stock movement, journal and audit event; concurrent requests must not both issue the same unit.
 
 The five unit tests cover exact cost aggregation, case-insensitive duplicate prevention, warehouse mismatch, already-issued units, and duplicate stored serials. Test execution is not claimed until CI reports a successful run.
+
+## Warehouse transfer invariants
+
+The `inventory_transfer` module builds paired outbound and inbound movement legs for a warehouse transfer. Both legs carry the same product, quantity, transfer identity and exact inventory cost. The plan reports zero total inventory-value change; an internal transfer is not revenue or expense.
+
+The pure builder rejects missing identities, zero quantity and same-warehouse transfers. It does not check source availability or serialize concurrent transfers. A production adapter must lock the source balance, verify sufficient available quantity, validate destination/product/tenant ownership, and persist both legs atomically with an audit event. Serialized goods must additionally preserve each unit's identity and exact cost provenance. No journal is generated merely for an internal location transfer unless the configured accounting policy explicitly requires an inter-warehouse reclassification.
