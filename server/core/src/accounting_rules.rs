@@ -46,6 +46,7 @@ pub struct SaleAccountingInput<'a> {
 
 pub fn build_sale_journal(input: SaleAccountingInput<'_>) -> Result<JournalEntry, AccountingRuleError> {
     if input.gross_minor == 0 { return Err(AccountingRuleError::ZeroGrossAmount); }
+    if input.revenue_minor == 0 { return Err(AccountingRuleError::AmountsDoNotReconcile); }
     let expected = input.revenue_minor.checked_add(input.tax_minor).ok_or(AccountingRuleError::AmountOverflow)?;
     if expected != input.gross_minor { return Err(AccountingRuleError::AmountsDoNotReconcile); }
     let mut lines = vec![
@@ -77,6 +78,7 @@ pub struct PurchaseAccountingInput<'a> {
 
 pub fn build_purchase_journal(input: PurchaseAccountingInput<'_>) -> Result<JournalEntry, AccountingRuleError> {
     if input.gross_minor == 0 { return Err(AccountingRuleError::ZeroGrossAmount); }
+    if input.inventory_cost_minor == 0 { return Err(AccountingRuleError::AmountsDoNotReconcile); }
     let expected = input.inventory_cost_minor.checked_add(input.recoverable_tax_minor).ok_or(AccountingRuleError::AmountOverflow)?;
     if expected != input.gross_minor { return Err(AccountingRuleError::AmountsDoNotReconcile); }
     let mut lines = vec![
