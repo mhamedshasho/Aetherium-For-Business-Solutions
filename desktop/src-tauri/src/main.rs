@@ -3,6 +3,7 @@
 mod accounting_engine;
 mod chart_of_accounts;
 mod invoice_engine;
+mod inventory_engine;
 mod ledger_engine;
 mod opening_balance_engine;
 mod posting_engine;
@@ -68,6 +69,13 @@ fn build_reversal(
 }
 
 #[tauri::command]
+fn calculate_inventory_snapshot(
+    movements: Vec<inventory_engine::InventoryMovement>,
+) -> Result<inventory_engine::InventorySnapshot, String> {
+    inventory_engine::calculate_inventory_snapshot(&movements)
+}
+
+#[tauri::command]
 fn calculate_invoice_totals(
     items: Vec<invoice_engine::InvoiceLineInput>,
     discount_bps: u32,
@@ -129,6 +137,7 @@ fn main() {
             validate_journal_entry,
             validate_chart_of_accounts,
             calculate_trial_balance,
+            calculate_inventory_snapshot,
             build_opening_balance_journal,
             validate_posting,
             build_reversal,
