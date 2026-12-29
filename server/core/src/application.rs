@@ -28,6 +28,7 @@ pub fn post_as_session<S: BusinessStore>(store: &S, opaque_session_id: &str, doc
  #[derive(Default)] struct Tx { events: Vec<&static str>, committed: bool }
  impl PostingTransaction for Tx {
   fn claim_idempotency(&mut self,_:&str,_:&str,_:&str,_:&str)->Result<IdempotencyClaim,PostingError>{self.events.push("claim");Ok(IdempotencyClaim::New)}
+  fn authorize_document_access(&mut self,_:&str,_:&str,_:&str,_:&str)->Result<(),PostingError>{self.events.push("replay_authorize");Ok(())}
   fn authorize_and_validate_draft(&mut self,_:&str,_:&str,_:&str,_:&str)->Result<(),PostingError>{self.events.push("validate");Ok(())}
   fn apply_posting(&mut self,_:&str,_:&str)->Result<Value,PostingError>{self.events.push("apply");Ok(json!({"posted":true}))}
   fn mark_posted(&mut self,_:&str,_:&str)->Result<(),PostingError>{self.events.push("mark");Ok(())}
