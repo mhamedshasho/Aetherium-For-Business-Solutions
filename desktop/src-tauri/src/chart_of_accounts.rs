@@ -70,7 +70,7 @@ pub fn validate_chart_of_accounts(accounts: &[AccountDefinition]) -> Result<Char
 
     for account in accounts {
         if let Some(parent_code) = account.parent_code.as_deref() {
-            let parent = by_code.get(parent_code)
+            let parent = by_code.get(parent_code.trim())
                 .ok_or_else(|| format!("Parent account {} for {} does not exist", parent_code, account.code))?;
             if parent.code.trim() == account.code.trim() {
                 return Err(format!("Account {} cannot be its own parent", account.code));
@@ -95,7 +95,7 @@ pub fn validate_chart_of_accounts(accounts: &[AccountDefinition]) -> Result<Char
             if !visited.insert(current.code.trim()) {
                 return Err(format!("Account hierarchy contains a cycle at {}", current.code));
             }
-            current = by_code.get(parent_code)
+            current = by_code.get(parent_code.trim())
                 .ok_or_else(|| format!("Parent account {} does not exist", parent_code))?;
             if visited.contains(current.code.trim()) {
                 return Err(format!("Account hierarchy contains a cycle at {}", current.code));
@@ -169,6 +169,13 @@ mod tests {
         let mut chart = sample_chart();
         chart[0].active = false;
         assert!(validate_chart_of_accounts(&chart).unwrap_err().contains("inactive parent"));
+    }
+
+    #[test]
+    fn accepts_parent_codes_with_surrounding_whitespace() {
+        let mut chart = sample_chart();
+        chart[1].parent_code = Some(" 1000 ".into());
+        assert!(validate_chart_of_accounts(&chart).is_ok());
     }
 
     #[test]
