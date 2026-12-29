@@ -44,5 +44,5 @@ pub fn post_as_session<S: BusinessStore>(store: &S, opaque_session_id: &str, doc
  fn store()->Store{Store{scope:Some(ResourceScope{tenant_id:"tenant-a".into(),branch_id:Some("branch-a".into())}),tx:RefCell::new(Tx::default())}}
  #[test] fn resolves_scope_and_posts(){let s=store();let r=post_as_session(&s,"valid-session","sale-1","sales.post","sales.post","key-1","sha256:payload",1).unwrap();assert_eq!(r.state,"posted");}
  #[test] fn rejects_missing_permission_before_transaction(){let s=store();let r=post_as_session(&s,"valid-session","sale-1","sales.post","sales.approve","key-1","sha256:payload",1);assert!(matches!(r,Err(ApplicationError::Authorization(_))));assert!(s.tx.borrow().events.is_empty());}
- #[test] fn rejects_cross_tenant_document(){let mut s=store();s.scope.as_mut().unwrap().tenant_id="tenant-b".into();let r=post_as_session(&s,"valid-session","sale-1","sales.post","sales.post","key-1","sha256:payload");assert!(matches!(r,Err(ApplicationError::Posting(PostingError::NotFound))));}
+ #[test] fn rejects_cross_tenant_document(){let mut s=store();s.scope.as_mut().unwrap().tenant_id="tenant-b".into();let r=post_as_session(&s,"valid-session","sale-1","sales.post","sales.post","key-1","sha256:payload",1);assert!(matches!(r,Err(ApplicationError::Posting(PostingError::NotFound))));}
 }
