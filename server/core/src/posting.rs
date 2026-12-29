@@ -92,6 +92,20 @@ pub trait PostingTransaction {
         result: &Value,
     ) -> Result<(), PostingError>;
 
+    /// Append the authoritative success event in the same transaction as the
+    /// posted document, stock, subledger, journal, and idempotency result.
+    /// The adapter generates event ID and timestamps server-side and must not
+    /// include secrets or client-supplied actor/tenant metadata.
+    fn append_audit_event(
+        &mut self,
+        tenant_id: &str,
+        actor_id: &str,
+        action: &str,
+        resource_type: &str,
+        resource_id: &str,
+        outcome: &str,
+    ) -> Result<(), PostingError>;
+
     /// Commit all effects atomically. Dropping an uncommitted transaction
     /// must roll back; concrete database adapters must guarantee this.
     fn commit(&mut self) -> Result<(), PostingError>;
@@ -153,6 +167,14 @@ pub fn post_document<T: PostingTransaction>(
                 &request.document_id,
                 &request.request_fingerprint,
                 &result,
+            )?;
+            tx.append_audit_event(
+                &request.tenant_id,
+                &request.actor_id,
+                &format!("{}.posted", request.operation),
+                "business_document",
+                &request.document_id,
+                "success",
             )?;
             tx.commit()?;
             Ok(PostingReceipt {
@@ -219,6 +241,9 @@ mod tests {
         fn save_idempotent_result(&mut self, _: &str, _: &str, _: &str, _: &str, _: &str, _: &Value)
             -> Result<(), PostingError> { self.step("save_result") }
 
+        fn append_audit_event(&mut self, _: &str, _: &str, _: &str, _: &str, _: &str, _: &str)
+            -> Result<(), PostingError> { self.step("audit") }
+
         fn commit(&mut self) -> Result<(), PostingError> {
             self.step("commit")?;
             self.committed = true;
@@ -249,7 +274,7 @@ mod tests {
         let mut tx = FakeTransaction::default();
         let receipt = post_document(&mut tx, &request()).unwrap();
         assert!(!receipt.replayed);
-        assert_eq!(tx.events, vec!["claim", "authorize", "apply", "mark", "save_result", "commit"]);
+        assert_eq!(tx.events, vec!["claim", "authorize", "apply", "mark", "save_result", "audit", "commit"]);
         assert!(tx.committed);
     }
 
@@ -295,8 +320,8 @@ mod tests {
     }
 
     #[test]
-    fn save_result_failure_prevents_commit() {
-        let mut tx = FakeTransaction { fail_at: Some("save_result"), ..Default::default() };
+    fn audit_failure_prevents_commit() {
+        let mut tx = FakeTransaction { fail_at: Some("audit"), ..Default::default() };
         assert!(post_document(&mut tx, &request()).is_err());
         assert!(!tx.committed);
         assert!(!tx.events.contains(&"commit"));
