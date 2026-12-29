@@ -6,6 +6,4 @@ description = "Provider-independent authorization and tenant policy core for Aet
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
-
-[dev-dependencies]
 serde_json = "1"
