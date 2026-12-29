@@ -1,0 +1,41 @@
+# Business Server Authorization Core
+
+## Scope
+
+`server/core` is the first reusable server-side policy module for Aetherium Business Server. It is deliberately independent of an HTTP framework and database provider. It does not create sessions, authenticate passwords, load memberships, or persist records. A future HTTP adapter must construct its actor context exclusively from a verified server session and authoritative membership records.
+
+## Policy rules
+
+- Deny inactive actors.
+- Require non-empty tenant and user identity.
+- Deny tenant mismatches before checking permissions.
+- Deny access to branches not assigned to the actor.
+- Require an explicit permission identifier; there is no implicit owner/admin bypass.
+- Gate sensitive fields independently from document-level read permission.
+- Omit unknown response fields by default. The safe-field allowlist is explicit and must be reviewed when API response schemas evolve.
+
+Sensitive permission mapping:
+- Purchase/unit cost: `inventory.view_cost`
+- Gross margin/net profit: `reports.view_profit`
+- Payroll and salary fields: `payroll.view_sensitive`
+- Cashbox balances: `cashboxes.view_balance`
+
+## Integration contract
+
+The HTTP layer must:
+1. Validate the session and load current membership from trusted storage.
+2. Build `ActorContext` server-side, including tenant, user, branch assignments, active state, and effective permissions.
+3. Build `ResourceScope` from the persisted resource, not from untrusted client scope claims.
+4. Call `authorize` for every action and resource.
+5. Apply `filter_sensitive_fields` before serializing any response containing optional sensitive fields.
+6. Enforce database-level tenant constraints in addition to this policy module.
+
+Never deserialize a client-supplied `ActorContext` and treat it as authenticated. This crate is a policy evaluator, not an identity provider or complete authorization service.
+
+## Verification
+
+The crate includes unit tests for explicit grants, cross-tenant denial, branch isolation, inactive actors, missing permissions, sensitive-field gates, and unknown-field denial. The GitHub Actions workflow runs `cargo test --manifest-path server/core/Cargo.toml`.
+
+## Remaining work
+
+No HTTP server, session provider, password hashing, MFA, database adapter, migrations, audit persistence, rate limiting, or production deployment is included yet. These remain separate implementation and security-review milestones.
