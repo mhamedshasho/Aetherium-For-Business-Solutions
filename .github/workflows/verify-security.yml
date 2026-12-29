@@ -3,7 +3,7 @@ name: Verify Aetherium Security Invariants
 on:
   workflow_dispatch:
   push:
-    branches: [main, "feature/offline-owner-activation-settings"]
+    branches: [main, "feature/offline-owner-activation-settings", "feature/erp-foundation-spec"]
     paths:
       - "index.html"
       - "styles.css"
