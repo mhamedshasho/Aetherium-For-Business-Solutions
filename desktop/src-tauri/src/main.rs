@@ -5,6 +5,7 @@ mod chart_of_accounts;
 mod invoice_engine;
 mod ledger_engine;
 mod opening_balance_engine;
+mod posting_engine;
 mod license_engine;
 
 use tauri::Manager;
@@ -38,6 +39,32 @@ fn build_opening_balance_journal(
     input: opening_balance_engine::OpeningBalanceInput,
 ) -> Result<opening_balance_engine::OpeningBalanceResult, String> {
     opening_balance_engine::build_opening_balance_journal(&accounts, &input)
+}
+
+#[tauri::command]
+fn validate_posting(
+    accounts: Vec<chart_of_accounts::AccountDefinition>,
+    entry: accounting_engine::JournalEntryInput,
+    previously_posted_idempotency_keys: Vec<String>,
+) -> Result<posting_engine::PostingValidation, String> {
+    posting_engine::validate_posting(&accounts, &entry, &previously_posted_idempotency_keys)
+}
+
+#[tauri::command]
+fn build_reversal(
+    source: accounting_engine::JournalEntryInput,
+    reversal_entry_id: String,
+    reversal_idempotency_key: String,
+    reversal_date: String,
+    reason: String,
+) -> Result<posting_engine::ReversalResult, String> {
+    posting_engine::build_reversal(
+        &source,
+        &reversal_entry_id,
+        &reversal_idempotency_key,
+        &reversal_date,
+        &reason,
+    )
 }
 
 #[tauri::command]
@@ -103,6 +130,8 @@ fn main() {
             validate_chart_of_accounts,
             calculate_trial_balance,
             build_opening_balance_journal,
+            validate_posting,
+            build_reversal,
             calculate_invoice_totals,
             create_activation_request,
             verify_license_certificate,
