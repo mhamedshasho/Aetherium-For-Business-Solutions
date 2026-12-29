@@ -27,7 +27,7 @@ required(ownerConsole.includes("LOCAL / OFFLINE MODE") && ownerConsole.includes(
 required(ownerConsole.includes("scope:\"local-session-only\"") && ownerConsole.includes("لا يعتبر سجلاً مركزياً"), "Local audit entries must be explicitly scoped to the browser session.");
 required(ownerConsole.includes("cargo run --release --manifest-path tools/license-issuer/Cargo.toml -- issue") && ownerConsole.includes("downloadRequest"), "Local owner console must prepare an issuer command and normalized activation request without signing in the browser.");
 required(ownerConsoleReadme.includes("not the hosted Platform Owner Dashboard") && ownerConsoleReadme.includes("Never paste the private key itself"), "Owner console documentation must disclose scope and protect the private signing key.");
-const ownerScripts = [...ownerConsole.matchAll(/<script>([\\s\\S]*?)<\\/script>/gi)].map(match => match[1]);
+const ownerScripts = [...ownerConsole.matchAll(/<script>([\s\S]*?)<\/script>/gi)].map(match => match[1]);
 required(ownerScripts.length === 1, "Local owner console must have one self-contained application script.");
 for (const [index, source] of ownerScripts.entries()) {
   try { new Function(source); } catch (error) {
