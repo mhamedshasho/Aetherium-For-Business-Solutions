@@ -19,6 +19,10 @@ Aetherium is a desktop-first business management application in active developme
 - Local/offline Platform Owner Console utility for activation-request review and preparation of certificate issuance.
 - Preview mode fails closed: business operations remain blocked until a valid license and a supported live Business Server are connected.
 
+## ERP product scope
+
+The comprehensive ERP requirements baseline and phased delivery plan are documented in [ERP_SCOPE_AND_IMPLEMENTATION_BLUEPRINT.md](docs/ERP_SCOPE_AND_IMPLEMENTATION_BLUEPRINT.md). It covers purchasing, multi-currency landed cost, sales, serial/IMEI inventory, customers and suppliers, cash accounts, expenses, service operations, payroll, financial reporting, documents, permissions, audit, and technical delivery requirements. These are target requirements, not claims that all modules are currently implemented.
+
 ## Two independent server planes
 
 Aetherium is designed around two separate services:
