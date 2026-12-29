@@ -16,7 +16,7 @@ The adapter must not report success before the database confirms commit.
 - Primary and unique keys must include tenant scope where IDs are tenant-local.
 - Foreign keys between tenant-owned records must include tenant ID, preventing cross-tenant references.
 - Every read and write must be tenant-scoped.
-- Branch-scoped records must additionally enforce branch membership from trusted server-side membership records.
+- Branch-scoped records must additionally enforce branch membership from trusted server-side membership records. The posting transaction must re-read the document scope and re-check the route-selected permission against current persisted membership inside the transaction; the earlier application-layer check is only an early rejection and must not be the final authorization boundary.
 - Never accept tenant ID, actor ID, role, branch membership or permissions as authoritative client fields.
 
 ## Idempotency
