@@ -1,0 +1,47 @@
+use crate::authorization::{authorize, resolve_actor_context, AuthorizationDirectory, AuthorizationDecision, ContextResolutionError, ResourceScope};
+use crate::posting::{post_document, PostingReceipt, PostingRequest, PostingTransaction};
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ApplicationError { Context(ContextResolutionError), ScopeLookup(String), Authorization(AuthorizationDecision), Posting(crate::posting::PostingError) }
+
+/// Database adapter contract. Document scope must come from persisted data.
+pub trait BusinessStore: AuthorizationDirectory {
+    type Transaction: PostingTransaction;
+    fn load_document_scope(&self, tenant_id: &str, document_id: &str) -> Result<Option<ResourceScope>, String>;
+    fn begin_posting(&self) -> Result<Self::Transaction, String>;
+}
+
+/// Trusted entry point. Identity and branch scope are resolved server-side;
+/// the route must supply a server-selected permission constant.
+pub fn post_as_session<S: BusinessStore>(store: &S, opaque_session_id: &str, document_id: &str, operation: &str, required_permission: &str, idempotency_key: &str, request_fingerprint: &str) -> Result<PostingReceipt, ApplicationError> {
+    let actor = resolve_actor_context(store, opaque_session_id).map_err(ApplicationError::Context)?;
+    let scope = store.load_document_scope(&actor.tenant_id, document_id).map_err(ApplicationError::ScopeLookup)?.ok_or_else(|| ApplicationError::Posting(crate::posting::PostingError::NotFound))?;
+    let decision = authorize(&actor, &scope, required_permission);
+    if !decision.allowed { return Err(ApplicationError::Authorization(decision)); }
+    let request = PostingRequest { tenant_id: actor.tenant_id, document_id: document_id.to_string(), operation: operation.to_string(), idempotency_key: idempotency_key.to_string(), request_fingerprint: request_fingerprint.to_string(), actor_id: actor.user_id };
+    let mut transaction = store.begin_posting().map_err(ApplicationError::ScopeLookup)?;
+    post_document(&mut transaction, &request).map_err(ApplicationError::Posting)
+}
+
+#[cfg(test)] mod tests {
+ use super::*; use crate::authorization::{MembershipRecord, VerifiedSession}; use crate::posting::{IdempotencyClaim, PostingError}; use serde_json::{json, Value}; use std::{cell::RefCell, collections::BTreeSet};
+ #[derive(Default)] struct Tx { events: Vec<&static str>, committed: bool }
+ impl PostingTransaction for Tx {
+  fn claim_idempotency(&mut self,_:&str,_:&str,_:&str,_:&str)->Result<IdempotencyClaim,PostingError>{self.events.push("claim");Ok(IdempotencyClaim::New)}
+  fn authorize_and_validate_draft(&mut self,_:&str,_:&str,_:&str,_:&str)->Result<(),PostingError>{self.events.push("validate");Ok(())}
+  fn apply_posting(&mut self,_:&str,_:&str)->Result<Value,PostingError>{self.events.push("apply");Ok(json!({"posted":true}))}
+  fn mark_posted(&mut self,_:&str,_:&str)->Result<(),PostingError>{self.events.push("mark");Ok(())}
+  fn save_idempotent_result(&mut self,_:&str,_:&str,_:&str,_:&str,_:&Value)->Result<(),PostingError>{self.events.push("save");Ok(())}
+  fn commit(&mut self)->Result<(),PostingError>{self.events.push("commit");self.committed=true;Ok(())}
+ }
+ struct Store { scope: Option<ResourceScope>, tx: RefCell<Tx> }
+ impl AuthorizationDirectory for Store {
+  fn resolve_session(&self,s:&str)->Result<Option<VerifiedSession>,String>{Ok((s=="valid-session").then(||VerifiedSession{tenant_id:"tenant-a".into(),user_id:"user-a".into(),is_active:true}))}
+  fn load_membership(&self,t:&str,u:&str)->Result<Option<MembershipRecord>,String>{Ok((t=="tenant-a"&&u=="user-a").then(||MembershipRecord{is_active:true,branch_ids:["branch-a".to_string()].into_iter().collect::<BTreeSet<_>>(),permissions:["sales.post".to_string()].into_iter().collect::<BTreeSet<_>>() }))}
+ }
+ impl BusinessStore for Store { type Transaction=Tx; fn load_document_scope(&self,t:&str,_:&str)->Result<Option<ResourceScope>,String>{Ok(self.scope.clone().filter(|s|s.tenant_id==t))} fn begin_posting(&self)->Result<Tx,String>{Ok(std::mem::take(&mut *self.tx.borrow_mut()))} }
+ fn store()->Store{Store{scope:Some(ResourceScope{tenant_id:"tenant-a".into(),branch_id:Some("branch-a".into())}),tx:RefCell::new(Tx::default())}}
+ #[test] fn resolves_scope_and_posts(){let s=store();let r=post_as_session(&s,"valid-session","sale-1","sales.post","sales.post","key-1","sha256:payload").unwrap();assert_eq!(r.state,"posted");}
+ #[test] fn rejects_missing_permission_before_transaction(){let s=store();let r=post_as_session(&s,"valid-session","sale-1","sales.post","sales.approve","key-1","sha256:payload");assert!(matches!(r,Err(ApplicationError::Authorization(_))));assert!(s.tx.borrow().events.is_empty());}
+ #[test] fn rejects_cross_tenant_document(){let mut s=store();s.scope.as_mut().unwrap().tenant_id="tenant-b".into();let r=post_as_session(&s,"valid-session","sale-1","sales.post","sales.post","key-1","sha256:payload");assert!(matches!(r,Err(ApplicationError::Posting(PostingError::NotFound))));}
+}
