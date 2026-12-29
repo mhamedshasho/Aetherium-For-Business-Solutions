@@ -27,12 +27,12 @@ pub fn post_as_session<S: BusinessStore>(store: &S, opaque_session_id: &str, doc
  use super::*; use crate::authorization::{MembershipRecord, VerifiedSession}; use crate::posting::{IdempotencyClaim, PostingError}; use serde_json::{json, Value}; use std::{cell::RefCell, collections::BTreeSet};
  #[derive(Default)] struct Tx { events: Vec<&static str>, committed: bool }
  impl PostingTransaction for Tx {
-  fn claim_idempotency(&mut self,_:&str,_:&str,_:&str,_:&str)->Result<IdempotencyClaim,PostingError>{self.events.push("claim");Ok(IdempotencyClaim::New)}
+  fn claim_idempotency(&mut self,_:&str,_:&str,_:&str,_:&str,_:&str)->Result<IdempotencyClaim,PostingError>{self.events.push("claim");Ok(IdempotencyClaim::New)}
   fn authorize_document_access(&mut self,_:&str,_:&str,_:&str,_:&str)->Result<(),PostingError>{self.events.push("replay_authorize");Ok(())}
   fn authorize_and_validate_draft(&mut self,_:&str,_:&str,_:&str,_:&str)->Result<(),PostingError>{self.events.push("validate");Ok(())}
   fn apply_posting(&mut self,_:&str,_:&str)->Result<Value,PostingError>{self.events.push("apply");Ok(json!({"posted":true}))}
   fn mark_posted(&mut self,_:&str,_:&str)->Result<(),PostingError>{self.events.push("mark");Ok(())}
-  fn save_idempotent_result(&mut self,_:&str,_:&str,_:&str,_:&str,_:&Value)->Result<(),PostingError>{self.events.push("save");Ok(())}
+  fn save_idempotent_result(&mut self,_:&str,_:&str,_:&str,_:&str,_:&str,_:&Value)->Result<(),PostingError>{self.events.push("save");Ok(())}
   fn commit(&mut self)->Result<(),PostingError>{self.events.push("commit");self.committed=true;Ok(())}
  }
  struct Store { scope: Option<ResourceScope>, tx: RefCell<Tx> }
