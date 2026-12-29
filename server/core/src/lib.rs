@@ -6,3 +6,4 @@ pub mod journal;
 pub mod accounting_rules;
 pub mod inventory_costing;
 pub mod inventory_reconciliation;
+pub mod serialized_inventory_costing;
