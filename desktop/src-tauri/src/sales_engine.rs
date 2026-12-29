@@ -140,6 +140,9 @@ pub fn calculate_sales_document(input: &SalesDocumentInput) -> Result<SalesDocum
                 unit_cost_minor: Some(line.unit_cost_minor),
                 reference: Some(input.document_id.clone()),
             });
+            // Replay the proposed movement immediately so serialized IDs and warehouse
+            // provenance are checked, not only aggregate quantity.
+            calculate_inventory_snapshot(&movements)?;
         }
     } else {
         for line in &input.lines {
