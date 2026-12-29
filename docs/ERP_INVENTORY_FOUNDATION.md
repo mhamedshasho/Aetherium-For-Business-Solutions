@@ -40,3 +40,24 @@ The event stream must be supplied in authoritative chronological/commit order by
 4. Make document posting atomic across inventory, subledgers, and general ledger.
 5. Add stock counts, discrepancy approvals, valuation reports, reorder alerts, and branch permissions.
 6. Add authorization tests proving workers cannot view costs or profit unless explicitly granted permission.
+
+## Inventory costing calculation added
+
+The provider-neutral Rust core now exposes `inventory_costing` with two explicit bulk-stock methods:
+
+- **FIFO:** consumes oldest receipt layers first. Partial-layer issue cost uses integer minor units; the unallocated remainder stays with the remaining quantity.
+- **Weighted average:** calculates issue cost proportionally from total remaining quantity and value. The remaining quantity and value are consolidated into a new balance layer.
+
+Both methods use checked arithmetic, reject zero issue quantities, reject duplicate/invalid layer identities, reject insufficient stock, and conserve the exact total cost across issued and remaining quantities. The calculation accepts persisted cost layers as inputs; it does not decide which method a business must use.
+
+## Integration boundary
+
+This is a tested pure calculation primitive, not yet a production inventory valuation subsystem. The next server integration must:
+1. Persist immutable receipt/cost layers and issue allocations.
+2. Enforce method selection per tenant/product policy and effective date.
+3. Calculate serialized devices using specific identification and immutable unit-level cost provenance.
+4. Validate inventory-account totals against the general ledger in the same atomic posting transaction.
+5. Keep inter-warehouse transfers value-neutral at company level while preserving warehouse-level provenance.
+6. Require approved, auditable adjustment documents for count differences, damage, and write-offs.
+
+No database provider or costing policy is selected by this change.
