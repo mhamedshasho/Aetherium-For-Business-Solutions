@@ -142,3 +142,16 @@ The `inventory_damage_workflow` module defines explicit status transitions:
 Every transition requires tenant, unit/lot and reference identities plus a reason code. Invalid transitions are rejected, and terminal dispositions cannot be reused. The state machine deliberately separates approval/request from completion for restocking and write-off. A completed restock remains non-available until a separate `ReleaseToAvailable` action is authorized and recorded; this prevents an inspection or restock-completion event from silently making stock sellable.
 
 The module is a pure transition validator. It does not grant permissions, record inspection evidence, communicate with suppliers, or persist stock state. Production services must authorize each action independently, retain the actor and evidence in an append-only audit trail, lock the unit/lot, and atomically commit the state transition with any required inventory movement and journal. A restock completion must revalidate condition and cost, then a separately authorized release must atomically make the unit/lot available; supplier-return completion must link to an approved supplier return; write-off completion must use the write-off proposal and balanced journal builder. No item becomes sellable merely because inspection finished.
+
+
+## Stock reservation lifecycle
+
+The `inventory_reservation` module defines provider-neutral reservation proposals and lifecycle transitions.
+
+- A new reservation requires tenant, product, warehouse and reservation identities plus a positive quantity.
+- A reservation can only use free stock (`on_hand - reserved`); a corrupt position where reserved exceeds on-hand is rejected.
+- Releasing an active reservation decreases reserved quantity without changing physical on-hand stock.
+- Consuming an active reservation decreases both reserved and on-hand quantities by the same amount.
+- Released or consumed reservations cannot be transitioned again.
+
+The module returns signed deltas and a next reservation state; it does not mutate stock. Production services must enforce tenant/warehouse permissions, lock the stock position and reservation record, revalidate available quantity under that lock, and atomically persist the reservation plus stock deltas. Reservation expiry, automatic release jobs, partial fulfillment, allocation priority and idempotency-key storage remain server-adapter responsibilities. A database uniqueness constraint must prevent duplicate reservation IDs within the tenant.
