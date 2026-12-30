@@ -182,6 +182,9 @@ mod tests {
     fn rejects_hierarchy_cycles() {
         let mut chart = sample_chart();
         chart[0].parent_code = Some("1100".into());
+        // Both nodes must be grouping accounts so the cycle check, rather
+        // than the postable-parent guard, is the invariant under test.
+        chart[1].postable = false;
         assert!(validate_chart_of_accounts(&chart).unwrap_err().contains("cycle"));
     }
 
