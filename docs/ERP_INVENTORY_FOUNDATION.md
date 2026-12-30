@@ -128,3 +128,17 @@ Production workflow requirements:
 6. Keep the original document immutable; corrections must use an explicit reversal or subsequent adjustment document.
 
 This is a proposal validator and journal builder only. Durable persistence, quarantine workflow, approval enforcement, concurrency isolation and production posting integration remain unimplemented.
+
+
+## Damage quarantine and disposition state machine
+
+The `inventory_damage_workflow` module defines explicit status transitions:
+- Available → Quarantined → UnderInspection.
+- UnderInspection → RepairPending → UnderInspection.
+- UnderInspection → SupplierReturnPending → ReturnedToSupplier.
+- UnderInspection → RestockPending → Restocked.
+- UnderInspection → WriteOffPending → WrittenOff.
+
+Every transition requires tenant, unit/lot and reference identities plus a reason code. Invalid transitions are rejected, and terminal dispositions cannot be reused. The state machine deliberately separates approval/request from completion for restocking and write-off.
+
+The module is a pure transition validator. It does not grant permissions, record inspection evidence, communicate with suppliers, or persist stock state. Production services must authorize each action independently, retain the actor and evidence in an append-only audit trail, lock the unit/lot, and atomically commit the state transition with any required inventory movement and journal. A restock completion must revalidate condition and cost; supplier-return completion must link to an approved supplier return; write-off completion must use the write-off proposal and balanced journal builder. No item becomes sellable merely because inspection finished.
