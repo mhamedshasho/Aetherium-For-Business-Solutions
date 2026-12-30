@@ -225,3 +225,71 @@ mod tests {
         assert_eq!(result, Err(AccountingRuleError::AmountsDoNotReconcile));
     }
 }
+
+
+/// Damage, expiry or loss write-off. The exact carrying value is supplied by
+/// the authoritative inventory costing engine; this builder never estimates it.
+pub struct InventoryWriteOffAccountingInput<'a> {
+    pub tenant_id: &'a str,
+    pub document_id: &'a str,
+    pub loss_account_id: &'a str,
+    pub inventory_account_id: &'a str,
+    pub inventory_cost_minor: u64,
+}
+
+pub fn build_inventory_write_off_journal(
+    input: InventoryWriteOffAccountingInput<'_>,
+) -> Result<JournalEntry, AccountingRuleError> {
+    if input.inventory_cost_minor == 0 {
+        return Err(AccountingRuleError::AmountsDoNotReconcile);
+    }
+    finish(input.tenant_id, input.document_id, vec![
+        line(input.loss_account_id, input.inventory_cost_minor, 0)?,
+        line(input.inventory_account_id, 0, input.inventory_cost_minor)?,
+    ])
+}
+
+#[cfg(test)]
+mod inventory_write_off_tests {
+    use super::*;
+
+    #[test]
+    fn write_off_debits_loss_and_credits_inventory_at_exact_cost() {
+        let entry = build_inventory_write_off_journal(InventoryWriteOffAccountingInput {
+            tenant_id: "t1",
+            document_id: "writeoff-1",
+            loss_account_id: "inventory_loss",
+            inventory_account_id: "inventory",
+            inventory_cost_minor: 12_500,
+        }).unwrap();
+        let totals = validate_journal(&entry).unwrap();
+        assert_eq!(totals.total_debit, 12_500);
+        assert_eq!(totals.total_credit, 12_500);
+        assert_eq!(entry.lines[0].account_id, "inventory_loss");
+        assert_eq!(entry.lines[1].account_id, "inventory");
+    }
+
+    #[test]
+    fn write_off_rejects_zero_cost() {
+        let result = build_inventory_write_off_journal(InventoryWriteOffAccountingInput {
+            tenant_id: "t1",
+            document_id: "writeoff-1",
+            loss_account_id: "inventory_loss",
+            inventory_account_id: "inventory",
+            inventory_cost_minor: 0,
+        });
+        assert_eq!(result, Err(AccountingRuleError::AmountsDoNotReconcile));
+    }
+
+    #[test]
+    fn write_off_requires_both_accounts() {
+        let result = build_inventory_write_off_journal(InventoryWriteOffAccountingInput {
+            tenant_id: "t1",
+            document_id: "writeoff-1",
+            loss_account_id: "",
+            inventory_account_id: "inventory",
+            inventory_cost_minor: 500,
+        });
+        assert_eq!(result, Err(AccountingRuleError::MissingAccount));
+    }
+}
