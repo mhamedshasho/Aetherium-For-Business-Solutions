@@ -10,3 +10,4 @@ pub mod serialized_inventory_costing;
 pub mod inventory_transfer;
 pub mod inventory_count;
 pub mod inventory_write_off;
+pub mod inventory_damage_workflow;
