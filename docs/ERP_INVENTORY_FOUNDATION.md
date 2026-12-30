@@ -111,3 +111,20 @@ The pure builder rejects missing identities, zero quantity and same-warehouse tr
 The `inventory_count` module converts a counted quantity and book quantity into a signed adjustment proposal. It requires stable count/product/warehouse identities and a reason code. Surplus creates a positive quantity/value adjustment; shortage creates a negative adjustment; equal quantities produce no adjustment. The variance value is supplied by the authoritative costing engine, rather than guessed from an average price.
 
 The proposal carries an explicit `requires_approval` flag. It does not itself approve or post a count. A production workflow must freeze or snapshot the count scope, prevent duplicate posting, require a permission-checked approval when configured, revalidate current stock at posting, and atomically append the inventory movement, balanced journal, audit event and count status. The configured policy must also decide how to handle movements occurring during a count and how to value damaged or missing serialized units.
+
+
+## Damage, expiry and inventory write-offs
+
+The `inventory_write_off` module validates a write-off proposal for bulk or serialized stock. A proposal requires tenant/document/product/warehouse identities, a positive quantity, a reason code, explicit loss and inventory accounts, and an exact carrying cost supplied by the authoritative costing engine. For serialized stock, the number of serial/IMEI identifiers must equal the quantity; identifiers must be non-empty and unique case-insensitively.
+
+The accounting rule builder creates a balanced journal that debits the configured inventory loss/expense account and credits the inventory control account for the exact carrying value. It rejects zero cost and missing accounts. It does not infer cost, decide whether an item is salvageable, or post the journal.
+
+Production workflow requirements:
+1. Quarantine damaged goods before deciding whether to repair, return to supplier, restock, or write off.
+2. For serialized units, lock and revalidate each exact unit's current product, warehouse, availability and status; prevent concurrent sale, transfer or write-off.
+3. Require approval according to the configured policy, with a separate approver permission and immutable audit event.
+4. Recalculate/confirm carrying cost from authoritative cost layers or unit-level cost provenance inside the posting transaction.
+5. Atomically append the stock status/movement, balanced journal, idempotency result, audit event and document status; roll back all effects on failure.
+6. Keep the original document immutable; corrections must use an explicit reversal or subsequent adjustment document.
+
+This is a proposal validator and journal builder only. Durable persistence, quarantine workflow, approval enforcement, concurrency isolation and production posting integration remain unimplemented.
