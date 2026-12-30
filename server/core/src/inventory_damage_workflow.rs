@@ -28,6 +28,7 @@ pub enum DamageAction {
     SupplierReturnCompleted,
     ApproveRestock,
     CompleteRestock,
+    ReleaseToAvailable,
     RequestWriteOff,
     CompleteWriteOff,
 }
@@ -74,9 +75,10 @@ pub fn transition_damage_status(
         (DamageStatus::SupplierReturnPending, DamageAction::SupplierReturnCompleted) => DamageStatus::ReturnedToSupplier,
         (DamageStatus::UnderInspection, DamageAction::ApproveRestock) => DamageStatus::RestockPending,
         (DamageStatus::RestockPending, DamageAction::CompleteRestock) => DamageStatus::Restocked,
+        (DamageStatus::Restocked, DamageAction::ReleaseToAvailable) => DamageStatus::Available,
         (DamageStatus::UnderInspection, DamageAction::RequestWriteOff) => DamageStatus::WriteOffPending,
         (DamageStatus::WriteOffPending, DamageAction::CompleteWriteOff) => DamageStatus::WrittenOff,
-        (DamageStatus::Restocked | DamageStatus::ReturnedToSupplier | DamageStatus::WrittenOff, _) => {
+        (DamageStatus::ReturnedToSupplier | DamageStatus::WrittenOff, _) => {
             return Err(DamageWorkflowError::TerminalState);
         }
         _ => return Err(DamageWorkflowError::InvalidTransition),
@@ -122,6 +124,12 @@ mod tests {
     fn restock_requires_approval_then_completion() {
         assert_eq!(apply(DamageStatus::UnderInspection, DamageAction::ApproveRestock).unwrap().to, DamageStatus::RestockPending);
         assert_eq!(apply(DamageStatus::RestockPending, DamageAction::CompleteRestock).unwrap().to, DamageStatus::Restocked);
+    }
+
+    #[test]
+    fn restocked_units_require_explicit_release_before_becoming_available() {
+        assert_eq!(apply(DamageStatus::Restocked, DamageAction::Quarantine), Err(DamageWorkflowError::InvalidTransition));
+        assert_eq!(apply(DamageStatus::Restocked, DamageAction::ReleaseToAvailable).unwrap().to, DamageStatus::Available);
     }
 
     #[test]
