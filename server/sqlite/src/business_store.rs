@@ -101,6 +101,90 @@ mod tests {
         }
     }
 
+    struct PostingApplier;
+
+    impl SqlitePostingApplier for PostingApplier {
+        fn apply(
+            &self,
+            transaction: &rusqlite::Transaction<'_>,
+            tenant_id: &str,
+            document_id: &str,
+        ) -> Result<aetherium_server_core::posting::AppliedPosting, aetherium_server_core::posting::PostingError> {
+            use aetherium_server_core::journal::{JournalEntry, JournalLine};
+            use aetherium_server_core::posting::{AppliedPosting, PostingError};
+            use rusqlite::params;
+            use serde_json::json;
+
+            transaction.execute(
+                "INSERT INTO journal_entries(tenant_id, journal_id, document_id, entry_date, currency_code)
+                 VALUES (?1, 'journal-post-1', ?2, '2026-12-31', 'SYP')",
+                params![tenant_id, document_id],
+            ).map_err(|error| PostingError::Storage(error.to_string()))?;
+            transaction.execute(
+                "INSERT INTO journal_lines(tenant_id, journal_id, line_number, account_id, debit_minor, credit_minor)
+                 VALUES (?1, 'journal-post-1', 1, 'cash', 100, 0),
+                        (?1, 'journal-post-1', 2, 'sales', 0, 100)",
+                [tenant_id],
+            ).map_err(|error| PostingError::Storage(error.to_string()))?;
+
+            Ok(AppliedPosting {
+                result: json!({"journal_id": "journal-post-1"}),
+                journal: JournalEntry {
+                    tenant_id: tenant_id.to_string(),
+                    document_id: document_id.to_string(),
+                    lines: vec![
+                        JournalLine { account_id: "cash".into(), debit_minor: 100, credit_minor: 0 },
+                        JournalLine { account_id: "sales".into(), debit_minor: 0, credit_minor: 100 },
+                    ],
+                },
+            })
+        }
+    }
+
+    #[test]
+    fn application_posts_through_the_real_sqlite_store_transaction() {
+        use aetherium_server_core::application::post_as_session;
+
+        let mut connection = open_memory_database().unwrap();
+        connection.execute_batch(
+            "INSERT INTO tenants(tenant_id,name) VALUES ('t1','Business');
+             INSERT INTO users(tenant_id,user_id,username,password_hash) VALUES ('t1','u1','owner','test');
+             INSERT INTO local_sessions(tenant_id,session_id,user_id,token_hash,expires_at_unix)
+             VALUES ('t1','s1','u1','digest-1',900);
+             INSERT INTO branches(tenant_id,branch_id,name) VALUES ('t1','b1','Main');
+             INSERT INTO memberships(tenant_id,user_id) VALUES ('t1','u1');
+             INSERT INTO membership_branches(tenant_id,user_id,branch_id) VALUES ('t1','u1','b1');
+             INSERT INTO permission_catalog(tenant_id,permission_key) VALUES ('t1','sales.post');
+             INSERT INTO membership_permissions(tenant_id,user_id,permission_key) VALUES ('t1','u1','sales.post');
+             INSERT INTO business_documents(tenant_id,document_id,branch_id,document_type,document_number,created_by)
+             VALUES ('t1','d1','b1','sale','S-1','u1');",
+        ).unwrap();
+
+        let applier = PostingApplier;
+        let mut store = SqliteBusinessStore::new(&mut connection, &applier);
+        let receipt = post_as_session(
+            &mut store, "digest-1", "d1", "sales.post", "sales.post",
+            "idempotency-1", "fingerprint-1", 100,
+        ).unwrap();
+        assert_eq!(receipt.state, "posted");
+
+        let state: String = connection.query_row(
+            "SELECT state FROM business_documents WHERE tenant_id='t1' AND document_id='d1'",
+            [], |row| row.get(0),
+        ).unwrap();
+        let journal_count: i64 = connection.query_row(
+            "SELECT COUNT(*) FROM journal_entries WHERE tenant_id='t1' AND document_id='d1'",
+            [], |row| row.get(0),
+        ).unwrap();
+        let audit_count: i64 = connection.query_row(
+            "SELECT COUNT(*) FROM audit_events WHERE tenant_id='t1' AND resource_id='d1' AND outcome='success'",
+            [], |row| row.get(0),
+        ).unwrap();
+        assert_eq!(state, "posted");
+        assert_eq!(journal_count, 1);
+        assert_eq!(audit_count, 1);
+    }
+
     #[test]
     fn loads_document_scope_only_inside_requested_tenant() {
         let mut connection = open_memory_database().unwrap();
