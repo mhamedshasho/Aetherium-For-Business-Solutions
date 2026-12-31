@@ -358,13 +358,12 @@ mod tests {
              INSERT INTO inventory_cost_layers(tenant_id,cost_layer_id,product_id,warehouse_id,source_document_id,
                  received_quantity,remaining_quantity,original_cost_minor,remaining_cost_minor,received_at)
              VALUES ('t1','layer1','prod','w1','p1',1,1,100,100,'2026-12-01T00:00:00Z');
-             INSERT INTO inventory_cost_layer_events(tenant_id,event_id,cost_layer_id,document_id,event_kind,quantity_delta,value_delta_minor)
-             VALUES ('t1','ev1','layer1','p1','receipt',1,100);",
+",
         ).unwrap();
 
         assert!(connection.execute(
             "UPDATE inventory_cost_layer_events SET value_delta_minor=200
-             WHERE tenant_id='t1' AND event_id='ev1'",
+             WHERE tenant_id='t1' AND cost_layer_id='layer1' AND event_kind='receipt'",
             [],
         ).is_err());
         assert!(connection.execute(
