@@ -196,6 +196,67 @@ mod tests {
     }
 
     #[test]
+    fn upgrades_an_existing_v1_database_to_v2() {
+        let connection = Connection::open_in_memory().unwrap();
+        connection.execute_batch(
+            "CREATE TABLE schema_migrations (
+                version INTEGER PRIMARY KEY,
+                name TEXT NOT NULL UNIQUE,
+                applied_at TEXT NOT NULL DEFAULT ''
+            );",
+        ).unwrap();
+        connection.execute_batch(INITIAL_SCHEMA).unwrap();
+        connection.execute(
+            "INSERT INTO schema_migrations(version, name) VALUES (1, 'initial_business_schema')",
+            [],
+        ).unwrap();
+        connection.pragma_update(None, "user_version", 1).unwrap();
+
+        migrate(&connection).unwrap();
+
+        let version: i64 = connection.query_row("PRAGMA user_version", [], |row| row.get(0)).unwrap();
+        let sales_table: i64 = connection.query_row(
+            "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='sales_documents'",
+            [],
+            |row| row.get(0),
+        ).unwrap();
+        assert_eq!(version, 2);
+        assert_eq!(sales_table, 1);
+    }
+
+    #[test]
+    fn sales_posting_schema_has_tenant_safe_relations_and_immutable_posted_lines() {
+        let connection = open_memory_database().unwrap();
+        connection.execute_batch(
+            "INSERT INTO tenants(tenant_id,name) VALUES ('t1','Business');
+             INSERT INTO users(tenant_id,user_id,username,password_hash) VALUES ('t1','u1','owner','hash');
+             INSERT INTO branches(tenant_id,branch_id,name) VALUES ('t1','b1','Main');
+             INSERT INTO warehouses(tenant_id,warehouse_id,branch_id,name) VALUES ('t1','w1','b1','Stock');
+             INSERT INTO business_documents(tenant_id,document_id,branch_id,document_type,document_number,created_by)
+             VALUES ('t1','s1','b1','sale','S-1','u1');
+             INSERT INTO customers(tenant_id,customer_id,display_name) VALUES ('t1','c1','Customer');
+             INSERT INTO product_variants(tenant_id,product_id,variant_id,sku,tracking_mode)
+             VALUES ('t1','p1','v1','SKU-1','bulk');
+             INSERT INTO sales_documents(tenant_id,document_id,customer_id,warehouse_id,document_kind,currency_code,
+                 settlement_type,subtotal_minor,discount_minor,tax_minor,total_minor,paid_minor,cost_of_goods_minor)
+             VALUES ('t1','s1','c1','w1','sale','SYP','credit',1000,0,0,1000,0,600);
+             INSERT INTO sales_lines(tenant_id,document_id,line_id,product_id,variant_id,quantity,unit_price_minor,line_total_minor)
+             VALUES ('t1','s1','l1','p1','v1',1,1000,1000);
+             UPDATE business_documents SET state='posted' WHERE tenant_id='t1' AND document_id='s1';",
+        ).unwrap();
+
+        assert!(connection.execute(
+            "UPDATE sales_lines SET unit_price_minor=900 WHERE tenant_id='t1' AND document_id='s1' AND line_id='l1'",
+            [],
+        ).is_err());
+        assert!(connection.execute(
+            "INSERT INTO sales_lines(tenant_id,document_id,line_id,product_id,variant_id,quantity,unit_price_minor,line_total_minor)
+             VALUES ('t1','s1','l2','p1','v1',1,1000,1000)",
+            [],
+        ).is_err());
+    }
+
+    #[test]
     fn rejects_inconsistent_migration_metadata() {
         let connection = Connection::open_in_memory().unwrap();
         connection.execute_batch(
