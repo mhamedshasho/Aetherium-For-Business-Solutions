@@ -329,6 +329,7 @@ mod tests {
              VALUES ('t1','s1','c1','w1','sale','SYP','credit',2000,0,0,2000,0,1000);
              INSERT INTO sales_lines(tenant_id,document_id,line_id,product_id,variant_id,quantity,unit_price_minor,line_total_minor)
              VALUES ('t1','s1','la','prod-a','v1',2,500,1000), ('t1','s1','lb','prod-b','v2',1,1000,1000);
+             UPDATE business_documents SET state='posted' WHERE tenant_id='t1' AND document_id='p1';
              INSERT INTO inventory_cost_layers(tenant_id,cost_layer_id,product_id,warehouse_id,source_document_id,
                  received_quantity,remaining_quantity,original_cost_minor,remaining_cost_minor,received_at)
              VALUES ('t1','layer-a','prod-a','w1','p1',1,1,400,400,'2026-12-01T00:00:00Z');",
@@ -356,6 +357,7 @@ mod tests {
              INSERT INTO warehouses(tenant_id,warehouse_id,branch_id,name) VALUES ('t1','w1','b1','Stock');
              INSERT INTO business_documents(tenant_id,document_id,branch_id,document_type,document_number,created_by)
              VALUES ('t1','p1','b1','purchase','P-1','u1');
+             UPDATE business_documents SET state='posted' WHERE tenant_id='t1' AND document_id='p1';
              INSERT INTO inventory_cost_layers(tenant_id,cost_layer_id,product_id,warehouse_id,source_document_id,
                  received_quantity,remaining_quantity,original_cost_minor,remaining_cost_minor,received_at)
              VALUES ('t1','layer1','prod','w1','p1',1,1,100,100,'2026-12-01T00:00:00Z');
