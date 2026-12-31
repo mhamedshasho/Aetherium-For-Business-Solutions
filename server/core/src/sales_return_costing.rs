@@ -98,6 +98,30 @@ pub fn allocate_return_cost(
         }
     }
 
+    // Previous returns must have consumed each line's allocation prefix. This
+    // prevents a caller from restoring a later layer while an earlier one is
+    // still outstanding, which would make subsequent partial returns unstable.
+    let mut by_line: BTreeMap<&str, Vec<&OriginalCostAllocation>> = BTreeMap::new();
+    for source in sources {
+        by_line.entry(&source.original_line_id).or_default().push(source);
+    }
+    for line_sources in by_line.values_mut() {
+        line_sources.sort_by_key(|source| source.allocation_number);
+        let mut encountered_partial_or_empty = false;
+        for source in line_sources.iter() {
+            let restored = prior_map
+                .get(&(source.original_line_id.as_str(), source.allocation_number))
+                .map(|value| value.0)
+                .unwrap_or(0);
+            if encountered_partial_or_empty && restored > 0 {
+                return Err(ReturnCostingError::InvalidPriorRestoration { index: 0 });
+            }
+            if restored < source.issued_quantity {
+                encountered_partial_or_empty = true;
+            }
+        }
+    }
+
     let mut requested_by_line: BTreeMap<&str, u64> = BTreeMap::new();
     for request in returns {
         if request.original_line_id.trim().is_empty() {
@@ -243,6 +267,18 @@ mod tests {
         let prior = vec![PriorCostRestoration {
             original_line_id: "line-a".into(), allocation_number: 1,
             restored_quantity: 1, restored_cost_minor: 99,
+        }];
+        assert_eq!(
+            allocate_return_cost(&sources(), &prior, &[]),
+            Err(ReturnCostingError::InvalidPriorRestoration { index: 0 })
+        );
+    }
+
+    #[test]
+    fn rejects_non_prefix_prior_restoration() {
+        let prior = vec![PriorCostRestoration {
+            original_line_id: "line-a".into(), allocation_number: 2,
+            restored_quantity: 1, restored_cost_minor: 66,
         }];
         assert_eq!(
             allocate_return_cost(&sources(), &prior, &[]),
