@@ -80,3 +80,5 @@ Return allocation rows must link to a posted original sale for the same customer
 
 
 A customer return cannot transition to posted without at least one source allocation. The aggregate quantity guard runs at the document state transition used by the posting transaction, so draft preparation does not permanently reserve the original sale quantity.
+
+For each customer-return line, the sum of source-line allocation quantities must equal the return line quantity exactly. This is checked at the posting boundary, alongside the cumulative per-original-line return cap.
