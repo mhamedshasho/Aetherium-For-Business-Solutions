@@ -2,7 +2,7 @@
 
 ## Status
 
-This document defines the production implementation boundary for the SqlitePostingApplier used by SqlitePostingTransaction. The v2 schema is available, but a production sales applier is not yet implemented. The test appliers in transaction tests are fixtures only and must never be registered by the desktop application.
+This document defines the production implementation boundary for the SqlitePostingApplier used by SqlitePostingTransaction. The v3 schema is available, but a production sales applier is not yet implemented. The test appliers in transaction tests are fixtures only and must never be registered by the desktop application.
 
 ## Trust boundary
 
@@ -41,7 +41,7 @@ Any error must abort the entire transaction. The applier must not commit, open a
 - Posted sales headers and lines are protected from direct mutation.
 - The original-sale return relation records the specific original line; the applier must enforce cumulative quantity limits in the transaction because a static foreign key cannot enforce aggregate return limits.
 - inventory_movements is append-only. The applier must use the existing movement model and must not update or delete old rows.
-- The v3 schema adds persisted inventory cost layers with original and remaining quantity/value, tenant/product/warehouse provenance, sale-allocation guards, and append-only cost-layer issue events. The current v3 schema is still a foundation. It does not yet encode a complete tax engine, exchange-rate history, account mapping policy, payment settlement FX, or complete purchase/receipt cost-layer creation and return-restoration workflows. Those must be added before the production applier is enabled.
+- The v3 schema adds persisted inventory cost layers with original and remaining quantity/value, tenant/product/warehouse provenance, posted-purchase source validation, immutable layer identity, sale-allocation guards, and append-only receipt/issue events. The current v3 schema is still a foundation. It does not yet encode a complete tax engine, exchange-rate history, account mapping policy, payment settlement FX, or complete purchase/receipt cost-layer creation and return-restoration workflows. Those must be added before the production applier is enabled.
 - Do not treat business_documents.payload_json as the authoritative ledger. It may hold draft metadata, but posted facts must be relational and reconcilable.
 
 ## Acceptance tests before enabling the applier
@@ -69,3 +69,6 @@ Do not wire a production instance into Tauri commands until all acceptance tests
 The v3 migration creates `inventory_cost_layers` and `inventory_cost_layer_events`. A layer records its source document, product, warehouse, received quantity and original carrying value, plus remaining quantity and value. Inserting a `sales_cost_allocations` row is guarded by a trigger that verifies the line's product, the sale's warehouse, tenant identity, and available layer quantity/value. The trigger decrements the layer projection and appends an immutable issue event in the same SQLite transaction.
 
 The trigger does not choose FIFO or weighted average and cannot prove that an allocation is the correct amount for a given costing policy. The applier remains responsible for deterministic layer selection, exact rounding conservation, validating the source receipt's posted state, and creating layers only from trusted posted purchase/landed-cost records. Return restoration needs a separate explicit applier path tied to original sale allocations; the sale-issue trigger intentionally rejects customer-return documents.
+
+
+Layer creation is accepted only when its source document is a posted purchase in the same tenant. Cost-layer identity and receipt facts cannot be rewritten, and remaining balances cannot be increased. These database guards are defense in depth; they do not replace authorization or trusted purchase posting.
