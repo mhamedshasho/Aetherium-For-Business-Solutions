@@ -38,6 +38,21 @@ CREATE TABLE inventory_cost_layer_events (
 CREATE INDEX inventory_cost_layer_events_history
     ON inventory_cost_layer_events(tenant_id, cost_layer_id, occurred_at);
 
+CREATE TRIGGER inventory_cost_layer_record_receipt
+AFTER INSERT ON inventory_cost_layers
+BEGIN
+    INSERT INTO inventory_cost_layer_events
+        (tenant_id, event_id, cost_layer_id, document_id, event_kind, quantity_delta, value_delta_minor)
+    VALUES
+        (NEW.tenant_id,
+         lower(hex(randomblob(16))),
+         NEW.cost_layer_id,
+         NEW.source_document_id,
+         'receipt',
+         NEW.received_quantity,
+         NEW.original_cost_minor);
+END;
+
 CREATE TRIGGER inventory_cost_layer_events_no_update
 BEFORE UPDATE ON inventory_cost_layer_events
 BEGIN
