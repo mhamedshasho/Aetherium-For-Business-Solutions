@@ -4,7 +4,8 @@ use crate::journal::{validate_journal, JournalEntry, JournalLine, JournalValidat
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 /// Internal command assembled by the trusted application layer after resolving ActorContext.
-/// It intentionally does not implement Deserialize.\npub struct PostingRequest {
+/// It intentionally does not implement Deserialize.
+pub struct PostingRequest {
     pub tenant_id: String,
     pub document_id: String,
     pub operation: String,
