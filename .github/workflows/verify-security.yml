@@ -82,5 +82,8 @@ jobs:
       - name: Test Business Server authorization core
         run: cargo test --manifest-path server/core/Cargo.toml
 
+      - name: Test Offline SQLite storage foundation
+        run: cargo test --manifest-path server/sqlite/Cargo.toml
+
       - name: Test owner license issuer
         run: cargo test --manifest-path tools/license-issuer/Cargo.toml
