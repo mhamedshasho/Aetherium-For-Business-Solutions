@@ -50,7 +50,7 @@ impl<'connection, 'applier, A: SqlitePostingApplier>
         required_permission: &str,
         require_draft: bool,
     ) -> Result<(), PostingError> {
-        let state_clause = if require_draft { " AND d.state = 'draft'" } else { "" };
+        let state_clause = if require_draft { " AND d.state = 'draft'" } else { " AND d.state = 'posted'" };
         let sql = format!(
             "SELECT EXISTS(
                 SELECT 1
@@ -289,6 +289,29 @@ mod tests {
         let mut tx = SqlitePostingTransaction::begin(&mut c, &applier).unwrap();
         assert_eq!(tx.authorize_and_validate_draft("t1","u1","d1","sales.post","sales.approve"), Err(PostingError::Forbidden));
         assert_eq!(tx.authorize_and_validate_draft("t1","u2","d1","sales.post","sales.post"), Err(PostingError::Forbidden));
+    }
+
+    #[test]
+    fn rejects_idempotency_key_reuse_with_different_fingerprint() {
+        let mut c = seeded();
+        let applier = TestApplier { fail: false };
+        let mut tx = SqlitePostingTransaction::begin(&mut c, &applier).unwrap();
+        tx.claim_idempotency("t1", "sales.post", "same-key", "d1", "fingerprint-a").unwrap();
+        assert_eq!(
+            tx.claim_idempotency("t1", "sales.post", "same-key", "d1", "fingerprint-b"),
+            Err(PostingError::IdempotencyConflict)
+        );
+    }
+
+    #[test]
+    fn replay_access_requires_posted_document_state() {
+        let mut c = seeded();
+        let applier = TestApplier { fail: false };
+        let mut tx = SqlitePostingTransaction::begin(&mut c, &applier).unwrap();
+        assert_eq!(
+            tx.authorize_document_access("t1", "u1", "d1", "sales.post", "sales.post"),
+            Err(PostingError::Forbidden)
+        );
     }
 
     #[test]
