@@ -245,3 +245,27 @@ WHEN (SELECT state FROM business_documents
 BEGIN
     SELECT RAISE(ABORT, 'cannot change a posted return');
 END;
+
+CREATE TRIGGER sales_cost_allocations_no_insert_after_post
+BEFORE INSERT ON sales_cost_allocations
+WHEN (SELECT state FROM business_documents
+      WHERE tenant_id = NEW.tenant_id AND document_id = NEW.document_id) = 'posted'
+BEGIN
+    SELECT RAISE(ABORT, 'cannot add cost allocations to a posted sale');
+END;
+
+CREATE TRIGGER customer_ledger_no_insert_after_post
+BEFORE INSERT ON customer_ledger_entries
+WHEN (SELECT state FROM business_documents
+      WHERE tenant_id = NEW.tenant_id AND document_id = NEW.document_id) = 'posted'
+BEGIN
+    SELECT RAISE(ABORT, 'cannot add ledger entries to a posted sale');
+END;
+
+CREATE TRIGGER sales_payment_allocations_no_insert_after_post
+BEFORE INSERT ON sales_payment_allocations
+WHEN (SELECT state FROM business_documents
+      WHERE tenant_id = NEW.tenant_id AND document_id = NEW.document_id) = 'posted'
+BEGIN
+    SELECT RAISE(ABORT, 'cannot add payments to a posted sale');
+END;
