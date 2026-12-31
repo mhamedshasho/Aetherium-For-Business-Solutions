@@ -92,3 +92,8 @@ See [LAUNCH_READINESS.md](LAUNCH_READINESS.md) and the licensing architecture do
 ## License
 
 No open-source license has been specified. All rights remain with the project owner unless a license is added.
+
+
+### Offline SQLite storage foundation
+
+The initial local SQLite crate and schema are documented in [Offline SQLite Storage Foundation](docs/OFFLINE_SQLITE_FOUNDATION.md). This is the database bootstrap/schema foundation only; the complete SQLite business-store adapter, local authentication, backup/restore, and Windows integration remain in progress.
