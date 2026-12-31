@@ -8,11 +8,13 @@ pub mod business_store;
 
 const INITIAL_SCHEMA: &str = include_str!("../migrations/0001_initial.sql");
 const SALES_SCHEMA: &str = include_str!("../migrations/0002_sales_posting.sql");
-const LATEST_VERSION: i64 = 2;
+const INVENTORY_COST_LAYER_SCHEMA: &str = include_str!("../migrations/0003_inventory_cost_layers.sql");
+const LATEST_VERSION: i64 = 3;
 
 const MIGRATIONS: &[(i64, &str, &str)] = &[
     (1, "initial_business_schema", INITIAL_SCHEMA),
     (2, "sales_posting_schema", SALES_SCHEMA),
+    (3, "inventory_cost_layer_schema", INVENTORY_COST_LAYER_SCHEMA),
 ];
 
 /// Opens the local database with foreign-key enforcement and conservative
@@ -196,7 +198,7 @@ mod tests {
     }
 
     #[test]
-    fn upgrades_an_existing_v1_database_to_v2() {
+    fn upgrades_an_existing_v1_database_through_v3() {
         let connection = Connection::open_in_memory().unwrap();
         connection.execute_batch(
             "CREATE TABLE schema_migrations (
@@ -220,8 +222,14 @@ mod tests {
             [],
             |row| row.get(0),
         ).unwrap();
-        assert_eq!(version, 2);
+        assert_eq!(version, 3);
+        let cost_layer_table: i64 = connection.query_row(
+            "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='inventory_cost_layers'",
+            [],
+            |row| row.get(0),
+        ).unwrap();
         assert_eq!(sales_table, 1);
+        assert_eq!(cost_layer_table, 1);
     }
 
     #[test]
