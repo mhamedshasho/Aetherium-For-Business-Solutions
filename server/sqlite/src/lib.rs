@@ -265,6 +265,115 @@ mod tests {
     }
 
     #[test]
+    fn cost_layer_allocation_decrements_quantity_and_value_atomically() {
+        let connection = open_memory_database().unwrap();
+        connection.execute_batch(
+            "INSERT INTO tenants(tenant_id,name) VALUES ('t1','Business');
+             INSERT INTO users(tenant_id,user_id,username,password_hash) VALUES ('t1','u1','owner','hash');
+             INSERT INTO branches(tenant_id,branch_id,name) VALUES ('t1','b1','Main');
+             INSERT INTO warehouses(tenant_id,warehouse_id,branch_id,name) VALUES ('t1','w1','b1','Stock');
+             INSERT INTO business_documents(tenant_id,document_id,branch_id,document_type,document_number,created_by)
+             VALUES ('t1','p1','b1','purchase','P-1','u1'), ('t1','s1','b1','sale','S-1','u1');
+             INSERT INTO customers(tenant_id,customer_id,display_name) VALUES ('t1','c1','Customer');
+             INSERT INTO product_variants(tenant_id,product_id,variant_id,sku,tracking_mode)
+             VALUES ('t1','prod','v1','SKU-1','bulk');
+             INSERT INTO sales_documents(tenant_id,document_id,customer_id,warehouse_id,document_kind,currency_code,
+                 settlement_type,subtotal_minor,discount_minor,tax_minor,total_minor,paid_minor,cost_of_goods_minor)
+             VALUES ('t1','s1','c1','w1','sale','SYP','credit',1000,0,0,1000,0,600);
+             INSERT INTO sales_lines(tenant_id,document_id,line_id,product_id,variant_id,quantity,unit_price_minor,line_total_minor)
+             VALUES ('t1','s1','l1','prod','v1',2,500,1000);
+             INSERT INTO inventory_cost_layers(tenant_id,cost_layer_id,product_id,warehouse_id,source_document_id,
+                 received_quantity,remaining_quantity,original_cost_minor,remaining_cost_minor,received_at)
+             VALUES ('t1','layer1','prod','w1','p1',5,5,1500,1500,'2026-12-01T00:00:00Z');",
+        ).unwrap();
+
+        connection.execute(
+            "INSERT INTO sales_cost_allocations(tenant_id,document_id,line_id,allocation_number,cost_layer_id,quantity,allocated_cost_minor)
+             VALUES ('t1','s1','l1',1,'layer1',2,600)",
+            [],
+        ).unwrap();
+
+        let balance: (i64, i64) = connection.query_row(
+            "SELECT remaining_quantity, remaining_cost_minor FROM inventory_cost_layers
+             WHERE tenant_id='t1' AND cost_layer_id='layer1'",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        ).unwrap();
+        assert_eq!(balance, (3, 900));
+
+        let event_count: i64 = connection.query_row(
+            "SELECT COUNT(*) FROM inventory_cost_layer_events
+             WHERE tenant_id='t1' AND cost_layer_id='layer1' AND event_kind='issue'",
+            [],
+            |row| row.get(0),
+        ).unwrap();
+        assert_eq!(event_count, 1);
+    }
+
+    #[test]
+    fn cost_layer_allocation_rejects_over_issue_and_wrong_product() {
+        let connection = open_memory_database().unwrap();
+        connection.execute_batch(
+            "INSERT INTO tenants(tenant_id,name) VALUES ('t1','Business');
+             INSERT INTO users(tenant_id,user_id,username,password_hash) VALUES ('t1','u1','owner','hash');
+             INSERT INTO branches(tenant_id,branch_id,name) VALUES ('t1','b1','Main');
+             INSERT INTO warehouses(tenant_id,warehouse_id,branch_id,name) VALUES ('t1','w1','b1','Stock');
+             INSERT INTO business_documents(tenant_id,document_id,branch_id,document_type,document_number,created_by)
+             VALUES ('t1','p1','b1','purchase','P-1','u1'), ('t1','s1','b1','sale','S-1','u1');
+             INSERT INTO customers(tenant_id,customer_id,display_name) VALUES ('t1','c1','Customer');
+             INSERT INTO product_variants(tenant_id,product_id,variant_id,sku,tracking_mode)
+             VALUES ('t1','prod-a','v1','SKU-A','bulk'), ('t1','prod-b','v2','SKU-B','bulk');
+             INSERT INTO sales_documents(tenant_id,document_id,customer_id,warehouse_id,document_kind,currency_code,
+                 settlement_type,subtotal_minor,discount_minor,tax_minor,total_minor,paid_minor,cost_of_goods_minor)
+             VALUES ('t1','s1','c1','w1','sale','SYP','credit',2000,0,0,2000,0,1000);
+             INSERT INTO sales_lines(tenant_id,document_id,line_id,product_id,variant_id,quantity,unit_price_minor,line_total_minor)
+             VALUES ('t1','s1','la','prod-a','v1',2,500,1000), ('t1','s1','lb','prod-b','v2',1,1000,1000);
+             INSERT INTO inventory_cost_layers(tenant_id,cost_layer_id,product_id,warehouse_id,source_document_id,
+                 received_quantity,remaining_quantity,original_cost_minor,remaining_cost_minor,received_at)
+             VALUES ('t1','layer-a','prod-a','w1','p1',1,1,400,400,'2026-12-01T00:00:00Z');",
+        ).unwrap();
+
+        assert!(connection.execute(
+            "INSERT INTO sales_cost_allocations(tenant_id,document_id,line_id,allocation_number,cost_layer_id,quantity,allocated_cost_minor)
+             VALUES ('t1','s1','la',1,'layer-a',2,800)",
+            [],
+        ).is_err());
+        assert!(connection.execute(
+            "INSERT INTO sales_cost_allocations(tenant_id,document_id,line_id,allocation_number,cost_layer_id,quantity,allocated_cost_minor)
+             VALUES ('t1','s1','lb',1,'layer-a',1,400)",
+            [],
+        ).is_err());
+    }
+
+    #[test]
+    fn cost_layer_event_history_is_append_only() {
+        let connection = open_memory_database().unwrap();
+        connection.execute_batch(
+            "INSERT INTO tenants(tenant_id,name) VALUES ('t1','Business');
+             INSERT INTO users(tenant_id,user_id,username,password_hash) VALUES ('t1','u1','owner','hash');
+             INSERT INTO branches(tenant_id,branch_id,name) VALUES ('t1','b1','Main');
+             INSERT INTO warehouses(tenant_id,warehouse_id,branch_id,name) VALUES ('t1','w1','b1','Stock');
+             INSERT INTO business_documents(tenant_id,document_id,branch_id,document_type,document_number,created_by)
+             VALUES ('t1','p1','b1','purchase','P-1','u1');
+             INSERT INTO inventory_cost_layers(tenant_id,cost_layer_id,product_id,warehouse_id,source_document_id,
+                 received_quantity,remaining_quantity,original_cost_minor,remaining_cost_minor,received_at)
+             VALUES ('t1','layer1','prod','w1','p1',1,1,100,100,'2026-12-01T00:00:00Z');
+             INSERT INTO inventory_cost_layer_events(tenant_id,event_id,cost_layer_id,document_id,event_kind,quantity_delta,value_delta_minor)
+             VALUES ('t1','ev1','layer1','p1','receipt',1,100);",
+        ).unwrap();
+
+        assert!(connection.execute(
+            "UPDATE inventory_cost_layer_events SET value_delta_minor=200
+             WHERE tenant_id='t1' AND event_id='ev1'",
+            [],
+        ).is_err());
+        assert!(connection.execute(
+            "DELETE FROM inventory_cost_layer_events WHERE tenant_id='t1' AND event_id='ev1'",
+            [],
+        ).is_err());
+    }
+
+    #[test]
     fn rejects_inconsistent_migration_metadata() {
         let connection = Connection::open_in_memory().unwrap();
         connection.execute_batch(
