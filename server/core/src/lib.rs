@@ -13,3 +13,4 @@ pub mod inventory_write_off;
 pub mod inventory_damage_workflow;
 
 pub mod inventory_reservation;
+pub mod sales_return_costing;
