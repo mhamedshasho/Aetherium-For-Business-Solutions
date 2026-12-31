@@ -44,7 +44,7 @@ The test applier writes a balanced journal as a test fixture only. It is not a p
 \n## Sales adapter boundary\n\nThe sales engine's pure calculation input includes unit cost and prior inventory movements. These are not trusted posting inputs. The required SQLite adapter must reconstruct stock, cost, customer, serial, and settlement data from tenant-scoped persisted records inside the posting transaction. The detailed implementation contract is in [SQLITE_SALES_POSTING_ADAPTER.md](SQLITE_SALES_POSTING_ADAPTER.md). No production sales adapter is claimed yet.\n
 ## Sales schema migration v2
 
-The SQLite migration registry now applies ordered migrations through schema version 3. Existing version-1 Offline databases are upgraded transactionally; unknown, mismatched, or non-contiguous migration metadata fails closed.
+The SQLite migration registry now applies ordered migrations through schema version 4. Existing version-1 Offline databases are upgraded transactionally; unknown, mismatched, or non-contiguous migration metadata fails closed.
 
 Migration `0002_sales_posting.sql` adds tenant-scoped relational foundations for customers, product variants, chart accounts, cashboxes, sales headers and lines, cost allocations, customer ledger entries, payment allocations, and original-sale return allocations. It also adds immutability guards for posted sales and append-only financial allocations.
 
@@ -63,3 +63,10 @@ The schema-level allocation guards and migration tests are foundations only. The
 
 
 The v3 cost-layer migration also requires each layer to originate from a posted purchase in the same tenant. Layer identity and original receipt values are immutable, remaining balances cannot be increased, and receipt/issue events are append-only. These constraints do not yet implement purchase posting or the return-restoration workflow.
+
+
+## Sales return guard migration v4
+
+Migration `0004_sales_return_guards.sql` requires each return allocation to point to a posted original sale, the same customer and warehouse, and a matching product/variant line. Draft returns may be prepared without permanently reserving the original sold quantity. The cumulative returned quantity is checked atomically when the return document transitions from draft to posted, preventing over-return across multiple return documents.
+
+This guard only validates source linkage and quantity. The production applier must still calculate refund amounts, tax reversals, returned-item condition, restocking decisions, original sale cost restoration, and the balanced return journal.
