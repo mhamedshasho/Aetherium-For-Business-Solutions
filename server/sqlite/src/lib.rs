@@ -282,6 +282,7 @@ mod tests {
              VALUES ('t1','s1','c1','w1','sale','SYP','credit',1000,0,0,1000,0,600);
              INSERT INTO sales_lines(tenant_id,document_id,line_id,product_id,variant_id,quantity,unit_price_minor,line_total_minor)
              VALUES ('t1','s1','l1','prod','v1',2,500,1000);
+             UPDATE business_documents SET state='posted' WHERE tenant_id='t1' AND document_id='p1';
              INSERT INTO inventory_cost_layers(tenant_id,cost_layer_id,product_id,warehouse_id,source_document_id,
                  received_quantity,remaining_quantity,original_cost_minor,remaining_cost_minor,received_at)
              VALUES ('t1','layer1','prod','w1','p1',5,5,1500,1500,'2026-12-01T00:00:00Z');",
@@ -367,7 +368,7 @@ mod tests {
             [],
         ).is_err());
         assert!(connection.execute(
-            "DELETE FROM inventory_cost_layer_events WHERE tenant_id='t1' AND event_id='ev1'",
+            "DELETE FROM inventory_cost_layer_events WHERE tenant_id='t1' AND cost_layer_id='layer1' AND event_kind='receipt'",
             [],
         ).is_err());
     }
