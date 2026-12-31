@@ -1,0 +1,140 @@
+use rusqlite::{Connection, OpenFlags, Result};
+use std::path::Path;
+use std::time::Duration;
+
+const INITIAL_SCHEMA: &str = include_str!("../migrations/0001_initial.sql");
+const INITIAL_VERSION: i64 = 1;
+
+/// Opens the local database with foreign-key enforcement and conservative
+/// durability settings. The caller owns the returned connection.
+pub fn open_database(path: impl AsRef<Path>) -> Result<Connection> {
+    let connection = Connection::open_with_flags(
+        path,
+        OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_CREATE,
+    )?;
+    configure(&connection)?;
+    migrate(&connection)?;
+    Ok(connection)
+}
+
+/// Opens an in-memory database using the exact same configuration and schema.
+pub fn open_memory_database() -> Result<Connection> {
+    let connection = Connection::open_in_memory()?;
+    configure(&connection)?;
+    migrate(&connection)?;
+    Ok(connection)
+}
+
+fn configure(connection: &Connection) -> Result<()> {
+    connection.busy_timeout(Duration::from_secs(5))?;
+    connection.pragma_update(None, "foreign_keys", "ON")?;
+    connection.pragma_update(None, "synchronous", "NORMAL")?;
+    // WAL is persistent for file-backed databases. SQLite keeps in-memory
+    // databases in memory mode, which is expected for unit tests.
+    let _: String = connection.query_row("PRAGMA journal_mode = WAL", [], |row| row.get(0))?;
+    Ok(())
+}
+
+/// Applies ordered schema migrations exactly once. Each migration and its
+/// version record are committed atomically.
+pub fn migrate(connection: &Connection) -> Result<()> {
+    connection.execute_batch(
+        "CREATE TABLE IF NOT EXISTS schema_migrations (
+            version INTEGER PRIMARY KEY,
+            name TEXT NOT NULL UNIQUE,
+            applied_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+        );",
+    )?;
+
+    let applied: bool = connection.query_row(
+        "SELECT EXISTS(SELECT 1 FROM schema_migrations WHERE version = ?1)",
+        [INITIAL_VERSION],
+        |row| row.get(0),
+    )?;
+
+    if !applied {
+        let transaction = connection.unchecked_transaction()?;
+        transaction.execute_batch(INITIAL_SCHEMA)?;
+        transaction.execute(
+            "INSERT INTO schema_migrations(version, name) VALUES (?1, ?2)",
+            (INITIAL_VERSION, "initial_business_schema"),
+        )?;
+        transaction.pragma_update(None, "user_version", INITIAL_VERSION)?;
+        transaction.commit()?;
+    }
+
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn creates_schema_and_records_version() {
+        let connection = open_memory_database().unwrap();
+        let version: i64 = connection
+            .query_row("SELECT user_version FROM pragma_user_version", [], |row| row.get(0))
+            .unwrap();
+        assert_eq!(version, INITIAL_VERSION);
+
+        let migrations: i64 = connection
+            .query_row("SELECT COUNT(*) FROM schema_migrations", [], |row| row.get(0))
+            .unwrap();
+        assert_eq!(migrations, 1);
+    }
+
+    #[test]
+    fn migration_is_idempotent() {
+        let connection = open_memory_database().unwrap();
+        migrate(&connection).unwrap();
+        migrate(&connection).unwrap();
+
+        let migrations: i64 = connection
+            .query_row("SELECT COUNT(*) FROM schema_migrations", [], |row| row.get(0))
+            .unwrap();
+        assert_eq!(migrations, 1);
+    }
+
+    #[test]
+    fn foreign_keys_are_enabled() {
+        let connection = open_memory_database().unwrap();
+        let enabled: i64 = connection
+            .query_row("PRAGMA foreign_keys", [], |row| row.get(0))
+            .unwrap();
+        assert_eq!(enabled, 1);
+    }
+
+    #[test]
+    fn audit_events_are_append_only() {
+        let connection = open_memory_database().unwrap();
+        connection.execute(
+            "INSERT INTO tenants(tenant_id, name) VALUES ('t1', 'Local business')",
+            [],
+        ).unwrap();
+        connection.execute(
+            "INSERT INTO users(tenant_id, user_id, username, password_hash) VALUES ('t1', 'u1', 'owner', 'test-hash')",
+            [],
+        ).unwrap();
+        connection.execute(
+            "INSERT INTO audit_events(event_id, tenant_id, actor_id, action, resource_type, resource_id, outcome)
+             VALUES ('e1', 't1', 'u1', 'system.test', 'system', 'test', 'success')",
+            [],
+        ).unwrap();
+
+        assert!(connection.execute("UPDATE audit_events SET outcome = 'failed' WHERE event_id = 'e1'", []).is_err());
+        assert!(connection.execute("DELETE FROM audit_events WHERE event_id = 'e1'", []).is_err());
+    }
+
+    #[test]
+    fn tenant_scoped_foreign_keys_reject_cross_tenant_references() {
+        let connection = open_memory_database().unwrap();
+        connection.execute("INSERT INTO tenants(tenant_id, name) VALUES ('t1', 'One'), ('t2', 'Two')", []).unwrap();
+        connection.execute("INSERT INTO branches(tenant_id, branch_id, name) VALUES ('t1', 'b1', 'Branch')", []).unwrap();
+        let result = connection.execute(
+            "INSERT INTO warehouses(tenant_id, warehouse_id, branch_id, name) VALUES ('t2', 'w2', 'b1', 'Foreign branch')",
+            [],
+        );
+        assert!(result.is_err());
+    }
+}
