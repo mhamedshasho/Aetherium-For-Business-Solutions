@@ -70,3 +70,6 @@ The v3 cost-layer migration also requires each layer to originate from a posted 
 Migration `0004_sales_return_guards.sql` requires each return allocation to point to a posted original sale, the same customer and warehouse, and a matching product/variant line. Draft returns may be prepared without permanently reserving the original sold quantity. The cumulative returned quantity is checked atomically when the return document transitions from draft to posted, preventing over-return across multiple return documents.
 
 This guard only validates source linkage and quantity. The production applier must still calculate refund amounts, tax reversals, returned-item condition, restocking decisions, original sale cost restoration, and the balanced return journal.
+
+
+The v4 return-posting guard also rejects customer returns without source allocations. Draft return allocations do not reserve stock-sale quantity; the aggregate cap is checked at the atomic posting transition, including all previously posted returns.
