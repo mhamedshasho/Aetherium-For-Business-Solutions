@@ -98,3 +98,13 @@ This is a pure calculation module, not a persistence adapter. The production app
 - build and validate the return journal using the exact restored cost.
 
 No SQLite migration or automatic cost-layer balance-increase path is included in this change. The existing v3 guard still rejects cost-layer balance increases. Do not bypass it or enable customer-return posting until a dedicated, transactionally enforced restoration authorization and persistence workflow is implemented.
+
+## v5 return cost restoration persistence
+
+The v5 migration adds `sales_return_cost_allocations`. Each row links a customer-return line to one exact original sale cost allocation and its original cost layer. The schema checks source-sale provenance, tenant/product/warehouse matching, draft status, and cumulative restored quantity per original cost allocation.
+
+A cost-layer balance increase is no longer categorically forbidden: it is permitted only when the exact quantity and value increase is backed by a matching draft-return cost allocation. The same update appends an immutable `return` event in the transaction. Other identity changes, unsupported balance increases, and balance/value direction mismatches remain rejected.
+
+The trusted applier must insert the restoration allocation before applying the matching layer balance increase, and must do both in the existing posting transaction. The core calculation remains responsible for exact proportional apportionment and cumulative rounding; SQL does not independently prove that the supplied restored minor-unit value is the correct proportional amount. The applier must also ensure each restoration allocation is applied once, that the return line's total restored quantity matches its source allocations, and that journal cost equals the exact restored cost.
+
+The v5 schema is a persistence guard, not a completed sales-return applier. No production posting path is enabled by this migration.
