@@ -167,6 +167,17 @@ mod tests {
             "idempotency-1", "fingerprint-1", 100,
         ).unwrap();
         assert_eq!(receipt.state, "posted");
+        assert!(!receipt.replayed);
+
+        // Repeating the exact request must return the stored result without
+        // invoking the applier, inserting another journal, or appending audit.
+        let replay = post_as_session(
+            &mut store, "digest-1", "d1", "sales.post", "sales.post",
+            "idempotency-1", "fingerprint-1", 100,
+        ).unwrap();
+        assert_eq!(replay.state, "posted");
+        assert!(replay.replayed);
+        assert_eq!(replay.result, receipt.result);
 
         let state: String = connection.query_row(
             "SELECT state FROM business_documents WHERE tenant_id='t1' AND document_id='d1'",
