@@ -36,7 +36,8 @@ fn configure(connection: &Connection) -> Result<()> {
 }
 
 /// Applies ordered schema migrations exactly once. Each migration and its
-/// version record are committed atomically.
+/// version record are committed atomically. Unknown or inconsistent schema
+/// versions fail closed instead of opening a database with an unsafe layout.
 pub fn migrate(connection: &Connection) -> Result<()> {
     connection.execute_batch(
         "CREATE TABLE IF NOT EXISTS schema_migrations (
@@ -46,22 +47,45 @@ pub fn migrate(connection: &Connection) -> Result<()> {
         );",
     )?;
 
+    let user_version: i64 =
+        connection.query_row("PRAGMA user_version", [], |row| row.get(0))?;
+    let highest_recorded: i64 = connection.query_row(
+        "SELECT COALESCE(MAX(version), 0) FROM schema_migrations",
+        [],
+        |row| row.get(0),
+    )?;
+
+    if user_version > INITIAL_VERSION || highest_recorded > INITIAL_VERSION {
+        return Err(rusqlite::Error::InvalidQuery);
+    }
+
     let applied: bool = connection.query_row(
         "SELECT EXISTS(SELECT 1 FROM schema_migrations WHERE version = ?1)",
         [INITIAL_VERSION],
         |row| row.get(0),
     )?;
 
-    if !applied {
-        let transaction = connection.unchecked_transaction()?;
-        transaction.execute_batch(INITIAL_SCHEMA)?;
-        transaction.execute(
-            "INSERT INTO schema_migrations(version, name) VALUES (?1, ?2)",
-            (INITIAL_VERSION, "initial_business_schema"),
-        )?;
-        transaction.pragma_update(None, "user_version", INITIAL_VERSION)?;
-        transaction.commit()?;
+    if applied {
+        if user_version != INITIAL_VERSION || highest_recorded != INITIAL_VERSION {
+            return Err(rusqlite::Error::InvalidQuery);
+        }
+        return Ok(());
     }
+
+    // A non-zero SQLite version without the matching migration record means
+    // metadata was changed or partially restored. Never guess how to repair it.
+    if user_version != 0 || highest_recorded != 0 {
+        return Err(rusqlite::Error::InvalidQuery);
+    }
+
+    let transaction = connection.unchecked_transaction()?;
+    transaction.execute_batch(INITIAL_SCHEMA)?;
+    transaction.execute(
+        "INSERT INTO schema_migrations(version, name) VALUES (?1, ?2)",
+        (INITIAL_VERSION, "initial_business_schema"),
+    )?;
+    transaction.pragma_update(None, "user_version", INITIAL_VERSION)?;
+    transaction.commit()?;
 
     Ok(())
 }
@@ -136,5 +160,35 @@ mod tests {
             [],
         );
         assert!(result.is_err());
+    }
+
+    #[test]
+    fn rejects_a_database_from_a_newer_schema_version() {
+        let connection = Connection::open_in_memory().unwrap();
+        connection.execute_batch(
+            "CREATE TABLE schema_migrations (
+                version INTEGER PRIMARY KEY,
+                name TEXT NOT NULL UNIQUE,
+                applied_at TEXT NOT NULL DEFAULT ''
+            );
+            PRAGMA user_version = 99;",
+        ).unwrap();
+
+        assert!(matches!(migrate(&connection), Err(rusqlite::Error::InvalidQuery)));
+    }
+
+    #[test]
+    fn rejects_inconsistent_migration_metadata() {
+        let connection = Connection::open_in_memory().unwrap();
+        connection.execute_batch(
+            "CREATE TABLE schema_migrations (
+                version INTEGER PRIMARY KEY,
+                name TEXT NOT NULL UNIQUE,
+                applied_at TEXT NOT NULL DEFAULT ''
+            );
+            INSERT INTO schema_migrations(version, name) VALUES (1, 'initial_business_schema');",
+        ).unwrap();
+
+        assert!(matches!(migrate(&connection), Err(rusqlite::Error::InvalidQuery)));
     }
 }
