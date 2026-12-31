@@ -73,3 +73,5 @@ This guard only validates source linkage and quantity. The production applier mu
 
 
 The v4 return-posting guard also rejects customer returns without source allocations. Draft return allocations do not reserve stock-sale quantity; the aggregate cap is checked at the atomic posting transition, including all previously posted returns.
+
+The v4 posting guard also requires every customer-return line quantity to be fully allocated to one or more original sale lines. It rejects both missing allocations and partial allocation coverage before the return can be posted.
