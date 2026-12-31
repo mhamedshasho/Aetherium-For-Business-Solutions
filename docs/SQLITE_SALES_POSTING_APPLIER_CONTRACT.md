@@ -23,7 +23,7 @@ All reads that influence the posting and all writes below must happen inside the
 
 1. Load and validate the draft header, its lines, branch, customer, warehouse, product tracking modes and persisted accounting policy.
 2. Validate unique line IDs and product/variant identity. Reject any line whose product variant is inactive or not available to the document's tenant.
-3. For bulk inventory, load the authoritative receipt/cost-layer history in deterministic posting order. Apply the tenant's persisted FIFO or weighted-average method using aetherium_server_core::inventory_costing::consume_cost. Persist the exact consumed layer IDs, quantities and costs in sales_cost_allocations. Never use the UI's unit_cost_minor.
+3. For bulk inventory, load the authoritative v3 receipt/cost-layer history in deterministic posting order. Apply the tenant's persisted FIFO or weighted-average method using aetherium_server_core::inventory_costing::consume_cost. Persist the exact consumed layer IDs, quantities and costs in sales_cost_allocations. Never use the UI's unit_cost_minor.
 4. For serialized inventory, load and lock the exact requested serial rows, verify product, warehouse and available status, and derive the cost from the stored unit-cost values. Recheck and update the rows in the same transaction. A serial must not be issued twice.
 5. For customer returns, load the original posted sale and its exact original line allocations. Aggregate all earlier posted return allocations for each original line. Reject a requested cumulative return quantity greater than the original posted quantity. Verify returned serialized units against the original sale's serial allocation and current state. Derive return cost from the original sale's persisted cost allocation; never trust a return-supplied cost.
 6. Recompute line subtotal, discount, tax and total from persisted line/header inputs and the tenant's effective pricing/tax policy. Use checked integer arithmetic. Reject inconsistent header totals and unsupported tax treatment. Do not assume tax is recoverable or payable without an explicit policy.
@@ -41,7 +41,7 @@ Any error must abort the entire transaction. The applier must not commit, open a
 - Posted sales headers and lines are protected from direct mutation.
 - The original-sale return relation records the specific original line; the applier must enforce cumulative quantity limits in the transaction because a static foreign key cannot enforce aggregate return limits.
 - inventory_movements is append-only. The applier must use the existing movement model and must not update or delete old rows.
-- The current v2 schema is a foundation. It does not yet encode a complete tax engine, exchange-rate history, account mapping policy, payment settlement FX, or complete inventory cost-layer receipt provenance. Those must be added before the production applier is enabled.
+- The v3 schema adds persisted inventory cost layers with original and remaining quantity/value, tenant/product/warehouse provenance, sale-allocation guards, and append-only cost-layer issue events. The current v3 schema is still a foundation. It does not yet encode a complete tax engine, exchange-rate history, account mapping policy, payment settlement FX, or complete purchase/receipt cost-layer creation and return-restoration workflows. Those must be added before the production applier is enabled.
 - Do not treat business_documents.payload_json as the authoritative ledger. It may hold draft metadata, but posted facts must be relational and reconcilable.
 
 ## Acceptance tests before enabling the applier
@@ -63,3 +63,9 @@ Any error must abort the entire transaction. The applier must not commit, open a
 ## Enablement gate
 
 Do not wire a production instance into Tauri commands until all acceptance tests run against a file-backed SQLite database, migrations from supported existing versions pass, and the app's Windows build and restore/backup workflow have been verified. Until then, the Offline sales posting endpoint must remain unavailable rather than falling back to UI-provided totals or a fixture applier.
+
+## v3 cost-layer persistence contract
+
+The v3 migration creates `inventory_cost_layers` and `inventory_cost_layer_events`. A layer records its source document, product, warehouse, received quantity and original carrying value, plus remaining quantity and value. Inserting a `sales_cost_allocations` row is guarded by a trigger that verifies the line's product, the sale's warehouse, tenant identity, and available layer quantity/value. The trigger decrements the layer projection and appends an immutable issue event in the same SQLite transaction.
+
+The trigger does not choose FIFO or weighted average and cannot prove that an allocation is the correct amount for a given costing policy. The applier remains responsible for deterministic layer selection, exact rounding conservation, validating the source receipt's posted state, and creating layers only from trusted posted purchase/landed-cost records. Return restoration needs a separate explicit applier path tied to original sale allocations; the sale-issue trigger intentionally rejects customer-return documents.
