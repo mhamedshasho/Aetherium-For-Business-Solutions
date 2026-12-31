@@ -42,3 +42,10 @@ The SQLite store now has an integration-level unit test that exercises the trust
 
 The test applier writes a balanced journal as a test fixture only. It is not a production sales or purchase posting implementation. Production posting still requires module-specific appliers that load and validate persisted draft data, recalculate inventory and subledger effects, and write all related records within the supplied SQLite transaction.
 \n## Sales adapter boundary\n\nThe sales engine's pure calculation input includes unit cost and prior inventory movements. These are not trusted posting inputs. The required SQLite adapter must reconstruct stock, cost, customer, serial, and settlement data from tenant-scoped persisted records inside the posting transaction. The detailed implementation contract is in [SQLITE_SALES_POSTING_ADAPTER.md](SQLITE_SALES_POSTING_ADAPTER.md). No production sales adapter is claimed yet.\n
+## Sales schema migration v2
+
+The SQLite migration registry now applies ordered migrations through schema version 2. Existing version-1 Offline databases are upgraded transactionally; unknown, mismatched, or non-contiguous migration metadata fails closed.
+
+Migration `0002_sales_posting.sql` adds tenant-scoped relational foundations for customers, product variants, chart accounts, cashboxes, sales headers and lines, cost allocations, customer ledger entries, payment allocations, and original-sale return allocations. It also adds immutability guards for posted sales and append-only financial allocations.
+
+The schema is a persistence foundation, not a completed sales posting implementation. The production applier still must validate all relationships and amounts, derive cost from persisted inventory layers, enforce remaining return quantities, create balanced journals, and write all stock/customer/cashbox effects atomically. Acceptance tests are listed in `SQLITE_SALES_POSTING_ADAPTER.md`.
