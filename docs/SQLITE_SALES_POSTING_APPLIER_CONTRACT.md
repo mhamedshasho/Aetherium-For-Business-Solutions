@@ -77,3 +77,6 @@ Layer creation is accepted only when its source document is a posted purchase in
 ## v4 sales return source and quantity guards
 
 Return allocation rows must link to a posted original sale for the same customer and warehouse and to a matching product/variant line. Draft returns do not reserve quantity indefinitely. Instead, the database checks cumulative allocations across already-posted returns plus the candidate return atomically at the draft-to-posted transition. The applier still owns refund/tax calculations, restocking and original cost restoration, and journal generation.
+
+
+A customer return cannot transition to posted without at least one source allocation. The aggregate quantity guard runs at the document state transition used by the posting transaction, so draft preparation does not permanently reserve the original sale quantity.
