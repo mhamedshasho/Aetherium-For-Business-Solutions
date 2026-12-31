@@ -465,6 +465,26 @@ mod tests {
     }
 
     #[test]
+    fn v5_return_cost_restoration_schema_is_registered() {
+        let connection = open_memory_database().unwrap();
+        let table: i64 = connection.query_row(
+            "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='sales_return_cost_allocations'",
+            [], |row| row.get(0),
+        ).unwrap();
+        let guard: i64 = connection.query_row(
+            "SELECT COUNT(*) FROM sqlite_master WHERE type='trigger' AND name='inventory_cost_layer_identity_immutable'",
+            [], |row| row.get(0),
+        ).unwrap();
+        let event_trigger: i64 = connection.query_row(
+            "SELECT COUNT(*) FROM sqlite_master WHERE type='trigger' AND name='inventory_cost_layer_record_return'",
+            [], |row| row.get(0),
+        ).unwrap();
+        assert_eq!(table, 1);
+        assert_eq!(guard, 1);
+        assert_eq!(event_trigger, 1);
+    }
+
+    #[test]
     fn rejects_inconsistent_migration_metadata() {
         let connection = Connection::open_in_memory().unwrap();
         connection.execute_batch(
