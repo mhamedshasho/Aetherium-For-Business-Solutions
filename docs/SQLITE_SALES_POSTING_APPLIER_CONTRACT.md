@@ -2,7 +2,7 @@
 
 ## Status
 
-This document defines the production implementation boundary for the SqlitePostingApplier used by SqlitePostingTransaction. The v3 schema is available, but a production sales applier is not yet implemented. The test appliers in transaction tests are fixtures only and must never be registered by the desktop application.
+This document defines the production implementation boundary for the SqlitePostingApplier used by SqlitePostingTransaction. The v4 schema is available, but a production sales applier is not yet implemented. The test appliers in transaction tests are fixtures only and must never be registered by the desktop application.
 
 ## Trust boundary
 
@@ -72,3 +72,8 @@ The trigger does not choose FIFO or weighted average and cannot prove that an al
 
 
 Layer creation is accepted only when its source document is a posted purchase in the same tenant. Cost-layer identity and receipt facts cannot be rewritten, and remaining balances cannot be increased. These database guards are defense in depth; they do not replace authorization or trusted purchase posting.
+
+
+## v4 sales return source and quantity guards
+
+Return allocation rows must link to a posted original sale for the same customer and warehouse and to a matching product/variant line. Draft returns do not reserve quantity indefinitely. Instead, the database checks cumulative allocations across already-posted returns plus the candidate return atomically at the draft-to-posted transition. The applier still owns refund/tax calculations, restocking and original cost restoration, and journal generation.
