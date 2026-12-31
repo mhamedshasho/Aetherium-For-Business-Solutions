@@ -34,21 +34,43 @@ BEGIN
           AND NEW.quantity <= original_line.quantity
     ) THEN RAISE(ABORT, 'return allocation does not match a posted source sale line') END;
 
-    SELECT CASE WHEN (
-        SELECT COALESCE(SUM(existing.quantity), 0)
-        FROM sales_return_allocations existing
-        JOIN sales_documents existing_return
-          ON existing_return.tenant_id = existing.tenant_id
-         AND existing_return.document_id = existing.return_document_id
-        WHERE existing.tenant_id = NEW.tenant_id
-          AND existing.original_document_id = NEW.original_document_id
-          AND existing.original_line_id = NEW.original_line_id
-          AND existing_return.document_kind = 'customer_return'
-    ) + NEW.quantity > (
-        SELECT original_line.quantity
-        FROM sales_lines original_line
-        WHERE original_line.tenant_id = NEW.tenant_id
-          AND original_line.document_id = NEW.original_document_id
-          AND original_line.line_id = NEW.original_line_id
-    ) THEN RAISE(ABORT, 'cumulative return quantity exceeds original sale quantity') END;
+
+END;
+
+
+-- Draft returns do not reserve sold quantity indefinitely. The cumulative
+-- limit is enforced atomically when a return is posted.
+CREATE TRIGGER business_document_sales_return_post_guard
+BEFORE UPDATE OF state ON business_documents
+WHEN NEW.state = 'posted'
+ AND OLD.state = 'draft'
+ AND NEW.document_type = 'customer_return'
+BEGIN
+    SELECT CASE WHEN EXISTS (
+        SELECT 1
+        FROM sales_return_allocations allocation
+        JOIN sales_documents current_return
+          ON current_return.tenant_id = allocation.tenant_id
+         AND current_return.document_id = allocation.return_document_id
+        JOIN sales_lines original_line
+          ON original_line.tenant_id = allocation.tenant_id
+         AND original_line.document_id = allocation.original_document_id
+         AND original_line.line_id = allocation.original_line_id
+        WHERE allocation.tenant_id = NEW.tenant_id
+          AND allocation.return_document_id = NEW.document_id
+          AND (
+              SELECT COALESCE(SUM(all_returns.quantity), 0)
+              FROM sales_return_allocations all_returns
+              JOIN business_documents return_state
+                ON return_state.tenant_id = all_returns.tenant_id
+               AND return_state.document_id = all_returns.return_document_id
+              WHERE all_returns.tenant_id = allocation.tenant_id
+                AND all_returns.original_document_id = allocation.original_document_id
+                AND all_returns.original_line_id = allocation.original_line_id
+                AND (
+                    return_state.state = 'posted'
+                    OR all_returns.return_document_id = NEW.document_id
+                )
+          ) > original_line.quantity
+    ) THEN RAISE(ABORT, 'cumulative posted return quantity exceeds original sale quantity') END;
 END;
