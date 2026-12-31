@@ -60,3 +60,6 @@ Migration `0003_inventory_cost_layers.sql` adds persisted receipt cost layers wi
 The migration deliberately does not invent receipt costs or costing policy. A production purchase/receipt applier must create layers from validated posted receipt and landed-cost data. A production sales applier must choose layers according to the tenant's persisted FIFO or weighted-average policy and supply exact allocated costs. Return processing must restore cost from original sale allocations through its own explicit workflow; it must not create a fresh sale issue allocation.
 
 The schema-level allocation guards and migration tests are foundations only. They do not replace transaction-level costing, serialized inventory checks, return caps, accounting validation, or end-to-end Windows verification.
+
+
+The v3 cost-layer migration also requires each layer to originate from a posted purchase in the same tenant. Layer identity and original receipt values are immutable, remaining balances cannot be increased, and receipt/issue events are append-only. These constraints do not yet implement purchase posting or the return-restoration workflow.
