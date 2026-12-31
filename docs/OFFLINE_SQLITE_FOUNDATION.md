@@ -44,10 +44,19 @@ The test applier writes a balanced journal as a test fixture only. It is not a p
 \n## Sales adapter boundary\n\nThe sales engine's pure calculation input includes unit cost and prior inventory movements. These are not trusted posting inputs. The required SQLite adapter must reconstruct stock, cost, customer, serial, and settlement data from tenant-scoped persisted records inside the posting transaction. The detailed implementation contract is in [SQLITE_SALES_POSTING_ADAPTER.md](SQLITE_SALES_POSTING_ADAPTER.md). No production sales adapter is claimed yet.\n
 ## Sales schema migration v2
 
-The SQLite migration registry now applies ordered migrations through schema version 2. Existing version-1 Offline databases are upgraded transactionally; unknown, mismatched, or non-contiguous migration metadata fails closed.
+The SQLite migration registry now applies ordered migrations through schema version 3. Existing version-1 Offline databases are upgraded transactionally; unknown, mismatched, or non-contiguous migration metadata fails closed.
 
 Migration `0002_sales_posting.sql` adds tenant-scoped relational foundations for customers, product variants, chart accounts, cashboxes, sales headers and lines, cost allocations, customer ledger entries, payment allocations, and original-sale return allocations. It also adds immutability guards for posted sales and append-only financial allocations.
 
 The schema is a persistence foundation, not a completed sales posting implementation. The production applier still must validate all relationships and amounts, derive cost from persisted inventory layers, enforce remaining return quantities, create balanced journals, and write all stock/customer/cashbox effects atomically. Acceptance tests are listed in `SQLITE_SALES_POSTING_ADAPTER.md`.
 
 The production posting boundary and required validation sequence for the next sales adapter are documented in `SQLITE_SALES_POSTING_APPLIER_CONTRACT.md`. The applier remains intentionally unimplemented until its trust, cost-layer, return-quantity, payment, and journal invariants can be tested end-to-end.
+
+
+## Inventory cost-layer migration v3
+
+Migration `0003_inventory_cost_layers.sql` adds persisted receipt cost layers with tenant, product, warehouse and source-document provenance. Each layer tracks original and remaining quantity/carrying value in integer minor units. Sales cost allocations are checked against the matching tenant/product/warehouse layer and atomically decrement its remaining balance. Each issue also appends an immutable cost-layer event.
+
+The migration deliberately does not invent receipt costs or costing policy. A production purchase/receipt applier must create layers from validated posted receipt and landed-cost data. A production sales applier must choose layers according to the tenant's persisted FIFO or weighted-average policy and supply exact allocated costs. Return processing must restore cost from original sale allocations through its own explicit workflow; it must not create a fresh sale issue allocation.
+
+The schema-level allocation guards and migration tests are foundations only. They do not replace transaction-level costing, serialized inventory checks, return caps, accounting validation, or end-to-end Windows verification.
