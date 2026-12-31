@@ -9,12 +9,14 @@ pub mod business_store;
 const INITIAL_SCHEMA: &str = include_str!("../migrations/0001_initial.sql");
 const SALES_SCHEMA: &str = include_str!("../migrations/0002_sales_posting.sql");
 const INVENTORY_COST_LAYER_SCHEMA: &str = include_str!("../migrations/0003_inventory_cost_layers.sql");
-const LATEST_VERSION: i64 = 3;
+const SALES_RETURN_GUARDS_SCHEMA: &str = include_str!("../migrations/0004_sales_return_guards.sql");
+const LATEST_VERSION: i64 = 4;
 
 const MIGRATIONS: &[(i64, &str, &str)] = &[
     (1, "initial_business_schema", INITIAL_SCHEMA),
     (2, "sales_posting_schema", SALES_SCHEMA),
     (3, "inventory_cost_layer_schema", INVENTORY_COST_LAYER_SCHEMA),
+    (4, "sales_return_guards", SALES_RETURN_GUARDS_SCHEMA),
 ];
 
 /// Opens the local database with foreign-key enforcement and conservative
@@ -198,7 +200,7 @@ mod tests {
     }
 
     #[test]
-    fn upgrades_an_existing_v1_database_through_v3() {
+    fn upgrades_an_existing_v1_database_through_v4() {
         let connection = Connection::open_in_memory().unwrap();
         connection.execute_batch(
             "CREATE TABLE schema_migrations (
@@ -222,7 +224,7 @@ mod tests {
             [],
             |row| row.get(0),
         ).unwrap();
-        assert_eq!(version, 3);
+        assert_eq!(version, 4);
         let cost_layer_table: i64 = connection.query_row(
             "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='inventory_cost_layers'",
             [],
@@ -371,6 +373,76 @@ mod tests {
         ).is_err());
         assert!(connection.execute(
             "DELETE FROM inventory_cost_layer_events WHERE tenant_id='t1' AND cost_layer_id='layer1' AND event_kind='receipt'",
+            [],
+        ).is_err());
+    }
+
+    #[test]
+    fn sales_return_allocation_requires_matching_posted_source_sale() {
+        let connection = open_memory_database().unwrap();
+        connection.execute_batch(
+            "INSERT INTO tenants(tenant_id,name) VALUES ('t1','Business');
+             INSERT INTO users(tenant_id,user_id,username,password_hash) VALUES ('t1','u1','owner','hash');
+             INSERT INTO branches(tenant_id,branch_id,name) VALUES ('t1','b1','Main');
+             INSERT INTO warehouses(tenant_id,warehouse_id,branch_id,name) VALUES ('t1','w1','b1','Stock');
+             INSERT INTO customers(tenant_id,customer_id,display_name) VALUES ('t1','c1','Customer');
+             INSERT INTO product_variants(tenant_id,product_id,variant_id,sku,tracking_mode)
+             VALUES ('t1','p1','v1','SKU-1','bulk');
+             INSERT INTO business_documents(tenant_id,document_id,branch_id,document_type,document_number,created_by,state)
+             VALUES ('t1','sale1','b1','sale','S-1','u1','posted'),
+                    ('t1','return1','b1','customer_return','R-1','u1','draft');
+             INSERT INTO sales_documents(tenant_id,document_id,customer_id,warehouse_id,document_kind,source_sale_document_id,
+                 currency_code,settlement_type,subtotal_minor,discount_minor,tax_minor,total_minor,paid_minor,cost_of_goods_minor)
+             VALUES ('t1','sale1','c1','w1','sale',NULL,'SYP','credit',1000,0,0,1000,0,600),
+                    ('t1','return1','c1','w1','customer_return','sale1','SYP','cash',500,0,0,500,0,0);
+             INSERT INTO sales_lines(tenant_id,document_id,line_id,product_id,variant_id,quantity,unit_price_minor,line_total_minor)
+             VALUES ('t1','sale1','sl1','p1','v1',2,500,1000),
+                    ('t1','return1','rl1','p1','v1',1,500,500);",
+        ).unwrap();
+
+        connection.execute(
+            "INSERT INTO sales_return_allocations(tenant_id,return_document_id,return_line_id,original_document_id,original_line_id,quantity)
+             VALUES ('t1','return1','rl1','sale1','sl1',1)",
+            [],
+        ).unwrap();
+
+        let total: i64 = connection.query_row(
+            "SELECT SUM(quantity) FROM sales_return_allocations
+             WHERE tenant_id='t1' AND original_document_id='sale1' AND original_line_id='sl1'",
+            [],
+            |row| row.get(0),
+        ).unwrap();
+        assert_eq!(total, 1);
+    }
+
+    #[test]
+    fn sales_return_allocation_rejects_cumulative_over_return() {
+        let connection = open_memory_database().unwrap();
+        connection.execute_batch(
+            "INSERT INTO tenants(tenant_id,name) VALUES ('t1','Business');
+             INSERT INTO users(tenant_id,user_id,username,password_hash) VALUES ('t1','u1','owner','hash');
+             INSERT INTO branches(tenant_id,branch_id,name) VALUES ('t1','b1','Main');
+             INSERT INTO warehouses(tenant_id,warehouse_id,branch_id,name) VALUES ('t1','w1','b1','Stock');
+             INSERT INTO customers(tenant_id,customer_id,display_name) VALUES ('t1','c1','Customer');
+             INSERT INTO product_variants(tenant_id,product_id,variant_id,sku,tracking_mode)
+             VALUES ('t1','p1','v1','SKU-1','bulk');
+             INSERT INTO business_documents(tenant_id,document_id,branch_id,document_type,document_number,created_by,state)
+             VALUES ('t1','sale1','b1','sale','S-1','u1','posted'),
+                    ('t1','return1','b1','customer_return','R-1','u1','draft');
+             INSERT INTO sales_documents(tenant_id,document_id,customer_id,warehouse_id,document_kind,source_sale_document_id,
+                 currency_code,settlement_type,subtotal_minor,discount_minor,tax_minor,total_minor,paid_minor,cost_of_goods_minor)
+             VALUES ('t1','sale1','c1','w1','sale',NULL,'SYP','credit',1000,0,0,1000,0,600),
+                    ('t1','return1','c1','w1','customer_return','sale1','SYP','cash',1500,0,0,1500,0,0);
+             INSERT INTO sales_lines(tenant_id,document_id,line_id,product_id,variant_id,quantity,unit_price_minor,line_total_minor)
+             VALUES ('t1','sale1','sl1','p1','v1',2,500,1000),
+                    ('t1','return1','rl1','p1','v1',3,500,1500);
+             INSERT INTO sales_return_allocations(tenant_id,return_document_id,return_line_id,original_document_id,original_line_id,quantity)
+             VALUES ('t1','return1','rl1','sale1','sl1',2);",
+        ).unwrap();
+
+        assert!(connection.execute(
+            "INSERT INTO sales_return_allocations(tenant_id,return_document_id,return_line_id,original_document_id,original_line_id,quantity)
+             VALUES ('t1','return1','rl1','sale1','sl1',1)",
             [],
         ).is_err());
     }
