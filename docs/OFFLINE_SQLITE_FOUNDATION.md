@@ -35,3 +35,9 @@ This crate is not yet the complete Offline persistence adapter. The following ar
 ## Verification
 
 The security workflow runs the Rust engine, Business Server core, Offline SQLite foundation, and owner-license tests. The latest completed run passed before the borrowing `BusinessStore` contract and SQLite adapter were added; those new commits still require a fresh CI run.
+
+## Application-to-SQLite integration coverage
+
+The SQLite store now has an integration-level unit test that exercises the trusted post_as_session application entry point against an in-memory SQLite database. It verifies that session resolution, membership and branch permission checks, idempotency claim, journal persistence, document state transition, audit event, and transaction commit are connected through the same store implementation.
+
+The test applier writes a balanced journal as a test fixture only. It is not a production sales or purchase posting implementation. Production posting still requires module-specific appliers that load and validate persisted draft data, recalculate inventory and subledger effects, and write all related records within the supplied SQLite transaction.
