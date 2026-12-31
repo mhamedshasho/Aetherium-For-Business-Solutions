@@ -38,6 +38,6 @@ The security workflow runs the Rust engine, Business Server core, Offline SQLite
 
 ## Application-to-SQLite integration coverage
 
-The SQLite store now has an integration-level unit test that exercises the trusted post_as_session application entry point against an in-memory SQLite database. It verifies that session resolution, membership and branch permission checks, idempotency claim, journal persistence, document state transition, audit event, and transaction commit are connected through the same store implementation.
+The SQLite store now has an integration-level unit test that exercises the trusted post_as_session application entry point against an in-memory SQLite database. It verifies that session resolution, membership and branch permission checks, idempotency claim, journal persistence, document state transition, audit event, and transaction commit are connected through the same store implementation. It also repeats the same request and verifies that the stored result is replayed without a second journal or audit row.
 
 The test applier writes a balanced journal as a test fixture only. It is not a production sales or purchase posting implementation. Production posting still requires module-specific appliers that load and validate persisted draft data, recalculate inventory and subledger effects, and write all related records within the supplied SQLite transaction.
