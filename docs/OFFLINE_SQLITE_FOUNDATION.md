@@ -8,7 +8,7 @@ The `server/sqlite` crate is the first concrete persistence component for **Aeth
 - foreign-key enforcement, a five-second busy timeout, WAL mode for file-backed databases, and normal synchronous durability;
 - an ordered migration registry with an atomic initial migration;
 - a tenant-scoped initial schema for local users, sessions, memberships, permissions, branches, warehouses, documents, idempotency, journal data, inventory history, serialized-unit current state, and audit events;
-- `SqliteBusinessStore`, which resolves persisted document branch scope and implements the provider-neutral `BusinessStore` contract;
+- `SqliteBusinessStore`, which resolves persisted document branch scope and implements the provider-neutral `BusinessStore` contract;\n- a sales-posting adapter contract that documents the trusted input boundary, atomic persistence sequence, required relational records, and acceptance tests;
 - a borrowing transaction contract: the SQLite connection is mutably borrowed for the complete posting transaction, preventing the transaction from outliving its connection;
 - database constraints and triggers for tenant-safe references, valid journal-line sides, append-only audit events and inventory movement history, and immutable journal lines.
 
@@ -41,3 +41,4 @@ The security workflow runs the Rust engine, Business Server core, Offline SQLite
 The SQLite store now has an integration-level unit test that exercises the trusted post_as_session application entry point against an in-memory SQLite database. It verifies that session resolution, membership and branch permission checks, idempotency claim, journal persistence, document state transition, audit event, and transaction commit are connected through the same store implementation. It also repeats the same request and verifies that the stored result is replayed without a second journal or audit row.
 
 The test applier writes a balanced journal as a test fixture only. It is not a production sales or purchase posting implementation. Production posting still requires module-specific appliers that load and validate persisted draft data, recalculate inventory and subledger effects, and write all related records within the supplied SQLite transaction.
+\n## Sales adapter boundary\n\nThe sales engine's pure calculation input includes unit cost and prior inventory movements. These are not trusted posting inputs. The required SQLite adapter must reconstruct stock, cost, customer, serial, and settlement data from tenant-scoped persisted records inside the posting transaction. The detailed implementation contract is in [SQLITE_SALES_POSTING_ADAPTER.md](SQLITE_SALES_POSTING_ADAPTER.md). No production sales adapter is claimed yet.\n
