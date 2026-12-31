@@ -1,6 +1,5 @@
 use crate::authorization::{authorize, resolve_actor_context_at, AuthorizationDirectory, AuthorizationDecision, ContextResolutionError, ResourceScope};
-use crate::posting::{post_document, AppliedPosting, PostingReceipt, PostingRequest, PostingTransaction};
-use crate::journal::{JournalEntry, JournalLine};
+use crate::posting::{post_document, PostingReceipt, PostingRequest, PostingTransaction};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ApplicationError { Context(ContextResolutionError), ScopeLookup(String), Storage(String), Authorization(AuthorizationDecision), Posting(crate::posting::PostingError) }
@@ -25,7 +24,7 @@ pub fn post_as_session<S: BusinessStore>(store: &S, opaque_session_id: &str, doc
 }
 
 #[cfg(test)] mod tests {
- use super::*; use crate::authorization::{MembershipRecord, VerifiedSession}; use crate::posting::{IdempotencyClaim, PostingError}; use serde_json::{json, Value}; use std::{cell::RefCell, collections::BTreeSet};
+ use super::*; use crate::journal::{JournalEntry, JournalLine}; use crate::posting::AppliedPosting; use crate::authorization::{MembershipRecord, VerifiedSession}; use crate::posting::{IdempotencyClaim, PostingError}; use serde_json::{json, Value}; use std::{cell::RefCell, collections::BTreeSet};
  #[derive(Default)] struct Tx { events: Vec<&'static str>, committed: bool }
  impl PostingTransaction for Tx {
   fn claim_idempotency(&mut self,_:&str,_:&str,_:&str,_:&str,_:&str)->Result<IdempotencyClaim,PostingError>{self.events.push("claim");Ok(IdempotencyClaim::New)}

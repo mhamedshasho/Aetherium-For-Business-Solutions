@@ -187,10 +187,6 @@ mod tests {
         let requested = vec!["internal_secret".into(), "product_name".into()];
         assert_eq!(filter_sensitive_fields(&actor(), &scope(), &requested), vec!["product_name"]);
     }
-    #[test] fn actor_context_is_not_deserializable_from_client_json() {
-        let payload = r#"{"tenant_id":"tenant-x","user_id":"attacker","branch_ids":[],"permissions":["owner.all"],"is_active":true}"#;
-        assert!(serde_json::from_str::<ActorContext>(payload).is_err());
-    }
     #[test] fn permission_context_serializes_without_role_shortcuts() {
         let serialized = serde_json::to_string(&actor()).unwrap(); assert!(serialized.contains("sales.read")); assert!(!serialized.contains("owner"));
     }

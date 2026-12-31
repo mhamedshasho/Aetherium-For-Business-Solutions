@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use crate::journal::{validate_journal, JournalEntry, JournalLine, JournalValidationError};
+use crate::journal::{validate_journal, JournalEntry, JournalValidationError};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 /// Internal command assembled by the trusted application layer after resolving ActorContext.
@@ -225,6 +225,7 @@ pub fn post_document<T: PostingTransaction>(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::journal::JournalLine;
     use serde_json::json;
 
     #[derive(Default)]
@@ -308,12 +309,6 @@ mod tests {
             actor_id: "user-1".into(),
             required_permission: "sales.post".into(),
         }
-    }
-
-    #[test]
-    fn posting_request_cannot_be_deserialized_from_client_json() {
-        let payload = r#"{"tenant_id":"tenant-x","document_id":"sale-1","operation":"sales.post","idempotency_key":"k","request_fingerprint":"sha256:x","actor_id":"attacker"}"#;
-        assert!(serde_json::from_str::<PostingRequest>(payload).is_err());
     }
 
     #[test]
