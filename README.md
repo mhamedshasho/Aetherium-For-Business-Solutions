@@ -22,6 +22,10 @@ Aetherium is a desktop-first business management application in active developme
 - Local/offline Platform Owner Console utility for activation-request review and preparation of certificate issuance.
 - Preview mode fails closed: business operations remain blocked until a valid license and a supported live Business Server are connected.
 
+## Editions and persistence
+
+The two-edition architecture is defined in [EDITIONS_OFFLINE_AND_ONLINE_ARCHITECTURE.md](docs/EDITIONS_OFFLINE_AND_ONLINE_ARCHITECTURE.md). Offline uses local PC storage (SQLite); Online uses the customer's own Supabase project. Shared domain logic and accounting invariants must remain identical across both editions, while persistence adapters and authentication boundaries remain separate. This is an architecture decision; neither production adapter is complete yet.
+
 ## ERP product scope
 
 The comprehensive ERP requirements baseline and phased delivery plan are documented in [ERP_SCOPE_AND_IMPLEMENTATION_BLUEPRINT.md](docs/ERP_SCOPE_AND_IMPLEMENTATION_BLUEPRINT.md). Current Rust calculation foundations also cover chart of accounts, journal validation, provider-neutral sales, purchase, customer-return and supplier-return journal builders, immutable journal reversals, trial balance, inventory replay, product catalogue, landed-cost allocation, purchasing and supplier balances, sales and customer balances, cashbox movements, and expense/other-income classification. Payroll calculation (earnings, deductions, advance recovery, partial payment, and outstanding payable) is also available as a separate foundation; see [ERP_PAYROLL_FOUNDATION.md](docs/ERP_PAYROLL_FOUNDATION.md). Completed service-only job calculation (service lines, direct cost, gross contribution, cash received, and customer receivable proposals) is documented in [ERP_SERVICE_JOB_FOUNDATION.md](docs/ERP_SERVICE_JOB_FOUNDATION.md). The provider-independent server boundary, endpoint groups, authorization rules, and atomic posting protocol are specified in [BUSINESS_SERVER_API_V1.md](docs/BUSINESS_SERVER_API_V1.md). Canonical inventory, subledger, cashbox, journal, idempotency, and audit effects for every posting operation are defined in [BUSINESS_SERVER_POSTING_EFFECTS_CONTRACT.md](docs/BUSINESS_SERVER_POSTING_EFFECTS_CONTRACT.md). The first reusable server-side tenant/branch authorization policy core, including sensitive-field filtering and deny-by-default behavior, is documented in [BUSINESS_SERVER_AUTHORIZATION_CORE.md](docs/BUSINESS_SERVER_AUTHORIZATION_CORE.md) and [BUSINESS_SERVER_STORAGE_ADAPTER_CONTRACT.md](docs/BUSINESS_SERVER_STORAGE_ADAPTER_CONTRACT.md). That foundation now also includes a database-adapter posting coordinator with idempotent replay, commit-last transaction ordering, and an audit event written atomically with successful posting. Session lifecycle and append-only audit event requirements are defined in [BUSINESS_SERVER_SESSION_LIFECYCLE_CONTRACT.md](docs/BUSINESS_SERVER_SESSION_LIFECYCLE_CONTRACT.md) and [BUSINESS_SERVER_AUDIT_EVENT_CONTRACT.md](docs/BUSINESS_SERVER_AUDIT_EVENT_CONTRACT.md). See [ERP_EXPENSE_AND_INCOME_FOUNDATION.md](docs/ERP_EXPENSE_AND_INCOME_FOUNDATION.md) for the latest expense/income scope and its server-side boundaries. It covers purchasing, multi-currency landed cost, sales, serial/IMEI inventory, customers and suppliers, cash accounts, expenses, service operations, payroll, financial reporting, documents, permissions, audit, and technical delivery requirements. These are target requirements, not claims that all modules are currently implemented.
@@ -33,7 +37,7 @@ Aetherium is designed around two separate services:
 1. **Aetherium Licensing Service** — operated by Redro Studio. It will manage customer registrations, owner approvals, licenses, device records, and licensing audit events.
 2. **Business Server** — selected by each business owner. It will store workspace data and enforce employee permissions through the provider-independent Aetherium Server API v1.
 
-A business may choose a supported provider or self-hosted server. Changing a Business Server must not invalidate the Aetherium product license. A raw database connection without an authenticated API and server-side authorization is not a supported Business Server.
+Aetherium is delivered in two editions. **Offline** stores business data in a local SQLite database on the customer's Windows PC and supports local business workflows without internet access. **Online** stores business data in a Supabase project created and owned by the customer. The Online edition uses authenticated tenant membership, RLS, and a trusted transactional posting boundary; the desktop client must never contain a service-role key. Changing storage edition does not invalidate the Aetherium product license. The editions do not silently synchronize or migrate data.
 
 ## Offline Lifetime licensing
 
@@ -62,11 +66,13 @@ The latest Windows portable build is produced by [build-portable-windows.yml](.g
 
 - Workers do not need an individual paid Aetherium customer account or Gmail account; they are invited into a business workspace and require secure workspace credentials.
 - Client-side permission hiding is UX only. Every business operation must be authorized server-side by the selected Business Server.
-- Business data must not be presented as live or persisted locally when no server is connected.
+- Offline edition business data is persisted in its local SQLite database; Online edition business data is persisted only in the configured customer-owned Supabase project.
+- An unconfigured or unreachable Online project must block business operations clearly; it must never fall back to fake data or silently write to local storage.
+- Offline and Online editions must not silently switch storage backends.
 - No fake registrations, customers, activity, server health, or dashboard metrics.
 - Platform Owner access must be provisioned separately, protected by MFA, and never granted through public signup or a client-side role selector.
 - The licensing private key must never be shipped in the customer executable, repository, CI, or Business Server.
-- No payment provider or hosted infrastructure is configured by this repository's current implementation.
+- No customer Supabase project is configured or accessed by this repository's current implementation. No hosted licensing service or payment provider is configured.
 
 ## Build and verification
 
