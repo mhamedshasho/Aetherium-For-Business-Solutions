@@ -88,7 +88,7 @@ A module is not complete merely because a screen exists: its workflows, data mod
 - Multi-user, multi-branch, multi-warehouse, and tenant isolation.
 - Fast search, filtering, sorting, pagination, and bulk import from validated Excel templates.
 - Secure relational data model, documented API, migrations, and versioned integration contracts.
-- Provider-independent Business Server API v1; do not bind the product to a single database vendor.
+- Two editions share the same domain core and Business Server contracts: Offline uses a local SQLite database on the customer's PC; Online uses a Supabase project created and owned by the customer. Persistence adapters remain separated from domain rules.
 - Deliver source code, database schema/migrations, deployment documentation, and agreed intellectual-property rights.
 - Define support, maintenance, backup responsibility, update policy, and service-level expectations in the customer agreement.
 
@@ -177,4 +177,8 @@ The following are configurable business/accounting decisions, not safe assumptio
 
 ## 8. Relationship to licensing and server architecture
 
-The Aetherium Licensing Service remains separate from each customer's Business Server. Product licensing controls entitlement to use Aetherium; the Business Server stores and authorizes business data. A valid license does not replace workspace authentication or server-side permissions. No provider, hosted database, payment gateway, or production service is selected or deployed by this specification.
+The Aetherium Licensing Service remains separate from business data storage. Product licensing controls entitlement to use Aetherium; it does not replace workspace authentication or business permissions.
+
+Aetherium has two storage editions: Offline stores data in a local SQLite database on the customer's PC and must support ordinary business workflows without internet access; Online stores data in the customer's own Supabase project, which the customer creates and controls. The desktop client must never contain a Supabase service-role key. Online authorization relies on authenticated identity, tenant membership, RLS, and a trusted transactional posting boundary. The editions do not automatically synchronize or silently migrate data between each other.
+
+See `docs/EDITIONS_OFFLINE_AND_ONLINE_ARCHITECTURE.md` for the detailed edition boundary, setup, security, backup, and delivery requirements. These are architecture decisions, not claims that either production adapter is already implemented.
