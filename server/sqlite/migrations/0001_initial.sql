@@ -159,12 +159,49 @@ CREATE TABLE inventory_movements (
     FOREIGN KEY (tenant_id, warehouse_id) REFERENCES warehouses(tenant_id, warehouse_id) ON DELETE RESTRICT
 );
 
-CREATE UNIQUE INDEX inventory_serial_identity
-    ON inventory_movements(tenant_id, serial_number)
-    WHERE serial_number IS NOT NULL AND quantity_delta > 0;
-
 CREATE INDEX inventory_movements_product_history
     ON inventory_movements(tenant_id, product_id, warehouse_id, occurred_at);
+
+-- Current serialized-unit state is separate from immutable movement history.
+-- The same serial can appear in many historical movements but has one current row.
+CREATE TABLE serialized_units (
+    tenant_id TEXT NOT NULL,
+    serial_number TEXT NOT NULL,
+    product_id TEXT NOT NULL,
+    warehouse_id TEXT NOT NULL,
+    unit_cost_minor INTEGER NOT NULL CHECK(unit_cost_minor >= 0),
+    status TEXT NOT NULL CHECK(status IN ('available', 'quarantined', 'under_inspection', 'repair_pending', 'restock_pending', 'write_off_pending', 'returned', 'written_off')),
+    updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+    PRIMARY KEY (tenant_id, serial_number),
+    FOREIGN KEY (tenant_id, warehouse_id) REFERENCES warehouses(tenant_id, warehouse_id) ON DELETE RESTRICT
+);
+
+CREATE INDEX serialized_units_product_location
+    ON serialized_units(tenant_id, product_id, warehouse_id, status);
+
+CREATE TRIGGER inventory_movements_no_update
+BEFORE UPDATE ON inventory_movements
+BEGIN
+    SELECT RAISE(ABORT, 'inventory_movements are append-only');
+END;
+
+CREATE TRIGGER inventory_movements_no_delete
+BEFORE DELETE ON inventory_movements
+BEGIN
+    SELECT RAISE(ABORT, 'inventory_movements are append-only');
+END;
+
+CREATE TRIGGER journal_lines_no_update
+BEFORE UPDATE ON journal_lines
+BEGIN
+    SELECT RAISE(ABORT, 'journal_lines are immutable');
+END;
+
+CREATE TRIGGER journal_lines_no_delete
+BEFORE DELETE ON journal_lines
+BEGIN
+    SELECT RAISE(ABORT, 'journal_lines are immutable');
+END;
 
 CREATE TABLE audit_events (
     event_id TEXT NOT NULL PRIMARY KEY,
