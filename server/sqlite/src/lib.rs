@@ -440,9 +440,17 @@ mod tests {
              VALUES ('t1','return1','rl1','sale1','sl1',2);",
         ).unwrap();
 
-        assert!(connection.execute(
+        connection.execute(
             "INSERT INTO sales_return_allocations(tenant_id,return_document_id,return_line_id,original_document_id,original_line_id,quantity)
              VALUES ('t1','return1','rl1','sale1','sl1',1)",
+            [],
+        ).unwrap();
+
+        // Draft return allocations are allowed, but the cumulative cap is
+        // enforced atomically when the document transitions to posted.
+        assert!(connection.execute(
+            "UPDATE business_documents SET state='posted'
+             WHERE tenant_id='t1' AND document_id='return1'",
             [],
         ).is_err());
     }
