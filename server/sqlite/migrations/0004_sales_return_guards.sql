@@ -46,6 +46,12 @@ WHEN NEW.state = 'posted'
  AND OLD.state = 'draft'
  AND NEW.document_type = 'customer_return'
 BEGIN
+    SELECT CASE WHEN NOT EXISTS (
+        SELECT 1 FROM sales_return_allocations allocation
+        WHERE allocation.tenant_id = NEW.tenant_id
+          AND allocation.return_document_id = NEW.document_id
+    ) THEN RAISE(ABORT, 'customer return requires at least one source allocation') END;
+
     SELECT CASE WHEN EXISTS (
         SELECT 1
         FROM sales_return_allocations allocation
