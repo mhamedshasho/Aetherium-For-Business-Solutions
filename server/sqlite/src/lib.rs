@@ -4,6 +4,7 @@ use std::time::Duration;
 
 pub mod authorization_directory;
 pub mod posting_transaction;
+pub mod business_store;
 
 const INITIAL_SCHEMA: &str = include_str!("../migrations/0001_initial.sql");
 const INITIAL_VERSION: i64 = 1;
