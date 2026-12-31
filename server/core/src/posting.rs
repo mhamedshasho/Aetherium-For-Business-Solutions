@@ -3,7 +3,8 @@ use serde_json::Value;
 use crate::journal::{validate_journal, JournalEntry, JournalLine, JournalValidationError};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-/// Internal command assembled by the trusted HTTP/application layer after\n/// resolving ActorContext. It intentionally does not implement Deserialize.\npub struct PostingRequest {
+/// Internal command assembled by the trusted application layer after resolving ActorContext.
+/// It intentionally does not implement Deserialize.\npub struct PostingRequest {
     pub tenant_id: String,
     pub document_id: String,
     pub operation: String,
