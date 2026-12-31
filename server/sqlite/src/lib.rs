@@ -74,7 +74,7 @@ mod tests {
     fn creates_schema_and_records_version() {
         let connection = open_memory_database().unwrap();
         let version: i64 = connection
-            .query_row("SELECT user_version FROM pragma_user_version", [], |row| row.get(0))
+            .query_row("PRAGMA user_version", [], |row| row.get(0))
             .unwrap();
         assert_eq!(version, INITIAL_VERSION);
 
