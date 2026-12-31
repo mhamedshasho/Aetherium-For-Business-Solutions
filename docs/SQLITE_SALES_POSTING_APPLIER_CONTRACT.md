@@ -82,3 +82,19 @@ Return allocation rows must link to a posted original sale for the same customer
 A customer return cannot transition to posted without at least one source allocation. The aggregate quantity guard runs at the document state transition used by the posting transaction, so draft preparation does not permanently reserve the original sale quantity.
 
 For each customer-return line, the sum of source-line allocation quantities must equal the return line quantity exactly. This is checked at the posting boundary, alongside the cumulative per-original-line return cap.
+
+## Provider-neutral return cost restoration core
+
+The shared core now exposes `sales_return_costing::allocate_return_cost`. It accepts original sale cost allocations, cumulative prior posted restorations, and the current return quantities. It allocates returned quantity across original allocations in deterministic allocation-number order and returns exact per-layer quantity/value restoration proposals.
+
+For each original allocation, cumulative restored value is calculated with integer proportional apportionment. A full restoration receives the exact remaining minor-unit remainder. Prior restorations must match the same cumulative apportionment and must form a prefix of the original allocation order. This prevents a later layer from being restored while an earlier source allocation remains outstanding. Duplicate source allocations, inconsistent prior values, zero quantities and over-returns are rejected.
+
+This is a pure calculation module, not a persistence adapter. The production applier must still:
+- load original allocations and prior posted restorations from the same `BEGIN IMMEDIATE` transaction;
+- verify source sale, return line, tenant, product, warehouse and serialized-unit provenance;
+- persist each restoration against its original allocation and return line;
+- atomically restore the exact original cost layer quantity and value and append a corresponding return event;
+- prevent cumulative restored quantity/value from exceeding the original issue allocation;
+- build and validate the return journal using the exact restored cost.
+
+No SQLite migration or automatic cost-layer balance-increase path is included in this change. The existing v3 guard still rejects cost-layer balance increases. Do not bypass it or enable customer-return posting until a dedicated, transactionally enforced restoration authorization and persistence workflow is implemented.
