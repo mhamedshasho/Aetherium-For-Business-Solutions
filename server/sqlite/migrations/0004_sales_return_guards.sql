@@ -54,6 +54,20 @@ BEGIN
 
     SELECT CASE WHEN EXISTS (
         SELECT 1
+        FROM sales_lines return_line
+        WHERE return_line.tenant_id = NEW.tenant_id
+          AND return_line.document_id = NEW.document_id
+          AND (
+              SELECT COALESCE(SUM(allocation.quantity), 0)
+              FROM sales_return_allocations allocation
+              WHERE allocation.tenant_id = return_line.tenant_id
+                AND allocation.return_document_id = return_line.document_id
+                AND allocation.return_line_id = return_line.line_id
+          ) <> return_line.quantity
+    ) THEN RAISE(ABORT, 'return line quantity must be fully allocated to source sale lines') END;
+
+    SELECT CASE WHEN EXISTS (
+        SELECT 1
         FROM sales_return_allocations allocation
         JOIN sales_documents current_return
           ON current_return.tenant_id = allocation.tenant_id
