@@ -201,3 +201,47 @@ BEFORE DELETE ON sales_payment_allocations
 BEGIN
     SELECT RAISE(ABORT, 'sales payment allocations are immutable');
 END;
+
+CREATE TRIGGER sales_documents_no_update_after_post
+BEFORE UPDATE ON sales_documents
+WHEN (SELECT state FROM business_documents
+      WHERE tenant_id = OLD.tenant_id AND document_id = OLD.document_id) = 'posted'
+BEGIN
+    SELECT RAISE(ABORT, 'posted sales document is immutable');
+END;
+
+CREATE TRIGGER sales_documents_no_delete_after_post
+BEFORE DELETE ON sales_documents
+WHEN (SELECT state FROM business_documents
+      WHERE tenant_id = OLD.tenant_id AND document_id = OLD.document_id) = 'posted'
+BEGIN
+    SELECT RAISE(ABORT, 'posted sales document is immutable');
+END;
+
+CREATE TRIGGER sales_lines_no_insert_after_post
+BEFORE INSERT ON sales_lines
+WHEN (SELECT state FROM business_documents
+      WHERE tenant_id = NEW.tenant_id AND document_id = NEW.document_id) = 'posted'
+BEGIN
+    SELECT RAISE(ABORT, 'cannot add lines to a posted sale');
+END;
+
+CREATE TRIGGER sales_return_allocations_no_update
+BEFORE UPDATE ON sales_return_allocations
+BEGIN
+    SELECT RAISE(ABORT, 'sales return allocations are immutable');
+END;
+
+CREATE TRIGGER sales_return_allocations_no_delete
+BEFORE DELETE ON sales_return_allocations
+BEGIN
+    SELECT RAISE(ABORT, 'sales return allocations are immutable');
+END;
+
+CREATE TRIGGER sales_return_allocations_no_insert_after_post
+BEFORE INSERT ON sales_return_allocations
+WHEN (SELECT state FROM business_documents
+      WHERE tenant_id = NEW.tenant_id AND document_id = NEW.return_document_id) = 'posted'
+BEGIN
+    SELECT RAISE(ABORT, 'cannot change a posted return');
+END;
