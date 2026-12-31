@@ -49,3 +49,5 @@ The SQLite migration registry now applies ordered migrations through schema vers
 Migration `0002_sales_posting.sql` adds tenant-scoped relational foundations for customers, product variants, chart accounts, cashboxes, sales headers and lines, cost allocations, customer ledger entries, payment allocations, and original-sale return allocations. It also adds immutability guards for posted sales and append-only financial allocations.
 
 The schema is a persistence foundation, not a completed sales posting implementation. The production applier still must validate all relationships and amounts, derive cost from persisted inventory layers, enforce remaining return quantities, create balanced journals, and write all stock/customer/cashbox effects atomically. Acceptance tests are listed in `SQLITE_SALES_POSTING_ADAPTER.md`.
+
+The production posting boundary and required validation sequence for the next sales adapter are documented in `SQLITE_SALES_POSTING_APPLIER_CONTRACT.md`. The applier remains intentionally unimplemented until its trust, cost-layer, return-quantity, payment, and journal invariants can be tested end-to-end.
