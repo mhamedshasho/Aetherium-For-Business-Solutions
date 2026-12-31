@@ -55,7 +55,7 @@ The production posting boundary and required validation sequence for the next sa
 
 ## Inventory cost-layer migration v3
 
-Migration `0003_inventory_cost_layers.sql` adds persisted receipt cost layers with tenant, product, warehouse and source-document provenance. Each layer tracks original and remaining quantity/carrying value in integer minor units. Sales cost allocations are checked against the matching tenant/product/warehouse layer and atomically decrement its remaining balance. Each issue also appends an immutable cost-layer event.
+Migration `0003_inventory_cost_layers.sql` adds persisted receipt cost layers with tenant, product, warehouse and source-document provenance. Each layer tracks original and remaining quantity/carrying value in integer minor units. Sales cost allocations are checked against the matching tenant/product/warehouse layer and atomically decrement its remaining balance. Layer creation automatically appends an immutable receipt event, and each issue allocation appends an immutable issue event.
 
 The migration deliberately does not invent receipt costs or costing policy. A production purchase/receipt applier must create layers from validated posted receipt and landed-cost data. A production sales applier must choose layers according to the tenant's persisted FIFO or weighted-average policy and supply exact allocated costs. Return processing must restore cost from original sale allocations through its own explicit workflow; it must not create a fresh sale issue allocation.
 
