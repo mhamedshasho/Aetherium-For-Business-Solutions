@@ -440,6 +440,13 @@ mod tests {
              VALUES ('t1','return1','rl1','sale1','sl1',2);",
         ).unwrap();
 
+        // An incomplete allocation must not be postable.
+        assert!(connection.execute(
+            "UPDATE business_documents SET state='posted'
+             WHERE tenant_id='t1' AND document_id='return1'",
+            [],
+        ).is_err());
+
         connection.execute(
             "INSERT INTO sales_return_allocations(tenant_id,return_document_id,return_line_id,original_document_id,original_line_id,quantity)
              VALUES ('t1','return1','rl1','sale1','sl1',1)",
