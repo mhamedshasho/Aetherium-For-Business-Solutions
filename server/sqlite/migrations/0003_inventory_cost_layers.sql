@@ -18,6 +18,37 @@ CREATE TABLE inventory_cost_layers (
     CHECK((remaining_quantity = 0 AND remaining_cost_minor = 0) OR remaining_quantity > 0)
 );
 
+CREATE TRIGGER inventory_cost_layer_source_must_be_posted_purchase
+BEFORE INSERT ON inventory_cost_layers
+WHEN NOT EXISTS (
+    SELECT 1 FROM business_documents source
+    WHERE source.tenant_id = NEW.tenant_id
+      AND source.document_id = NEW.source_document_id
+      AND source.document_type = 'purchase'
+      AND source.state = 'posted'
+)
+BEGIN
+    SELECT RAISE(ABORT, 'cost layer source must be a posted purchase');
+END;
+
+CREATE TRIGGER inventory_cost_layer_identity_immutable
+BEFORE UPDATE ON inventory_cost_layers
+WHEN NEW.tenant_id <> OLD.tenant_id
+  OR NEW.cost_layer_id <> OLD.cost_layer_id
+  OR NEW.product_id <> OLD.product_id
+  OR NEW.warehouse_id <> OLD.warehouse_id
+  OR NEW.source_document_id <> OLD.source_document_id
+  OR NEW.received_quantity <> OLD.received_quantity
+  OR NEW.original_cost_minor <> OLD.original_cost_minor
+  OR NEW.received_at <> OLD.received_at
+  OR NEW.remaining_quantity > OLD.remaining_quantity
+  OR NEW.remaining_cost_minor > OLD.remaining_cost_minor
+  OR (NEW.remaining_quantity = OLD.remaining_quantity AND NEW.remaining_cost_minor <> OLD.remaining_cost_minor)
+  OR (NEW.remaining_quantity <> OLD.remaining_quantity AND NEW.remaining_cost_minor > OLD.remaining_cost_minor)
+BEGIN
+    SELECT RAISE(ABORT, 'cost layer identity is immutable and balances cannot increase');
+END;
+
 CREATE INDEX inventory_cost_layers_issue_order
     ON inventory_cost_layers(tenant_id, product_id, warehouse_id, received_at, cost_layer_id);
 
