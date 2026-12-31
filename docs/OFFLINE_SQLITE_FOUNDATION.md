@@ -8,16 +8,18 @@ The `server/sqlite` crate is the first concrete persistence component for **Aeth
 - foreign-key enforcement, a five-second busy timeout, WAL mode for file-backed databases, and normal synchronous durability;
 - an ordered migration registry with an atomic initial migration;
 - a tenant-scoped initial schema for local users, sessions, memberships, permissions, branches, warehouses, documents, idempotency, journal data, inventory history, serialized-unit current state, and audit events;
+- `SqliteBusinessStore`, which resolves persisted document branch scope and implements the provider-neutral `BusinessStore` contract;
+- a borrowing transaction contract: the SQLite connection is mutably borrowed for the complete posting transaction, preventing the transaction from outliving its connection;
 - database constraints and triggers for tenant-safe references, valid journal-line sides, append-only audit events and inventory movement history, and immutable journal lines.
 
 ## Important separation
 
 This crate is not yet the complete Offline persistence adapter. The following are still required before the Offline edition can be used for real business records:
 
-1. Implement `AuthorizationDirectory`, `BusinessStore`, and `PostingTransaction` over SQLite, including transaction rollback and re-authorization from persisted membership records.
+1. Connect real ERP document appliers to `SqliteBusinessStore`; the current adapter still requires a module-specific `SqlitePostingApplier` to calculate and persist each document's stock, subledger, and journal effects.
 2. Add schema migrations for the full ERP modules and all required account/product/customer/supplier/cashbox records.
 3. Implement local password hashing, session token hashing, revocation, and login rate limiting.
-4. Add transaction-level tests for duplicate idempotency claims, posting rollback, serialized stock concurrency, and cross-tenant access.
+4. Expand transaction-level tests for real module posting, duplicate idempotency claims, posting rollback, serialized stock concurrency, and cross-tenant access.
 5. Implement safe SQLite backup/restore and integrity verification.
 6. Integrate the adapter into the Tauri desktop application and test on Windows.
 
@@ -32,4 +34,4 @@ This crate is not yet the complete Offline persistence adapter. The following ar
 
 ## Verification
 
-The security workflow now runs `cargo test --manifest-path server/sqlite/Cargo.toml`. A successful GitHub Actions run is still required before treating this foundation as CI-verified.
+The security workflow runs the Rust engine, Business Server core, Offline SQLite foundation, and owner-license tests. The latest completed run passed before the borrowing `BusinessStore` contract and SQLite adapter were added; those new commits still require a fresh CI run.
