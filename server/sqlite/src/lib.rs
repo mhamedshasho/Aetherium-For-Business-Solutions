@@ -3,6 +3,7 @@ use std::path::Path;
 use std::time::Duration;
 
 pub mod authorization_directory;
+pub mod posting_transaction;
 
 const INITIAL_SCHEMA: &str = include_str!("../migrations/0001_initial.sql");
 const INITIAL_VERSION: i64 = 1;
