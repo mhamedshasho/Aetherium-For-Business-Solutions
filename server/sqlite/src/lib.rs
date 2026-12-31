@@ -7,7 +7,13 @@ pub mod posting_transaction;
 pub mod business_store;
 
 const INITIAL_SCHEMA: &str = include_str!("../migrations/0001_initial.sql");
-const INITIAL_VERSION: i64 = 1;
+const SALES_SCHEMA: &str = include_str!("../migrations/0002_sales_posting.sql");
+const LATEST_VERSION: i64 = 2;
+
+const MIGRATIONS: &[(i64, &str, &str)] = &[
+    (1, "initial_business_schema", INITIAL_SCHEMA),
+    (2, "sales_posting_schema", SALES_SCHEMA),
+];
 
 /// Opens the local database with foreign-key enforcement and conservative
 /// durability settings. The caller owns the returned connection.
@@ -59,37 +65,45 @@ pub fn migrate(connection: &Connection) -> Result<()> {
         |row| row.get(0),
     )?;
 
-    if user_version > INITIAL_VERSION || highest_recorded > INITIAL_VERSION {
+    if user_version > LATEST_VERSION || highest_recorded > LATEST_VERSION
+        || user_version != highest_recorded
+    {
         return Err(rusqlite::Error::InvalidQuery);
     }
 
-    let applied: bool = connection.query_row(
-        "SELECT EXISTS(SELECT 1 FROM schema_migrations WHERE version = ?1)",
-        [INITIAL_VERSION],
+    // Migration records must be contiguous; never guess how to repair a gap.
+    let recorded_count: i64 = connection.query_row(
+        "SELECT COUNT(*) FROM schema_migrations",
+        [],
         |row| row.get(0),
     )?;
-
-    if applied {
-        if user_version != INITIAL_VERSION || highest_recorded != INITIAL_VERSION {
-            return Err(rusqlite::Error::InvalidQuery);
-        }
-        return Ok(());
-    }
-
-    // A non-zero SQLite version without the matching migration record means
-    // metadata was changed or partially restored. Never guess how to repair it.
-    if user_version != 0 || highest_recorded != 0 {
+    if recorded_count != highest_recorded {
         return Err(rusqlite::Error::InvalidQuery);
     }
 
-    let transaction = connection.unchecked_transaction()?;
-    transaction.execute_batch(INITIAL_SCHEMA)?;
-    transaction.execute(
-        "INSERT INTO schema_migrations(version, name) VALUES (?1, ?2)",
-        (INITIAL_VERSION, "initial_business_schema"),
-    )?;
-    transaction.pragma_update(None, "user_version", INITIAL_VERSION)?;
-    transaction.commit()?;
+    for (version, name, schema) in MIGRATIONS.iter().copied() {
+        if version <= user_version {
+            let recorded_name: String = connection.query_row(
+                "SELECT name FROM schema_migrations WHERE version = ?1",
+                [version],
+                |row| row.get(0),
+            )?;
+            if recorded_name != name {
+                return Err(rusqlite::Error::InvalidQuery);
+            }
+            continue;
+        }
+
+        // Each schema and its version marker commit atomically.
+        let transaction = connection.unchecked_transaction()?;
+        transaction.execute_batch(schema)?;
+        transaction.execute(
+            "INSERT INTO schema_migrations(version, name) VALUES (?1, ?2)",
+            (version, name),
+        )?;
+        transaction.pragma_update(None, "user_version", version)?;
+        transaction.commit()?;
+    }
 
     Ok(())
 }
@@ -104,12 +118,12 @@ mod tests {
         let version: i64 = connection
             .query_row("PRAGMA user_version", [], |row| row.get(0))
             .unwrap();
-        assert_eq!(version, INITIAL_VERSION);
+        assert_eq!(version, LATEST_VERSION);
 
         let migrations: i64 = connection
             .query_row("SELECT COUNT(*) FROM schema_migrations", [], |row| row.get(0))
             .unwrap();
-        assert_eq!(migrations, 1);
+        assert_eq!(migrations, LATEST_VERSION);
     }
 
     #[test]
@@ -121,7 +135,7 @@ mod tests {
         let migrations: i64 = connection
             .query_row("SELECT COUNT(*) FROM schema_migrations", [], |row| row.get(0))
             .unwrap();
-        assert_eq!(migrations, 1);
+        assert_eq!(migrations, LATEST_VERSION);
     }
 
     #[test]
@@ -196,3 +210,4 @@ mod tests {
         assert!(matches!(migrate(&connection), Err(rusqlite::Error::InvalidQuery)));
     }
 }
+
