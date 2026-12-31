@@ -7,3 +7,4 @@ description = "Local SQLite persistence foundation for Aetherium Offline"
 [dependencies]
 rusqlite = { version = "0.32", features = ["bundled"] }
 aetherium-server-core = { path = "../core" }
+serde_json = "1"
